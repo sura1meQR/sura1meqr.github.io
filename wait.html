@@ -2,7 +2,7 @@
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex"><title>수라일미 웨이팅</title><link rel="stylesheet" href="event/style.css">
 <style>.step{display:flex;align-items:center;gap:14px}.step button{width:48px;height:48px;padding:0;font-size:26px;background:#efe6d8;color:#2b1d12}.step b{min-width:30px;text-align:center;font-size:22px}
-.seat label{display:flex;gap:10px;align-items:center;border:1px solid #d8c8b0;border-radius:12px;padding:14px;margin:8px 0}.seat input{width:20px;height:20px}.no{font-size:72px;font-weight:800;color:#b23a1e;text-align:center;line-height:1.1}</style></head>
+.seat label{display:flex;gap:10px;align-items:center;border:1px solid #d8c8b0;border-radius:12px;padding:14px;margin:8px 0}.seat input{width:20px;height:20px;flex-shrink:0}.warn{display:block;margin-top:4px;font-size:13px;color:#b23a1e;word-break:keep-all}.no{font-size:72px;font-weight:800;color:#b23a1e;text-align:center;line-height:1.1}</style></head>
 <body><div class="wrap"><h1>수라일미 웨이팅</h1>
 <div id="form">
 <div class="card"><h2>인원</h2>
@@ -11,7 +11,7 @@
   <div class="row"><span>유아</span><div class="step" data-k="infants"></div></div>
   <p class="small" id="total"></p></div>
 <div class="card seat" id="seat" hidden><h2>6명 이상 자리 선택</h2>
-  <label><input type="radio" name="seat" value="together">옆으로 나란히 앉기 희망</label>
+  <label><input type="radio" name="seat" value="together"><span>옆으로 나란히 앉기 희망<b class="warn">※ 자리를 맞춰 드려야 해서 대기 시간이 더 걸릴 수 있습니다.</b></span></label>
   <label><input type="radio" name="seat" value="split">따로 앉아서 식사 가능</label></div>
 <div class="card"><p class="small">이름·전화번호 없이 대기 번호만 받습니다.</p><button class="wide" id="go">웨이팅 접수</button></div>
 </div>
