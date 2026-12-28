@@ -2,7 +2,7 @@ class DCLogic { constructor(p) { this.props = p } setState(o) { Object.assign(th
 class Component extends DCLogic {
   constructor(props) {
     super(props);
-    this.state = { view: '전체', time: '낮', failed: false, men: true, play: false, spin: false, tex: true, ao: true, flow: false, snow: true, bloom: true, note: '', gen: 5, seed: 6, grown: '' };
+    this.state = { view: '전체', time: '낮', failed: false, men: true, play: false, spin: false, tex: true, ao: false, flow: false, snow: true, bloom: false, note: '', gen: 5, seed: 6, grown: '' };
     this.curves = { eave: [[.58, 0], [.84, .34]], slope: [[.42, .12], [.72, .46]] };
     this.V = {
       '전체': { t: [0, 9, 2], r: 95, a: 0, p: Math.PI / 2 },
@@ -30,7 +30,7 @@ class Component extends DCLogic {
     const T = window.THREE, cv = this.cv;
     try { this.R = new T.WebGLRenderer({ canvas: cv, antialias: true, preserveDrawingBuffer: true }); }
     catch (e) { this.setState({ failed: true }); return; }
-    this.R.outputEncoding = T.sRGBEncoding; this.R.shadowMap.enabled = true; this.R.shadowMap.autoUpdate = false; this.R.shadowMap.type = T.PCFSoftShadowMap;
+    this.R.outputEncoding = T.sRGBEncoding; this.R.shadowMap.enabled = false; this.R.shadowMap.autoUpdate = false; this.R.shadowMap.type = T.PCFSoftShadowMap;
     this.R.toneMapping = T.ACESFilmicToneMapping; this.R.toneMappingExposure = .86;
     this.softShadow(T); try { this.shadeSetup(T); } catch (e) { this.sh = null; }
     this.S = new T.Scene(); this.C = new T.PerspectiveCamera(34, 1, 2, 1600);
@@ -290,7 +290,7 @@ void main(){ vec3 c = g(0., 0.) * 4. + (g(-1., 0.) + g(1., 0.) + g(0., -1.) + g(
   }
   render() {
     const R = this.R, q = this.sh, hi = q && (this.low || 0) < 2, glow = hi && this.state.bloom && this.neons && this.fires, on = hi && (this.state.ao || glow); if (glow && !this.bl) this.bloomSetup(window.THREE);
-    if (this.halos) { const k = glow ? .3 : 1; this.halos.forEach((o) => { o.material.opacity = (o.userData.a || 0) * k; }); } if (!on) { R.setRenderTarget(null); R.render(this.S, this.C); return; }
+    if (this.halos) { const k = .3; this.halos.forEach((o) => { o.material.opacity = (o.userData.a || 0) * k; }); } if (!on) { R.setRenderTarget(null); R.render(this.S, this.C); return; }
     const v = q.v = q.v || new window.THREE.Vector2(); R.getDrawingBufferSize(v); if (q.w !== v.x || q.h !== v.y) { q.w = v.x; q.h = v.y; q.rt.setSize(v.x, v.y); const a = Math.ceil(v.x / 2), b = Math.ceil(v.y / 2); q.half.setSize(a, b); q.px.value.set(1 / v.x, 1 / v.y); q.hp.value.set(1 / a, 1 / b); }
     const t = Math.tan(this.C.fov * Math.PI / 360); q.ao.u.proj.value.set(t * this.C.aspect, t); q.nf.value.set(this.C.near, this.C.far);
     R.setRenderTarget(q.rt); R.render(this.S, this.C); const au = R.shadowMap.autoUpdate; if (this.state.ao) { R.setRenderTarget(q.half); R.render(q.ao.S, q.cam); } if (glow) this.bloomDraw(); q.mix.u.kA.value = this.state.ao ? 1 : 0; q.mix.u.kB.value = glow ? .34 : 0; R.setRenderTarget(null); R.render(q.mix.S, q.cam); R.shadowMap.autoUpdate = au;
