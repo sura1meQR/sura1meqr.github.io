@@ -46,15 +46,23 @@ function render(j,fill){D=j;stats();members();
 function members(){if(!D)return;var q=$('q').value.trim(),n=digits(q),only=$('only').checked,reg=$('reg').checked,l=$('mlist');l.textContent='';
  var f=D.members.filter(function(x){return(!only||x.marketing)&&(!reg||x.spins>=3)&&(!q||(x.name||'').indexOf(q)>=0||(n&&x.phone.indexOf(n)>=0));});
  if($('sort').checked)f.sort(function(a,b){return b.spins-a.spins;});
- $('mcount').textContent=f.length+'명'+(f.length>100?' (앞 100명 표시, 검색해 주세요)':'');
- f.slice(0,100).forEach(function(x){var c=el('div',null,'card');c.appendChild(el('b',(x.spins>=3?'⭐ ':'')+(x.name||'이름 없음')+' · '+x.phone));
-  c.appendChild(el('div',(x.marketing?'광고 동의':'광고 미동의')+' · 가입 '+x.joined,'small'));
-  c.appendChild(el('div','게임 '+x.spins+'회 · 쿠폰 사용 '+x.used+'회'+(x.games.length?' · 최근 '+x.games[0].day:''),'warn'));
-  if(x.games.length){var d=el('details',null,'small');d.appendChild(el('summary','게임·사용 내역 보기'));var today=new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Seoul'});
-   x.games.forEach(function(g){d.appendChild(el('div',g.day+' 게임 · '+g.name+' · '+(g.used?g.used+' 사용':g.expires<today?'기간 만료':'미사용')));});c.appendChild(d);}
-  var r=el('div',null,'acts');function btn(t,a,ask){var b=el('button',t,'sub');b.onclick=function(){if(confirm(x.phone+' '+ask))admin(a,{phone:x.phone}).then(function(k){if(k.ok){render(k);toast('처리했습니다.');}});};r.appendChild(b);}
-  var cp=el('button','쿠폰 보기','sub');cp.onclick=function(){$('cphone').value=x.phone;show('coupon');coupon(null);};r.appendChild(cp);
-  if(x.marketing)btn('수신거부','optout','광고 수신거부 처리할까요?');btn('삭제','delete','손님 정보와 쿠폰을 모두 지울까요? 되돌릴 수 없습니다.');c.appendChild(r);l.appendChild(c);});}
+ $('mcount').textContent=f.length+'명'+(f.length>300?' (앞 300명 표시, 검색해 주세요)':'')+(f.length?' · 줄을 누르면 상세 내역':'');
+ if(!f.length)return;
+ var tb=el('table',null,'mt'),head=el('tr');['성함','휴대폰','광고','게임','사용','최근'].forEach(function(h,i){head.appendChild(el('th',h,i?'':'nm'));});tb.appendChild(head);
+ var today=new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Seoul'});
+ f.slice(0,300).forEach(function(x){var tr=el('tr',null,'r');
+  tr.appendChild(el('td',(x.spins>=3?'⭐':'')+(x.name||'-'),'nm'));
+  [x.phone.replace(/^(\d{3})(\d{4})(\d{4})$/,'$1-$2-$3'),x.marketing?'○':'-',x.spins,x.used,x.games.length?x.games[0].day.slice(5):'-'].forEach(function(v){tr.appendChild(el('td',v));});
+  var det=null;tr.onclick=function(){if(det){det.remove();det=null;tr.className='r';return;}
+   tr.className='r open';det=el('tr');var c=el('td',null,'det');c.colSpan=6;det.appendChild(c);
+   c.appendChild(el('div','가입 '+x.joined,'small'));
+   x.games.forEach(function(g){c.appendChild(el('div',g.day+' · '+g.name+' · '+(g.used?g.used+' 사용':g.expires<today?'기간 만료':'미사용')));});
+   var r=el('div',null,'acts');function btn(t,a,ask){var b=el('button',t,'sub');b.onclick=function(){if(confirm(x.phone+' '+ask))admin(a,{phone:x.phone}).then(function(k){if(k.ok){render(k);toast('처리했습니다.');}});};r.appendChild(b);}
+   var cp=el('button','쿠폰 보기','sub');cp.onclick=function(){$('cphone').value=x.phone;show('coupon');coupon(null);};r.appendChild(cp);
+   if(x.marketing)btn('수신거부','optout','광고 수신거부 처리할까요?');btn('삭제','delete','손님 정보와 쿠폰을 모두 지울까요? 되돌릴 수 없습니다.');c.appendChild(r);
+   tr.parentNode.insertBefore(det,tr.nextSibling);};
+  tb.appendChild(tr);});
+ l.appendChild(tb);}
 
 /* 쿠폰 */
 var cph='';
@@ -72,7 +80,7 @@ $('inStaff').onclick=function(){var p=$('pw').value;rpc('ev_wait_staff',{p_pin:p
  TOK=p;ROLE='staff';$('pw').value='';keep();enter();}).catch(net);};
 $('out').onclick=function(){logout();};
 $('find').onclick=function(){coupon(null);};$('cphone').oninput=function(){$('cbox').hidden=true;};
-$('q').oninput=members;$('only').onchange=members;$('reg').onchange=members;$('sort').onchange=members;
+$('q').oninput=members;$('sform').onsubmit=function(e){e.preventDefault();members();document.activeElement.blur();toast('검색 결과 '+$('mcount').textContent.split(' · ')[0]);};$('only').onchange=members;$('reg').onchange=members;$('sort').onchange=members;
 $('copy').onclick=function(){if(!D)return;var l=D.members.filter(function(x){return x.marketing;}).map(function(x){return x.phone;});
  navigator.clipboard.writeText(l.join('\n')).then(function(){toast(l.length+'개 번호를 복사했습니다.');});};
 $('save').onclick=function(){var pz=Array.prototype.map.call($('prizes').rows,function(r,i){var a=r.querySelectorAll('input');return{rank:i+1,name:a[0].value.trim(),pct:Number(a[1].value),cap:Math.floor(Number(a[2].value))};});

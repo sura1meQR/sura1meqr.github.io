@@ -9,6 +9,12 @@ nav button{flex:1;background:none;color:#7a6654;border-radius:0;padding:14px 2px
 nav i{font-style:normal;background:#b23a1e;color:#fff;border-radius:9px;padding:0 6px;margin-left:3px;font-size:12px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}.grid div{background:#fff;border:1px solid #eadfce;border-radius:16px;padding:12px}.grid b{display:block;font-size:30px}
 .acts{display:flex;gap:8px;margin-top:8px}.acts button{flex:1}.called{border:2px solid #b23a1e}.warn{color:#b23a1e;font-weight:700}
+.sbar{display:flex;gap:8px}.sbar input{flex:1;min-width:0;margin:0}
+.filters{display:flex;flex-wrap:wrap;gap:6px 14px;margin:10px 0;font-size:14px}.filters label{display:flex;align-items:center;gap:5px}.filters input{width:18px;height:18px;margin:0}
+.mt{background:#fff;border:1px solid #eadfce;border-radius:12px;font-size:13px;font-variant-numeric:tabular-nums}
+.mt th,.mt td{padding:9px 3px;text-align:center;white-space:nowrap}.mt th{background:#f3eadc;font-size:12px}
+.mt .nm{text-align:left;padding-left:8px;max-width:84px;overflow:hidden;text-overflow:ellipsis;font-weight:700}.mt tr.r{cursor:pointer}.mt tr.open{background:#fbf1e2}
+.mt td.det{text-align:left;white-space:normal;padding:8px;background:#fbf1e2}
 .toast{position:fixed;left:16px;right:16px;bottom:70px;margin:auto;max-width:600px;background:#2b1d12;color:#fff;border-radius:12px;padding:12px;text-align:center}
 </style></head>
 <body><div class="wrap">
@@ -29,10 +35,9 @@ nav i{font-style:normal;background:#b23a1e;color:#fff;border-radius:9px;padding:
   <div class="card" id="cbox" hidden></div></section>
 
 <section id="member" hidden>
-  <div class="card"><input id="q" type="text" placeholder="성함 또는 번호 검색">
-    <label class="chk"><input type="checkbox" id="only">광고 동의 손님만</label>
-    <label class="chk"><input type="checkbox" id="reg">단골만 (게임 3회 이상)</label>
-    <label class="chk"><input type="checkbox" id="sort">게임 많이 한 순서로</label>
+  <div class="card">
+    <form class="sbar" id="sform"><input id="q" type="text" placeholder="성함 또는 번호"><button>검색</button></form>
+    <div class="filters"><label><input type="checkbox" id="only">광고 동의만</label><label><input type="checkbox" id="reg">단골만(3회↑)</label><label><input type="checkbox" id="sort">게임 많은 순</label></div>
     <button class="sub" id="copy">광고 동의 번호 복사</button>
     <p class="small">문자에는 (광고)·가게명·080 무료수신거부를 넣고, 밤 9시~아침 8시에는 보내지 마세요.</p></div>
   <p class="small" id="mcount"></p><div id="mlist"></div></section>
@@ -48,4 +53,4 @@ nav i{font-style:normal;background:#b23a1e;color:#fff;border-radius:9px;padding:
 </div>
 <nav id="nav" hidden></nav>
 <script src="event/common.js"></script>
-<script src="admin.js?v=5"></script></body></html>
+<script src="admin.js?v=8"></script></body></html>
