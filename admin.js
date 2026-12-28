@@ -97,6 +97,28 @@ $('out').onclick=function(){logout();};
 $('find').onclick=function(){coupon(null);};$('cphone').oninput=function(){$('cbox').hidden=true;};
 $('q').oninput=members;$('sform').onsubmit=function(e){e.preventDefault();members();document.activeElement.blur();toast('검색 결과 '+$('mcount').textContent.split(' · ')[0]);};$('only').onchange=members;$('reg').onchange=members;$('sort').onchange=members;
 $('copy').onclick=function(){var l=ads();if(!l)return;navigator.clipboard.writeText(l.join(',')).then(function(){toast(l.length+'명 번호를 복사했습니다.');}).catch(function(){toast('복사하지 못했습니다.');});};
+/* 알리고 업로드용 엑셀(.xlsx) — 외부 라이브러리 없이 만든다. 번호는 글자로 넣어 앞의 0을 지킨다 */
+var CRC=[];for(var i=0;i<256;i++){var c=i;for(var k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;CRC[i]=c>>>0;}
+function zip(files){var enc=new TextEncoder(),out=[],dir=[],at=0;
+ function num(a){var b=[];a.forEach(function(v){for(var i=0;i<v[1];i++)b.push((v[0]>>>(8*i))&255);});return new Uint8Array(b);}
+ files.forEach(function(f){var n=enc.encode(f[0]),d=enc.encode(f[1]),c=0xFFFFFFFF;for(var i=0;i<d.length;i++)c=CRC[(c^d[i])&255]^(c>>>8);c=(c^0xFFFFFFFF)>>>0;
+  var meta=[[20,2],[0x800,2],[0,2],[0,2],[33,2],[c,4],[d.length,4],[d.length,4],[n.length,2],[0,2]];
+  out.push(num([[0x04034b50,4]].concat(meta)),n,d);
+  dir.push(num([[0x02014b50,4],[20,2]].concat(meta,[[0,2],[0,2],[0,2],[0,4],[at,4]])),n);at+=30+n.length+d.length;});
+ var size=dir.reduce(function(t,x){return t+x.length;},0);
+ return new Blob(out.concat(dir,[num([[0x06054b50,4],[0,4],[files.length,2],[files.length,2],[size,4],[at,4],[0,2]])]),{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});}
+function xlsx(rows){var esc=function(v){return String(v).replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g,'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');};
+ var sheet=rows.map(function(r){return'<row>'+r.map(function(v){return'<c t="inlineStr"><is><t>'+esc(v)+'</t></is></c>';}).join('')+'</row>';}).join('');
+ var h='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>',ns='http://schemas.openxmlformats.org/',ct='application/vnd.openxmlformats-officedocument.spreadsheetml.';
+ function rel(t,to){return h+'<Relationships xmlns="'+ns+'package/2006/relationships"><Relationship Id="rId1" Type="'+ns+'officeDocument/2006/relationships/'+t+'" Target="'+to+'"/></Relationships>';}
+ return zip([['[Content_Types].xml',h+'<Types xmlns="'+ns+'package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="'+ct+'sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="'+ct+'worksheet+xml"/></Types>'],
+  ['_rels/.rels',rel('officeDocument','xl/workbook.xml')],
+  ['xl/workbook.xml',h+'<workbook xmlns="'+ns+'spreadsheetml/2006/main" xmlns:r="'+ns+'officeDocument/2006/relationships"><sheets><sheet name="Sheet1" sheetId="1" r:id="rId1"/></sheets></workbook>'],
+  ['xl/_rels/workbook.xml.rels',rel('worksheet','worksheets/sheet1.xml')],
+  ['xl/worksheets/sheet1.xml',h+'<worksheet xmlns="'+ns+'spreadsheetml/2006/main"><cols><col min="1" max="2" width="18" customWidth="1"/></cols><sheetData>'+sheet+'</sheetData></worksheet>']]);}
+$('excel').onclick=function(){var l=ads();if(!l)return;var names={};shown.forEach(function(x){names[x.phone]=x.name||'';});
+ var a=document.createElement('a');a.href=URL.createObjectURL(xlsx([['핸드폰번호','이름']].concat(l.map(function(p){return[p,names[p]];}))));
+ a.download='알리고 발송명단.xlsx';document.body.appendChild(a);a.click();a.remove();toast(l.length+'명을 엑셀로 저장했습니다.');};
 $('sms').onclick=function(){var l=ads();if(!l)return;var h=Number(new Date().toLocaleString('en-GB',{timeZone:'Asia/Seoul',hour:'2-digit',hourCycle:'h23'}));
  if(h>=21||h<8){toast('밤 9시~아침 8시에는 광고 문자를 보낼 수 없습니다.');return;}
  if(l.length>1&&!confirm(l.length+'명에게 문자 화면을 엽니다. 단체대화방이 되면 손님끼리 번호가 보이니, 문자앱이 \'개별 전송\'인지 확인한 뒤 보내세요.'))return;
