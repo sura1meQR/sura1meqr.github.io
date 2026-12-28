@@ -18,6 +18,7 @@
   <input id="phone" type="tel" inputmode="numeric" placeholder="휴대폰 번호 (010...)" maxlength="13" autocomplete="tel">
   <label class="chk"><input type="checkbox" id="agree"><span><b>[필수]</b> 개인정보 수집·이용 동의<br><span class="small">수집: 성함·휴대폰 번호·인원 · 목적: 웨이팅 안내 · 보관: 당일까지, 이후 삭제 · 동의하지 않으면 여기서 접수할 수 없습니다(직원에게 말씀해 주세요).</span></span></label>
   <label class="chk"><input type="checkbox" id="mkt"><span><b>[선택]</b> 할인·행사 광고 문자 수신 동의<br><span class="small">수집: 성함·휴대폰 번호 · 목적: 수라일미 광고 문자 발송 · 보관: 마지막 이용일부터 1년 · 동의하지 않아도 웨이팅할 수 있습니다.</span></span></label>
+  <label class="chk"><input type="checkbox" id="hist"><span><b>[선택]</b> 단골 혜택용 방문 기록 저장 동의<br><span class="small">수집: 성함·휴대폰 번호·방문일·인원 · 목적: 단골 확인과 혜택 제공 · 보관: 마지막 이용일부터 1년 · 동의하지 않아도 웨이팅할 수 있습니다.</span></span></label>
   <button class="wide" id="go">웨이팅 접수</button></div>
 </div>
 <div class="card" id="done" hidden style="text-align:center">
@@ -46,7 +47,7 @@ function watch(){clearInterval(timer);timer=setInterval(function(){check(false);
 $('go').onclick=function(){var seat=document.querySelector('input[name=seat]:checked'), t=total(), b=$('go');
   var bad=!$('name').value.trim()?'name':!/^010\d{8}$/.test(digits($('phone').value))?'phone':N.adults<1?'people':(t>=6&&!seat)?'seat':!$('agree').checked?'agree':'';
   if(bad){$('msg').textContent=ERR[bad];$('msg').scrollIntoView({block:'center'});return;}
-  b.disabled=true;rpc('ev_wait_add',{p_name:$('name').value,p_phone:$('phone').value,p_adults:N.adults,p_kids:N.kids,p_infants:N.infants,p_seat:seat?seat.value:'',p_agree:true,p_marketing:$('mkt').checked}).then(function(j){
+  b.disabled=true;rpc('ev_wait_add',{p_name:$('name').value,p_phone:$('phone').value,p_adults:N.adults,p_kids:N.kids,p_infants:N.infants,p_seat:seat?seat.value:'',p_agree:true,p_marketing:$('mkt').checked,p_history:$('hist').checked}).then(function(j){
     b.disabled=false;if(!j.ok){$('msg').textContent=ERR[j.error]||'접수하지 못했습니다.';return;}save(j.key);show(j);watch();window.scrollTo(0,0);
   }).catch(function(){b.disabled=false;$('msg').textContent='연결이 안 됩니다. 카운터에 말씀해 주세요.';});};
 $('cancel').onclick=function(){if(confirm('웨이팅을 취소할까요?'))check(true);};
