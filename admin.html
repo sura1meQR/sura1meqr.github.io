@@ -15,6 +15,8 @@ nav i{font-style:normal;background:#b23a1e;color:#fff;border-radius:9px;padding:
 .mt th,.mt td{padding:9px 3px;text-align:center;white-space:nowrap}.mt th{background:#f3eadc;font-size:12px}
 .mt .nm{text-align:left;padding-left:8px;max-width:84px;overflow:hidden;text-overflow:ellipsis;font-weight:700}.mt tr.r{cursor:pointer}.mt tr.open{background:#fbf1e2}
 .mt td.det{text-align:left;white-space:normal;padding:8px;background:#fbf1e2}
+.selbar{display:flex;align-items:center;gap:8px;margin:8px 0}.selbar b{flex:1;font-size:14px}
+.mt .ck{width:28px;padding:0;text-align:center}.mt .ck input{width:19px;height:19px;margin:0;vertical-align:middle}.det h3{font-size:13px;margin:8px 0 2px}
 .toast{position:fixed;left:16px;right:16px;bottom:70px;margin:auto;max-width:600px;background:#2b1d12;color:#fff;border-radius:12px;padding:12px;text-align:center}
 </style></head>
 <body><div class="wrap">
@@ -38,9 +40,9 @@ nav i{font-style:normal;background:#b23a1e;color:#fff;border-radius:9px;padding:
   <div class="card">
     <form class="sbar" id="sform"><input id="q" type="text" placeholder="성함 또는 번호"><button>검색</button></form>
     <div class="filters"><label><input type="checkbox" id="only">광고 동의만</label><label><input type="checkbox" id="reg">단골만(3회↑)</label><label><input type="checkbox" id="sort">게임 많은 순</label></div>
-    <button class="sub" id="copy">광고 동의 번호 복사</button>
-    <p class="small">문자에는 (광고)·가게명·080 무료수신거부를 넣고, 밤 9시~아침 8시에는 보내지 마세요.</p></div>
-  <p class="small" id="mcount"></p><div id="mlist"></div></section>
+        <p class="small">문자에는 (광고)·가게명·080 무료수신거부를 넣고, 밤 9시~아침 8시에는 보내지 마세요.</p></div>
+  <p class="small" id="mcount"></p>
+  <div class="selbar"><b id="selc">선택 0명</b><button class="sub" id="sms">문자 쓰기</button><button class="sub" id="copy">번호 복사</button></div><div id="mlist"></div></section>
 
 <section id="set" hidden>
   <div class="card"><h2>룰렛 상품·확률</h2><table><thead><tr><th>상품</th><th style="width:70px">확률%</th><th style="width:70px">월한도</th></tr></thead><tbody id="prizes"></tbody></table>
@@ -53,4 +55,4 @@ nav i{font-style:normal;background:#b23a1e;color:#fff;border-radius:9px;padding:
 </div>
 <nav id="nav" hidden></nav>
 <script src="event/common.js"></script>
-<script src="admin.js?v=8"></script></body></html>
+<script src="admin.js?v=9"></script></body></html>

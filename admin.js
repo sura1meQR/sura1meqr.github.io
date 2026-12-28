@@ -47,22 +47,37 @@ function members(){if(!D)return;var q=$('q').value.trim(),n=digits(q),only=$('on
  var f=D.members.filter(function(x){return(!only||x.marketing)&&(!reg||x.spins>=3)&&(!q||(x.name||'').indexOf(q)>=0||(n&&x.phone.indexOf(n)>=0));});
  if($('sort').checked)f.sort(function(a,b){return b.spins-a.spins;});
  $('mcount').textContent=f.length+'명'+(f.length>300?' (앞 300명 표시, 검색해 주세요)':'')+(f.length?' · 줄을 누르면 상세 내역':'');
- if(!f.length)return;
- var tb=el('table',null,'mt'),head=el('tr');['성함','휴대폰','광고','게임','사용','최근'].forEach(function(h,i){head.appendChild(el('th',h,i?'':'nm'));});tb.appendChild(head);
+ shown=f.slice(0,300);count();if(!f.length)return;
+ var tb=el('table',null,'mt'),head=el('tr'),all=el('input');all.type='checkbox';all.id='all';
+ all.onchange=function(){shown.forEach(function(x){if(all.checked)SEL[x.phone]=1;else delete SEL[x.phone];});members();};
+ var h0=el('th',null,'ck');h0.appendChild(all);head.appendChild(h0);
+ ['성함','휴대폰','광고','게임','사용','최근'].forEach(function(h,i){head.appendChild(el('th',h,i?'':'nm'));});tb.appendChild(head);
  var today=new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Seoul'});
- f.slice(0,300).forEach(function(x){var tr=el('tr',null,'r');
+ shown.forEach(function(x){var tr=el('tr',null,'r'),ck=el('input'),c0=el('td',null,'ck');ck.type='checkbox';ck.checked=!!SEL[x.phone];ck.setAttribute('aria-label',x.name+' 선택');
+  c0.onclick=function(e){e.stopPropagation();};ck.onchange=function(){if(ck.checked)SEL[x.phone]=1;else delete SEL[x.phone];count();};c0.appendChild(ck);tr.appendChild(c0);
   tr.appendChild(el('td',(x.spins>=3?'⭐':'')+(x.name||'-'),'nm'));
   [x.phone.replace(/^(\d{3})(\d{4})(\d{4})$/,'$1-$2-$3'),x.marketing?'○':'-',x.spins,x.used,x.games.length?x.games[0].day.slice(5):'-'].forEach(function(v){tr.appendChild(el('td',v));});
-  var det=null;tr.onclick=function(){if(det){det.remove();det=null;tr.className='r';return;}
-   tr.className='r open';det=el('tr');var c=el('td',null,'det');c.colSpan=6;det.appendChild(c);
-   c.appendChild(el('div','가입 '+x.joined,'small'));
-   x.games.forEach(function(g){c.appendChild(el('div',g.day+' · '+g.name+' · '+(g.used?g.used+' 사용':g.expires<today?'기간 만료':'미사용')));});
-   var r=el('div',null,'acts');function btn(t,a,ask){var b=el('button',t,'sub');b.onclick=function(){if(confirm(x.phone+' '+ask))admin(a,{phone:x.phone}).then(function(k){if(k.ok){render(k);toast('처리했습니다.');}});};r.appendChild(b);}
-   var cp=el('button','쿠폰 보기','sub');cp.onclick=function(){$('cphone').value=x.phone;show('coupon');coupon(null);};r.appendChild(cp);
+  var det=null;function toggle(){if(det){det.remove();det=null;tr.className='r';delete OPEN[x.phone];return;}
+   OPEN[x.phone]=1;tr.className='r open';det=el('tr');var c=el('td',null,'det');c.colSpan=7;det.appendChild(c);
+   c.appendChild(el('div','가입 '+x.joined+' · 게임 '+x.spins+'회 · 쿠폰 사용 '+x.used+'회 · '+(x.marketing?'광고 동의':'광고 미동의'),'small'));
+   function sec(title,list,line){c.appendChild(el('h3',title+' '+list.length+'장'));if(!list.length)c.appendChild(el('div','없음','small'));list.forEach(function(g){c.appendChild(el('div',line(g)));});}
+   sec('가지고 있는 쿠폰',x.games.filter(function(g){return!g.used&&g.expires>=today;}),function(g){return g.name+' · '+g.expires+' 까지 ('+g.day+' 받음)';});
+   sec('사용한 쿠폰',x.games.filter(function(g){return g.used;}),function(g){return g.name+' · '+g.used+' 사용 ('+g.day+' 받음)';});
+   sec('기간 지난 쿠폰',x.games.filter(function(g){return!g.used&&g.expires<today;}),function(g){return g.name+' · '+g.expires+' 만료 ('+g.day+' 받음)';});
+   var r=el('div',null,'acts');function btn(t,a,ask){var b=el('button',t,'sub');b.onclick=function(){if(confirm(x.phone+' '+ask))admin(a,{phone:x.phone}).then(function(k){if(k.ok){if(a==='delete'){delete SEL[x.phone];delete OPEN[x.phone];}render(k);toast('처리했습니다.');}});};r.appendChild(b);}
    if(x.marketing)btn('수신거부','optout','광고 수신거부 처리할까요?');btn('삭제','delete','손님 정보와 쿠폰을 모두 지울까요? 되돌릴 수 없습니다.');c.appendChild(r);
-   tr.parentNode.insertBefore(det,tr.nextSibling);};
-  tb.appendChild(tr);});
- l.appendChild(tb);}
+   tr.parentNode.insertBefore(det,tr.nextSibling);}
+  tr.onclick=toggle;tb.appendChild(tr);if(OPEN[x.phone])toggle();});
+ l.appendChild(tb);count();}
+/* 선택 (화면에 보이는 손님만) */
+var SEL={},OPEN={},shown=[];
+function picked(){return shown.filter(function(x){return SEL[x.phone];});}
+function count(){var n=picked().length;$('selc').textContent='선택 '+n+'명';var a=$('all');if(a)a.checked=n>0&&n===shown.length;}
+function ads(){var p=picked();if(!p.length){toast('손님을 먼저 체크해 주세요.');return null;}
+ var ok=p.filter(function(x){return x.marketing;}).map(function(x){return x.phone;});
+ if(!ok.length){toast('선택한 손님 중 광고 동의한 분이 없습니다.');return null;}
+ if(ok.length<p.length&&!confirm('광고 동의하지 않은 '+(p.length-ok.length)+'명은 빼고 '+ok.length+'명만 진행할까요?'))return null;
+ return ok;}
 
 /* 쿠폰 */
 var cph='';
@@ -81,8 +96,12 @@ $('inStaff').onclick=function(){var p=$('pw').value;rpc('ev_wait_staff',{p_pin:p
 $('out').onclick=function(){logout();};
 $('find').onclick=function(){coupon(null);};$('cphone').oninput=function(){$('cbox').hidden=true;};
 $('q').oninput=members;$('sform').onsubmit=function(e){e.preventDefault();members();document.activeElement.blur();toast('검색 결과 '+$('mcount').textContent.split(' · ')[0]);};$('only').onchange=members;$('reg').onchange=members;$('sort').onchange=members;
-$('copy').onclick=function(){if(!D)return;var l=D.members.filter(function(x){return x.marketing;}).map(function(x){return x.phone;});
- navigator.clipboard.writeText(l.join('\n')).then(function(){toast(l.length+'개 번호를 복사했습니다.');});};
+$('copy').onclick=function(){var l=ads();if(!l)return;navigator.clipboard.writeText(l.join(',')).then(function(){toast(l.length+'명 번호를 복사했습니다.');}).catch(function(){toast('복사하지 못했습니다.');});};
+$('sms').onclick=function(){var l=ads();if(!l)return;var h=Number(new Date().toLocaleString('en-GB',{timeZone:'Asia/Seoul',hour:'2-digit',hourCycle:'h23'}));
+ if(h>=21||h<8){toast('밤 9시~아침 8시에는 광고 문자를 보낼 수 없습니다.');return;}
+ if(l.length>1&&!confirm(l.length+'명에게 문자 화면을 엽니다. 단체대화방이 되면 손님끼리 번호가 보이니, 문자앱이 \'개별 전송\'인지 확인한 뒤 보내세요.'))return;
+ var body=encodeURIComponent('(광고)[수라일미]\n\n\n무료수신거부 080-');
+ location.href=/iP(hone|ad|od)/.test(navigator.userAgent)?'sms:/open?addresses='+l.join(',')+'&body='+body:'sms:'+l.join(',')+'?body='+body;};
 $('save').onclick=function(){var pz=Array.prototype.map.call($('prizes').rows,function(r,i){var a=r.querySelectorAll('input');return{rank:i+1,name:a[0].value.trim(),pct:Number(a[1].value),cap:Math.floor(Number(a[2].value))};});
  admin('save',{prizes:pz,video_url:$('video').value.trim()}).then(function(j){if(j.ok){render(j,true);toast('저장했습니다.');}});};
 $('savepin').onclick=function(){admin('pin',{pin:$('pin').value}).then(function(j){if(j.ok){$('pin').value='';render(j);toast('직원 번호를 바꿨습니다.');}});};
