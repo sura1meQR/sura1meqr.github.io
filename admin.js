@@ -24,11 +24,10 @@ function waiting(id,status){if(!TOK)return;rpc('ev_wait_staff',{p_pin:TOK,p_id:i
  $('wsum').textContent='대기 '+waitN+'팀 · 오늘 접수 '+j.counts.total+' · 착석 '+j.counts.seated+' · 취소 '+j.counts.cancelled+' (10초마다 갱신)';
  var l=$('wlist');l.textContent='';if(!waitN)l.appendChild(el('div','대기 중인 손님이 없습니다.','card'));
  j.list.forEach(function(w){var c=el('div',null,'card'+(w.status==='called'?' called':''));
-  c.appendChild(el('h2',w.no+'번 · '+w.name+' 님'+(w.status==='called'?' (호출함)':'')));
-  if(w.visits)c.appendChild(el('div',(w.visits>=3?'⭐ 단골 · ':'')+'지난 방문 '+w.visits+'회','warn'));
+  c.appendChild(el('h2',w.no+'번'+(w.status==='called'?' (호출함)':'')));
   c.appendChild(el('div','총 '+(w.adults+w.kids+w.infants)+'명 · 성인 '+w.adults+' 초등 '+w.kids+' 유아 '+w.infants));
   if(w.seat)c.appendChild(el('b',w.seat==='together'?'옆으로 나란히 희망':'따로 앉기 가능'));
-  var p=el('div',null,'small'),a=el('a',w.phone);a.href='tel:'+w.phone;p.appendChild(a);p.appendChild(el('span',' · '+w.at+' 접수'));c.appendChild(p);
+  c.appendChild(el('div',w.at+' 접수','small'));
   var r=el('div',null,'acts');[['호출 표시','called'],['착석','seated'],['취소','cancelled']].forEach(function(s){var b=el('button',s[0],'sub');
    b.onclick=function(){if(s[1]!=='cancelled'||confirm(w.no+'번을 취소할까요?'))waiting(w.id,s[1]);};r.appendChild(b);});c.appendChild(r);l.appendChild(c);});
  stats();
@@ -45,14 +44,14 @@ function render(j,fill){D=j;stats();members();
  if(!fill&&tab==='set')return;$('video').value=j.video_url;var p=$('prizes');p.textContent='';
  j.prizes.forEach(function(x){var tr=el('tr');[['text',x.name],['number',x.pct],['number',x.cap||0]].forEach(function(f){var td=el('td'),i=el('input');i.type=f[0];i.value=f[1];if(f[0]==='number'){i.step='any';i.min='0';}i.style.cssText='font-size:15px;padding:6px';td.appendChild(i);tr.appendChild(td);});p.appendChild(tr);});}
 function members(){if(!D)return;var q=$('q').value.trim(),n=digits(q),only=$('only').checked,reg=$('reg').checked,l=$('mlist');l.textContent='';
- var f=D.members.filter(function(x){return(!only||x.marketing)&&(!reg||x.visits>=3)&&(!q||(x.name||'').indexOf(q)>=0||(n&&x.phone.indexOf(n)>=0));});
- if($('sort').checked)f.sort(function(a,b){return b.visits-a.visits;});
+ var f=D.members.filter(function(x){return(!only||x.marketing)&&(!reg||x.spins>=3)&&(!q||(x.name||'').indexOf(q)>=0||(n&&x.phone.indexOf(n)>=0));});
+ if($('sort').checked)f.sort(function(a,b){return b.spins-a.spins;});
  $('mcount').textContent=f.length+'명'+(f.length>100?' (앞 100명 표시, 검색해 주세요)':'');
- f.slice(0,100).forEach(function(x){var c=el('div',null,'card');c.appendChild(el('b',(x.visits>=3?'⭐ ':'')+(x.name||'이름 없음')+' · '+x.phone));
-  c.appendChild(el('div',(x.marketing?'광고 동의':'광고 미동의')+' · 가입 '+x.joined+' · 쿠폰 '+x.spins+'장 / 사용 '+x.used,'small'));
-  c.appendChild(el('div','방문 '+x.visits+'회'+(x.history.length?' · 최근 '+x.history[0].day:''),'warn'));
-  if(x.history.length||x.used_list.length){var d=el('details',null,'small');d.appendChild(el('summary','사용 내역 보기'));
-   x.history.forEach(function(h){d.appendChild(el('div',h.day+' 방문 '+h.n+'명'));});x.used_list.forEach(function(u){d.appendChild(el('div',u.day+' 쿠폰 사용: '+u.name));});c.appendChild(d);}
+ f.slice(0,100).forEach(function(x){var c=el('div',null,'card');c.appendChild(el('b',(x.spins>=3?'⭐ ':'')+(x.name||'이름 없음')+' · '+x.phone));
+  c.appendChild(el('div',(x.marketing?'광고 동의':'광고 미동의')+' · 가입 '+x.joined,'small'));
+  c.appendChild(el('div','게임 '+x.spins+'회 · 쿠폰 사용 '+x.used+'회'+(x.games.length?' · 최근 '+x.games[0].day:''),'warn'));
+  if(x.games.length){var d=el('details',null,'small');d.appendChild(el('summary','게임·사용 내역 보기'));var today=new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Seoul'});
+   x.games.forEach(function(g){d.appendChild(el('div',g.day+' 게임 · '+g.name+' · '+(g.used?g.used+' 사용':g.expires<today?'기간 만료':'미사용')));});c.appendChild(d);}
   var r=el('div',null,'acts');function btn(t,a,ask){var b=el('button',t,'sub');b.onclick=function(){if(confirm(x.phone+' '+ask))admin(a,{phone:x.phone}).then(function(k){if(k.ok){render(k);toast('처리했습니다.');}});};r.appendChild(b);}
   var cp=el('button','쿠폰 보기','sub');cp.onclick=function(){$('cphone').value=x.phone;show('coupon');coupon(null);};r.appendChild(cp);
   if(x.marketing)btn('수신거부','optout','광고 수신거부 처리할까요?');btn('삭제','delete','손님 정보와 쿠폰을 모두 지울까요? 되돌릴 수 없습니다.');c.appendChild(r);l.appendChild(c);});}

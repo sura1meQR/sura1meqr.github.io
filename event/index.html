@@ -8,8 +8,9 @@
 <div class="wheelbox"><div class="pin"></div><canvas id="wheel" width="640" height="640"></canvas></div>
 <p class="small" style="text-align:center">상품별 당첨 확률은 서로 다릅니다.</p>
 <div class="card">
+  <input id="name" type="text" placeholder="성함" maxlength="20" autocomplete="name">
   <input id="phone" type="tel" inputmode="numeric" placeholder="휴대폰 번호 (010...)" maxlength="13" autocomplete="tel">
-  <label class="chk"><input type="checkbox" id="agree"><span><b>[필수]</b> 개인정보 수집·이용 동의 (만 14세 이상)<br><span class="small">수집: 휴대폰 번호 · 목적: 이벤트 참여와 쿠폰 관리 · 보관: 마지막 이용일부터 1년 후 삭제 · 동의하지 않으면 참여할 수 없습니다. 삭제 요청은 매장에 말씀해 주세요.</span></span></label>
+  <label class="chk"><input type="checkbox" id="agree"><span><b>[필수]</b> 개인정보 수집·이용 동의 (만 14세 이상)<br><span class="small">수집: 성함·휴대폰 번호·게임 참여와 쿠폰 사용 내역 · 목적: 게임 참여, 쿠폰 관리, 방문 확인과 단골 혜택 · 보관: 마지막 이용일부터 1년 후 삭제 · 동의하지 않으면 참여할 수 없습니다. 삭제 요청은 매장에 말씀해 주세요.</span></span></label>
   <label class="chk"><input type="checkbox" id="mkt"><span><b>[선택]</b> 수라일미 할인·행사 문자(광고) 받기<br><span class="small">동의하지 않아도 룰렛에 참여할 수 있습니다.</span></span></label>
   <button class="wide" id="spin">룰렛 돌리기</button>
   <p class="msg" id="msg"></p>
@@ -33,9 +34,9 @@ function coupons(list){$('box').hidden=false;var l=$('list');l.textContent='';
   list.forEach(function(c){var r=el('div',null,'row'),a=el('div');a.appendChild(el('b',c.rank+'등 · '+c.name));a.appendChild(el('div',c.expires+' 까지','small'));
     r.appendChild(a);r.appendChild(el('span',c.usable?'사용 가능':'다음 방문부터','small'));l.appendChild(r);});}
 function phone(){var p=digits($('phone').value);if(!/^010\d{8}$/.test(p)){$('msg').textContent='휴대폰 번호 11자리를 확인해 주세요.';return null;}return p;}
-$('spin').onclick=function(){var p=phone();if(!p)return;if(!$('agree').checked){$('msg').textContent='필수 동의에 체크해 주세요.';return;}
+$('spin').onclick=function(){var p=phone();if(!p)return;var nm=$('name').value.trim();if(!nm){$('msg').textContent='성함을 적어 주세요.';return;}if(!$('agree').checked){$('msg').textContent='필수 동의에 체크해 주세요.';return;}
   var b=$('spin');b.disabled=true;$('msg').textContent='';
-  rpc('ev_spin',{p_phone:p,p_device:device(),p_marketing:$('mkt').checked,p_agree:true}).then(function(j){
+  rpc('ev_spin',{p_phone:p,p_device:device(),p_marketing:$('mkt').checked,p_agree:true,p_name:nm}).then(function(j){
     if(j.error==='today'){$('msg').textContent='오늘은 이미 참여하셨어요. 다음 방문 때 또 돌려주세요!';coupons(j.coupons);b.disabled=false;return;}
     if(!j.ok)throw new Error(j.error);
     var slice=(j.rank-1)+(Math.random()<.5?0:5), want=360-(slice*36+18);

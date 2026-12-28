@@ -31,8 +31,8 @@ nav i{font-style:normal;background:#b23a1e;color:#fff;border-radius:9px;padding:
 <section id="member" hidden>
   <div class="card"><input id="q" type="text" placeholder="성함 또는 번호 검색">
     <label class="chk"><input type="checkbox" id="only">광고 동의 손님만</label>
-    <label class="chk"><input type="checkbox" id="reg">단골만 (3회 이상)</label>
-    <label class="chk"><input type="checkbox" id="sort">많이 온 순서로</label>
+    <label class="chk"><input type="checkbox" id="reg">단골만 (게임 3회 이상)</label>
+    <label class="chk"><input type="checkbox" id="sort">게임 많이 한 순서로</label>
     <button class="sub" id="copy">광고 동의 번호 복사</button>
     <p class="small">문자에는 (광고)·가게명·080 무료수신거부를 넣고, 밤 9시~아침 8시에는 보내지 마세요.</p></div>
   <p class="small" id="mcount"></p><div id="mlist"></div></section>
@@ -42,10 +42,10 @@ nav i{font-style:normal;background:#b23a1e;color:#fff;border-radius:9px;padding:
     <p class="small">확률 합계 100 · 월한도 0은 제한 없음</p><h2>홍보 영상</h2><input id="video" type="text" placeholder="유튜브 주소"><button class="wide" id="save">저장</button></div>
   <div class="card"><h2>직원 번호</h2><input id="pin" type="password" inputmode="numeric" placeholder="새 번호 4~8자리" autocomplete="new-password"><button class="wide" id="savepin">번호 바꾸기</button></div>
   <div class="card"><h2>백업·복원</h2><p class="small" id="lastbk"></p><button class="sub" id="backup">백업 파일 받기</button> <button class="sub" id="restore">백업에서 복원</button><input type="file" id="file" accept=".json" hidden>
-    <p class="small">매주 1번 받아 두세요. 손님·쿠폰·방문 기록이 저장됩니다(당일 웨이팅 제외). 복원은 없어진 자료만 되살립니다. 파일에 손님 번호가 있으니 남에게 보내지 마세요.</p></div>
-  <div class="card"><h2>손님용 화면</h2><p><a href="./">QR 첫 화면</a> · <a href="event/">룰렛</a></p></div></section>
+    <p class="small">매주 1번 받아 두세요. 손님·게임·쿠폰 기록이 저장됩니다(당일 웨이팅 제외). 복원은 없어진 자료만 되살립니다. 파일에 손님 번호가 있으니 남에게 보내지 마세요.</p></div>
+  <div class="card"><h2>손님용 화면</h2><p><a href="./">웨이팅 QR 화면</a> · <a href="event/">게임 QR 화면</a></p></div></section>
 <div class="toast" id="toast" hidden></div>
 </div>
 <nav id="nav" hidden></nav>
 <script src="event/common.js"></script>
-<script src="admin.js?v=4"></script></body></html>
+<script src="admin.js?v=5"></script></body></html>
