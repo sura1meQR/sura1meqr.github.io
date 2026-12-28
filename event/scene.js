@@ -445,7 +445,7 @@ void main(){ vec3 b = position * uBox, w = vec3(.9 + aR.x * .5, -(1.5 + aR.y * 1
     if (!this.board) return; const tall = this.C.aspect < .9, camZ = 2 + 95 * Math.pow(Math.max(1, 1.35 / this.C.aspect * .3057 / Math.tan(this.C.fov * Math.PI / 360)), .8);
     const at = (o, x, y, z, s) => { o.position.set(x, y, z); o.scale.setScalar(s); };
     const sg = this.signG; if (sg) { sg.position.set(-17.3, 8.9, 38.2); sg.scale.setScalar(tall ? 1.5 : 1.6); this.signLamp.position.set(sg.position.x + 1.6, sg.position.y, sg.position.z + 1.6); }
-    this.flags.forEach((q, i) => at(q.g, [-11.4, -8, -4.6][i], 0, 65, .66));
+    this.flags.forEach((q, i) => at(q.g, [4.6, 7.9, 11.2][i], 0, 65, .66));
     // 세로 화면은 장면을 조금 내려 위아래 가운데에 놓는다
     const vw = this.cv.clientWidth, vh = this.cv.clientHeight; if (tall && vw && vh) this.C.setViewOffset(vw, vh, -.06 * vw, -.1 * vh, vw, vh); else this.C.clearViewOffset(); this.C.updateProjectionMatrix();
     this.kiteHome = tall ? [-2, 45, 14, 1.2] : [17, 27, 12, .95]; this.kite.scale.setScalar(this.kiteHome[3]);
