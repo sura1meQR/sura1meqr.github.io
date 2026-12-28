@@ -1,5 +1,5 @@
 var TOK='',ROLE='',D=null,tab='',timer,tt,waitN=0;
-var ERR={pw:'비밀번호가 틀렸습니다.',nopw:'사장 비밀번호가 없습니다.',locked:'여러 번 틀려 10분간 잠겼습니다.',pin:'직원 번호가 틀렸습니다.',nopin:'직원 번호가 아직 없습니다. 사장 로그인 후 설정에서 정해 주세요.',
+var ERR={closed:'지금은 새로 만들 수 없습니다. 이미 비밀번호가 있거나 시간이 지났습니다.',short:'8자 이상으로 정해 주세요.',pw:'비밀번호가 틀렸습니다.',nopw:'사장 비밀번호가 없습니다.',locked:'여러 번 틀려 10분간 잠겼습니다.',pin:'직원 번호가 틀렸습니다.',nopin:'직원 번호가 아직 없습니다. 사장 로그인 후 설정에서 정해 주세요.',
  sum:'확률 합계가 100이어야 합니다.',prizes:'상품 이름과 숫자를 확인해 주세요.',pinformat:'숫자 4~8자리로 정해 주세요.',nomember:'등록되지 않은 번호입니다.',invalid:'이미 썼거나 기간이 지난 쿠폰입니다.',sameday:'오늘 받은 쿠폰은 다음 방문부터 쓸 수 있습니다.',oneperday:'이 손님은 오늘 이미 1장을 썼습니다.'};
 var TABS=[['home','현황',1],['wait','웨이팅',0],['coupon','쿠폰',0],['member','손님',1],['set','설정',1]];
 function toast(t){var e=$('toast');e.textContent=t;e.hidden=false;clearTimeout(tt);tt=setTimeout(function(){e.hidden=true;},3500);}
@@ -61,8 +61,9 @@ function coupon(use,name){if(!use)cph=digits($('cphone').value);rpc('ev_staff',{
   if(c.usable){var b=el('button','사용 완료','sub');b.onclick=function(){if(confirm(c.name+' 쿠폰을 사용 처리할까요? 되돌릴 수 없습니다.'))coupon(c.id,c.name);};r.appendChild(b);}else r.appendChild(el('span','다음 방문부터','small'));box.appendChild(r);});
  if(use)toast(name+' 사용 처리했습니다.');}).catch(net);}
 
-$('inOwner').onclick=function(){rpc('ev_login',{p_pw:$('pw').value,p_setup:false}).then(function(j){if(!j.ok){toast(ERR[j.error]||'로그인하지 못했습니다.');return;}
+function owner(setup){rpc('ev_login',{p_pw:$('pw').value,p_setup:setup}).then(function(j){if(!j.ok){toast(ERR[j.error]||'로그인하지 못했습니다.');return;}
  TOK=j.token;ROLE='owner';$('pw').value='';keep();enter();}).catch(net);};
+$('inOwner').onclick=function(){owner(false);};$('setup').onclick=function(){owner(true);};
 $('inStaff').onclick=function(){var p=$('pw').value;rpc('ev_wait_staff',{p_pin:p}).then(function(j){if(!j.ok){toast(ERR[j.error]||'로그인하지 못했습니다.');return;}
  TOK=p;ROLE='staff';$('pw').value='';keep();enter();}).catch(net);};
 $('out').onclick=function(){logout();};
