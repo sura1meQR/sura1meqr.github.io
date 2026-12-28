@@ -35,7 +35,7 @@ class Component extends DCLogic {
     this.softShadow(T); try { this.shadeSetup(T); } catch (e) { this.sh = null; }
     this.S = new T.Scene(); this.C = new T.PerspectiveCamera(34, 1, 2, 1600);
     this.cam = JSON.parse(JSON.stringify(this.V['전체']));
-    this.build(T); this.setState({ note: '누르면 그곳으로 다가갑니다. 끌면 360도 회전, 두 손가락으로 이동과 확대' }); this.light(this.state.time); if (this.state.snow) this.setSnow(true, true); this.days();
+    this.build(T); this.setState({ note: '누르면 그곳으로 다가갑니다. 끌면 360도 회전, 두 손가락으로 이동과 확대' }); this.light(this.state.time); if (this.state.snow) this.setSnow(true, true); this.input(cv); this.days();
     this.ro = new ResizeObserver(() => this.size()); this.ro.observe(cv); this.size();
     this.io = new IntersectionObserver((e) => { this.away = !e[e.length - 1].isIntersecting; }); this.io.observe(cv);
     const mq = matchMedia('(prefers-reduced-motion: reduce)'), calm = () => { if (mq.matches) this.setState({ play: false, spin: false }); else { this.setState({ play: true }); this.run(); } }; mq.addEventListener('change', calm); calm();
