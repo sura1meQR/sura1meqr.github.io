@@ -39,7 +39,6 @@ input[type=text]{border-color:#c3d0de;color:#1f2b39}.row{border-color:#e4ebf2}
 .note{font-size:13px;color:#4a5869;text-align:center;margin:10px 0}.msg{margin:8px 0}.msg:empty{display:none}#push p:empty{display:none}
 #push button{background:#34557a;border-color:#34557a}#push p.on{color:#1d6b34}#tip{color:#1f2b39}
 .call{background:#b23a1e!important}
-#toChrome{position:fixed;inset:0;z-index:99;background:#e6edf5;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:24px;text-align:center}#toChrome[hidden]{display:none}#toChrome p{font-size:24px;line-height:1.6;color:#1f2b39;margin:0 0 24px}#toChrome button{width:100%;max-width:420px}#crBtn{font-size:24px;padding:20px;background:#34557a;border-color:#34557a;color:#fff}#crStay{margin-top:14px;font-size:16px;padding:12px;background:#fff;color:#4a5869;border-color:#c3cfdc}
 </style></head>
 <body><div class="wrap"><h1>수라일미 웨이팅</h1>
 <div id="form"><p class="sub1">성함과 인원을 적어 주세요.</p>
@@ -61,7 +60,6 @@ input[type=text]{border-color:#c3d0de;color:#1f2b39}.row{border-color:#e4ebf2}
 <div id="foot" hidden><p id="tip">순서는 5초마다 저절로 바뀝니다. 화면을 닫으셔도 QR을 다시 찍으면 이어서 보입니다.</p>
  <div class="links"><button class="sub" id="cancel">웨이팅 취소</button><button class="sub" id="again" hidden>새로 접수하기</button></div></div>
 <p class="msg" id="msg" role="status"></p></div>
-<div id="toChrome" hidden><p>크롬으로 열면<br><b>차례 알림</b>을 받을 수 있습니다.</p><button id="crBtn" type="button">크롬으로 열기</button><button id="crStay" type="button">크롬 없이 그냥 접수하기</button></div>
 <script src="event/common.js"></script>
 <script>
 var N={adults:2,kids:0,infants:0},KEY2='',timer,last='';
@@ -120,17 +118,10 @@ $('go').onclick=function(){var seat=document.querySelector('input[name=seat]:che
  b.disabled=true;rpc('ev_wait_join',{p_name:nm,p_adults:N.adults,p_kids:N.kids,p_infants:N.infants,p_seat:total()>=6?seat.value:''}).then(function(j){b.disabled=false;if(!j.ok){$('msg').textContent=ERR[j.error]||'접수하지 못했습니다.';return;}save(j.key);show(j);watch();window.scrollTo(0,0);
  }).catch(function(){b.disabled=false;$('msg').textContent='연결이 안 됩니다. 카운터에 말씀해 주세요.';});};
 $('cancel').onclick=function(){if(confirm('웨이팅을 취소할까요?'))check(true);};$('again').onclick=reset;
-function goChrome(){location.href='intent://'+location.host+location.pathname+'?cr=1'+(KEY2?'&k='+KEY2:'')+'#Intent;scheme=https;package=com.android.chrome;end';}
-$('pushBtn').onclick=function(){if(INAPP||!CAN){goChrome();return;}subscribe(false);};
+$('pushBtn').onclick=function(){if(INAPP||!CAN){location.href='intent://'+location.host+location.pathname+'?k='+KEY2+'#Intent;scheme=https;package=com.android.chrome;end';return;}subscribe(false);};
 var from=/[?&]k=([0-9a-f]{32})/.exec(location.search);
 try{KEY2=localStorage.getItem('evw')||'';}catch(e){}
 if(from){KEY2=from[1];}
 if(!KEY2&&/^#[0-9a-f]{32}$/.test(location.hash))KEY2=location.hash.slice(1);
 if(KEY2){save(KEY2);check(false);watch();}
-/* 안드로이드: 크롬이 아니면 크롬으로 자동 이동 */
-var CHROME=/Chrome\//.test(UA)&&!INAPP&&!/; wv\)|Version\/4\.0|SamsungBrowser|EdgA|OPR\/|Whale|DaumApps|Firefox/i.test(UA);
-if(ANDROID&&!CHROME&&!/[?&]cr=1/.test(location.search)){
- $('toChrome').hidden=false;$('crBtn').onclick=goChrome;$('crStay').onclick=function(){$('toChrome').hidden=true;};
- var tried1=false;try{tried1=!!sessionStorage.getItem('evcr');sessionStorage.setItem('evcr','1');}catch(e){}
- if(!tried1)setTimeout(goChrome,300);}
 </script></body></html>
