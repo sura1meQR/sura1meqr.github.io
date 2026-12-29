@@ -9,8 +9,12 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 html,body,#scene,#go{touch-action:none;overscroll-behavior:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 #scene{cursor:grab}
 #veil{opacity:0;pointer-events:none}
-#go{position:absolute;left:50%;bottom:calc(28px + env(safe-area-inset-bottom));transform:translateX(-50%);padding:16px 34px;border-radius:999px;background:#b23a1e;color:#fff;font-size:20px;font-weight:700;text-decoration:none;white-space:nowrap;box-shadow:0 6px 18px rgba(0,0,0,.3)}
-#go:active{background:#8e2c15}
+@font-face{font-family:'Sharp';src:url(button.woff2) format('woff2');font-display:block}
+#go{position:absolute;left:50%;bottom:calc(30px + env(safe-area-inset-bottom));transform:translateX(-50%);padding:17px 34px 15px;font-size:32px;text-decoration:none;white-space:nowrap;font-family:'Sharp','Noto Sans KR',sans-serif;font-weight:400;line-height:1;color:#fff;background:linear-gradient(#e8391c,#a81c0c);border:3px solid #ffd84a;border-radius:12px;box-shadow:0 0 0 3px #5c0f06,0 10px 26px rgba(0,0,0,.45);letter-spacing:.01em;animation:pop 1.8s ease-in-out infinite}
+#go b{font-weight:400;color:#ffe14d}
+@keyframes pop{0%,100%{transform:translateX(-50%) scale(1)}50%{transform:translateX(-50%) scale(1.05)}}
+@media(prefers-reduced-motion:reduce){#go{animation:none}}
+#go:active{background:#8e1a0b}
 .msg{position:fixed;left:24px;right:24px;top:45%;text-align:center;font-size:18px}
 .msg a{display:inline-block;margin-top:12px;padding:12px 22px;border-radius:999px;background:#b23a1e;color:#fff;text-decoration:none;font-weight:700}
 [hidden]{display:none!important}
@@ -18,7 +22,7 @@ html,body,#scene,#go{touch-action:none;overscroll-behavior:none;-webkit-touch-ca
 <body>
 <div id="stage"><canvas id="scene" role="img" aria-label="수라일미 근정전 3D 장면"></canvas>
 <canvas id="veil" aria-hidden="true"></canvas>
-<a id="go" href="spin.html" >행운 룰렛 돌리기</a></div>
+<a id="go" href="spin.html" >행운 <b>룰렛</b> 돌리기</a></div>
 <div class="msg" id="wait">수라일미 화면을 여는 중입니다…</div>
 <div class="msg" id="fail" hidden>3D 화면을 열 수 없습니다.<br><a href="spin.html">행운 룰렛 돌리기 ▶</a></div>
 <noscript><div class="msg"><a href="spin.html">행운 룰렛 돌리기 ▶</a></div></noscript>
