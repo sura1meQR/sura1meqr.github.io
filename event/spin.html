@@ -5,7 +5,7 @@
 .machine{position:relative;width:min(360px,100%);margin:6px auto 0;aspect-ratio:600/690}
 .machine canvas{position:absolute;transition:none}
 #frame{left:0;top:0;width:100%;height:100%}
-.machine #wheel{left:9%;top:7.826%;width:82%;height:71.304%;border-radius:50%;transition:transform 4s cubic-bezier(.17,.67,.2,1)}
+.machine #wheel{left:9%;top:7.826%;width:82%;height:71.304%;border-radius:50%;transition:transform 7s cubic-bezier(.16,.62,.14,1)}
 #top{left:0;top:0;width:100%;height:100%;pointer-events:none}
 .flap{position:absolute;left:44%;top:1%;width:12%;transform-origin:50% 22%;filter:drop-shadow(0 4px 4px rgba(0,0,0,.45));z-index:2}
 .title{font-family:'Noto Sans KR',sans-serif;font-weight:900;font-size:clamp(26px,8.4vw,34px);letter-spacing:-.03em;text-align:center;margin:14px 0 4px;color:#2b1d12;word-break:keep-all}
@@ -91,9 +91,9 @@ $('spin').onclick=function(){var p=phone();if(!p)return;var nm=$('name').value.t
     if(j.error==='today'){$('msg').textContent='오늘은 이미 참여하셨어요. 다음 방문 때 또 돌려주세요!';coupons(j.coupons);b.disabled=false;return;}
     if(!j.ok)throw new Error(j.error);
     var slice=(j.rank-1)+(Math.random()<.5?0:5), want=360-(slice*36+18);
-    rot+=360*5+((want-rot%360)+360)%360;$('wheel').style.transform='rotate('+rot+'deg)';
+    rot+=360*8+((want-rot%360)+360)%360;$('wheel').style.transform='rotate('+rot+'deg)';
     tick();$('wheel').scrollIntoView({behavior:'smooth',block:'center'});
-    setTimeout(function(){fast=false;$('msg').textContent='🎉 '+j.rank+'등 '+j.name+' 당첨!';coupons(j.coupons);b.disabled=false;$('msg').scrollIntoView({block:'center'});},4200);
+    setTimeout(function(){fast=false;$('msg').textContent='🎉 '+j.rank+'등 '+j.name+' 당첨!';coupons(j.coupons);b.disabled=false;$('msg').scrollIntoView({block:'center'});},7300);
   }).catch(function(){$('msg').textContent='연결이 안 됩니다. 잠시 후 다시 눌러 주세요.';b.disabled=false;});};
 $('mine').onclick=function(){var p=phone();if(!p)return;$('msg').textContent='';rpc('ev_my',{p_phone:p}).then(function(j){coupons(j.coupons);}).catch(function(){$('msg').textContent='연결이 안 됩니다.';});};
 rpc('ev_public').then(function(j){$('days').textContent=j.days;
