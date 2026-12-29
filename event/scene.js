@@ -2,7 +2,7 @@ class DCLogic { constructor(p) { this.props = p } setState(o) { Object.assign(th
 class Component extends DCLogic {
   constructor(props) {
     super(props);
-    this.state = { view: '전체', time: '낮', failed: false, men: true, play: false, spin: false, tex: true, ao: false, flow: false, snow: true, bloom: false, note: '', gen: 5, seed: 6, grown: '' };
+    this.state = { view: '전체', time: '낮', failed: false, men: true, play: false, spin: false, tex: true, ao: true, flow: false, snow: true, bloom: true, note: '', gen: 5, seed: 6, grown: '' };
     this.curves = { eave: [[.58, 0], [.84, .34]], slope: [[.42, .12], [.72, .46]] };
     this.V = {
       '전체': { t: [0, 9, 2], r: 95, a: 0, p: Math.PI / 2 },
@@ -30,19 +30,19 @@ class Component extends DCLogic {
     const T = window.THREE, cv = this.cv;
     try { this.R = new T.WebGLRenderer({ canvas: cv, antialias: true, preserveDrawingBuffer: true }); }
     catch (e) { this.setState({ failed: true }); return; }
-    this.R.outputEncoding = T.sRGBEncoding; this.R.shadowMap.enabled = false; this.R.shadowMap.autoUpdate = false; this.R.shadowMap.type = T.PCFSoftShadowMap;
+    this.R.outputEncoding = T.sRGBEncoding; this.R.shadowMap.enabled = true; this.R.shadowMap.autoUpdate = false; this.R.shadowMap.type = T.PCFSoftShadowMap;
     this.R.toneMapping = T.ACESFilmicToneMapping; this.R.toneMappingExposure = .86;
     this.softShadow(T); try { this.shadeSetup(T); } catch (e) { this.sh = null; }
-    this.S = new T.Scene(); this.C = new T.PerspectiveCamera(34, 1, 2, 1600);
+    this.S = new T.Scene(); this.C = new T.PerspectiveCamera(34, 1, 2, 1600); this.C.layers.enable(1); this.low = matchMedia('(pointer: coarse)').matches ? 1 : 0; this.stamp = 0;
     this.cam = JSON.parse(JSON.stringify(this.V['전체']));
-    this.build(T); this.setState({ note: '누르면 그곳으로 다가갑니다. 끌면 360도 회전, 두 손가락으로 이동과 확대' }); this.light(this.state.time); if (this.state.snow) this.setSnow(true, true); this.input(cv); this.days();
+    this.build(T); this.setState({ note: '누르면 그곳으로 다가갑니다. 끌면 360도 회전, 두 손가락으로 이동과 확대' }); this.light(this.state.time); if (this.state.snow) this.setSnow(true, true); this.stillSetup(T); this.input(cv); this.days();
     this.ro = new ResizeObserver(() => this.size()); this.ro.observe(cv); this.size();
     this.io = new IntersectionObserver((e) => { this.away = !e[e.length - 1].isIntersecting; }); this.io.observe(cv);
     const mq = matchMedia('(prefers-reduced-motion: reduce)'), calm = () => { if (mq.matches) this.setState({ play: false, spin: false }); else { this.setState({ play: true }); this.run(); } }; mq.addEventListener('change', calm); calm();
   }
   size() {
     const w = this.cv.clientWidth, h = this.cv.clientHeight; if (!w || !h) return;
-    this.R.setPixelRatio(Math.min([2, 1.25, 1][this.low || 0], window.devicePixelRatio || 1)); this.R.setSize(w, h, false);
+    this.R.setPixelRatio(Math.min(this.moving ? [2, 1.25, 1][this.low || 0] : 2, window.devicePixelRatio || 1)); this.R.setSize(w, h, false);
     this.C.aspect = w / h; this.C.fov = w / h >= 1.2 ? 34 : Math.min(58, 34 + (1.2 - w / h) * 35); this.C.updateProjectionMatrix(); this.layout(); this.paint();
   }
   // 낮, 노을, 밤이 20초마다 돌아간다. 바뀌기 직전 화면을 덮어 두고 서서히 걷어 낸다
@@ -57,7 +57,7 @@ class Component extends DCLogic {
     }, 20000);
   }
   paint() {
-    if (!this.R || this.queued) return; this.queued = true;
+    if (!this.R) return; this.stamp++; if (this.queued) return; this.queued = true;
     this.raf = requestAnimationFrame(() => { this.queued = false; this.draw(); });
   }
   eye() { // 카메라 자리: 땅속으로 들어가지 않게 한다
@@ -65,9 +65,12 @@ class Component extends DCLogic {
     return [c.t[0] + r * Math.sin(c.p) * Math.sin(c.a), Math.max(.35, c.t[1] + r * Math.cos(c.p)), c.t[2] + r * Math.sin(c.p) * Math.cos(c.a)];
   }
   draw() {
-    if (!this.R || this.dead) return; const c = this.cam; this.C.position.set(...this.eye());
+    if (!this.R || this.dead) return; const c = this.cam, sg = [...c.t, c.r, c.a, c.p].map((v) => v.toFixed(4)).join(), nw = performance.now();
+    if (this.was && this.was !== sg) { this.movT = nw; clearTimeout(this.rest); this.rest = setTimeout(() => { if (!this.dead) this.paint(); }, 220); } this.was = sg;
+    const mv = nw - (this.movT === undefined ? -1e9 : this.movT) < 200; if (mv !== !!this.moving) { this.moving = mv; const w = this.cv.clientWidth, h = this.cv.clientHeight; if (this.low && w && h) { this.R.setPixelRatio(Math.min(mv ? [2, 1.25, 1][this.low] : 2, window.devicePixelRatio || 1)); this.R.setSize(w, h, false); } }
+    this.C.position.set(...this.eye());
     this.C.near = Math.max(.06, Math.min(2, c.r * .025)); this.C.updateProjectionMatrix();
-    const close = c.r < (this.low > 1 ? 70 : 200); this.tiles.forEach((o) => { o.visible = close; }); this.ribs.visible = !close; // 멀리서는 낱장 대신 골만 그린다
+    const close = c.r < (this.moving && this.low > 1 ? 70 : 200); this.tiles.forEach((o) => { o.visible = close; }); this.ribs.visible = !close; // 멀리서는 낱장 대신 골만 그린다
     this.C.lookAt(c.t[0], c.t[1], c.t[2]); if (this.flakes && this.flakes.visible) { const f = this.flakeU; f.uT.value = this.clock || 0; f.uBox.value = Math.max(14, Math.min(120, c.r * 1.3)); f.uC.value.copy(this.C.position).addScaledVector(this.C.getWorldDirection(this.fwd = this.fwd || new window.THREE.Vector3()), f.uBox.value * .46); f.uH.value = this.R.domElement.height; } this.sway(this.clock || 0); this.pin(); this.render(); this.place();
   }
   // 움직임: 1초에 30번, 화면에 보일 때만. 느린 기기에서는 화질을 낮춘다
@@ -76,7 +79,7 @@ class Component extends DCLogic {
     const tick = (now) => {
       if (this.dead || !(this.state.play || this.state.spin)) { this.ticking = false; return; }
       requestAnimationFrame(tick); if (document.hidden || this.away || now - last < 30) return;
-      const dt = Math.min(.1, (now - last) / 1000); if (last && ++seen > 20) { slow = slow * .95 + (now - last) * .05; if (seen > 90 && slow > 62 && (this.low || 0) < 2) { this.low = (this.low || 0) + 1; seen = 21; slow = 0; this.size(); if (this.low > 1) this.farPine.count = 900; } } last = now;
+      const dt = Math.min(.1, (now - last) / 1000); if (!this.moving) seen = slow = 0; else if (last && ++seen > 3) { slow = slow * .85 + (now - last) * .15; if (seen > 20 && slow > 50 && this.low < 2) { this.low++; seen = slow = 0; this.size(); } } last = now;
       if (this.state.play) { this.clock = (this.clock || 0) + dt; this.act(this.clock); }
       if (this.state.spin && !this.held) this.cam.a += dt * .16;
       this.draw();
@@ -97,29 +100,33 @@ class Component extends DCLogic {
   // 누른 곳으로 다가간다
   tap(x, y) {
     const T = window.THREE, b = this.cv.getBoundingClientRect(), ray = new T.Raycaster(); this.draw();
-    ray.setFromCamera(new T.Vector2((x - b.left) / b.width * 2 - 1, 1 - (y - b.top) / b.height * 2), this.C); ray.far = 420;
+    ray.setFromCamera(new T.Vector2((x - b.left) / b.width * 2 - 1, 1 - (y - b.top) / b.height * 2), this.C); ray.far = 420; ray.layers.enable(1);
     const hit = ray.intersectObjects(this.S.children.filter((o) => o.isMesh && o.visible && o !== this.court[this.court.length - 1]), false)[0]; if (!hit) return;
-    const h = hit.point; this.setState({ view: '' }); this.flyTo({ t: [h.x, Math.max(.3, h.y), h.z], r: Math.max(3.2, Math.min(this.cam.r * .42, hit.distance * .42)), a: this.cam.a, p: Math.min(1.42, Math.max(this.cam.p, 1.12)) }, 900);
+    const h = hit.point; if (Math.abs(h.x) > 75 || Math.abs(h.z) > 90) return; this.setState({ view: '' }); this.flyTo({ t: [h.x, Math.max(.3, h.y), h.z], r: Math.max(3.2, Math.min(this.cam.r * .42, hit.distance * .42)), a: this.cam.a, p: Math.min(1.42, Math.max(this.cam.p, 1.12)) }, 900);
   }
   slide(dx, dy) { // 옆으로 옮기기
-    const c = this.cam, k = c.r * .0013, x = -dx * k, y = dy * k, s = Math.sin(c.a), q = Math.cos(c.a), u = Math.cos(c.p), lim = (v, m) => Math.max(-m, Math.min(m, v));
-    c.t = [lim(c.t[0] + x * q - y * u * s, 110), Math.max(.3, Math.min(34, c.t[1] + y * Math.sin(c.p))), lim(c.t[2] - x * s - y * u * q, 110)]; this.paint();
+    const c = this.cam, k = c.r * .0013, x = -dx * k, y = dy * k, s = Math.sin(c.a), q = Math.cos(c.a), u = Math.cos(c.p), lim = (v, m) => Math.max(-m, Math.min(m, v)), far = this.props && this.props.guest ? 35 : 110;
+    c.t = [lim(c.t[0] + x * q - y * u * s, far), Math.max(.3, Math.min(34, c.t[1] + y * Math.sin(c.p))), lim(c.t[2] - x * s - y * u * q, far)]; this.paint();
   }
   go(name) { this.setState({ view: name }); if (this.R) this.flyTo(this.V[name], 1400); }
   plant(o) { this.setState(o); requestAnimationFrame(() => { if (this.sprout && !this.dead) { this.sprout(); this.R.shadowMap.needsUpdate = true; this.coverOk = false; if (this.state.snow) { this.coverMap(window.THREE); } this.paint(); } }); }
-  zoom(f) { if (!this.R) return; this.fly = (this.fly || 0) + 1; this.cam.r = Math.max(2.4, Math.min(this.C.aspect < .9 ? 95 : 240, this.cam.r * f)); this.paint(); }
+  zoom(f) { if (!this.R) return; this.fly = (this.fly || 0) + 1; this.cam.r = Math.max(this.props && this.props.guest ? 30 : 2.4, Math.min(this.C.aspect < .9 ? 95 : 240, this.cam.r * f)); this.paint(); }
   input(cv) {
-    const P = new Map(); let gap = 0, mid = null, moved = 0, t0 = 0;
+    const P = new Map(), guest = this.props && this.props.guest; let gap = 0, mid = null, moved = 0, t0 = 0;
+    const home = () => { clearTimeout(this.homeT); if (guest) this.homeT = setTimeout(() => { if (!this.dead && !P.size) this.flyTo(this.V['전체'], 1200); }, 5000); };
+    const drop = () => { P.clear(); gap = 0; mid = null; this.held = false; if (guest) { this.fly = (this.fly || 0) + 1; this.cam = JSON.parse(JSON.stringify(this.V['전체'])); this.paint(); } };
+    document.addEventListener('visibilitychange', drop); window.addEventListener('pageshow', drop); window.addEventListener('blur', () => { P.clear(); gap = 0; mid = null; this.held = false; });
+    cv.addEventListener('lostpointercapture', (e) => { if (P.delete(e.pointerId)) { gap = 0; mid = null; if (!P.size) this.held = false; home(); } });
     cv.addEventListener('contextmenu', (e) => e.preventDefault());
-    cv.addEventListener('pointerdown', (e) => { if (!P.size) { moved = 0; t0 = performance.now(); } else moved = 99; P.set(e.pointerId, [e.clientX, e.clientY]); try { cv.setPointerCapture(e.pointerId); } catch (x) {} gap = 0; mid = null; this.held = true; this.fly = (this.fly || 0) + 1; cv.style.cursor = 'grabbing'; });
+    cv.addEventListener('pointerdown', (e) => { clearTimeout(this.homeT); if (e.isPrimary) P.clear(); if (!P.size) { moved = 0; t0 = performance.now(); } else moved = 99; P.set(e.pointerId, [e.clientX, e.clientY]); try { cv.setPointerCapture(e.pointerId); } catch (x) {} gap = 0; mid = null; this.held = true; this.fly = (this.fly || 0) + 1; cv.style.cursor = 'grabbing'; });
     cv.addEventListener('pointermove', (e) => {
       const o = P.get(e.pointerId); if (!o) return; const dx = e.clientX - o[0], dy = e.clientY - o[1]; moved += Math.abs(dx) + Math.abs(dy); P.set(e.pointerId, [e.clientX, e.clientY]);
       if (P.size === 1) { if (e.buttons === 2 || e.shiftKey) this.slide(dx, dy); else { this.cam.a -= dx * .006; this.cam.p = Math.max(.12, Math.min(1.56, this.cam.p - dy * .004)); this.paint(); } }
-      else if (P.size === 2) { const [a, b] = [...P.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]), m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; if (gap) { this.zoom(gap / d); this.slide(m[0] - mid[0], m[1] - mid[1]); } gap = d; mid = m; }
+      else if (P.size === 2) { const [a, b] = [...P.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]), m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; if (gap && d > 20) { this.zoom(Math.max(.85, Math.min(1.18, gap / d))); this.slide(m[0] - mid[0], m[1] - mid[1]); } gap = d; mid = m; }
     });
-    const up = (e) => { const one = P.size === 1; P.delete(e.pointerId); gap = 0; mid = null; if (!P.size) this.held = false; cv.style.cursor = 'grab'; if (one && e.type === 'pointerup' && e.button !== 2 && moved < 8 && performance.now() - t0 < 450) this.tap(e.clientX, e.clientY); };
+    const up = (e) => { const one = P.size === 1; P.delete(e.pointerId); gap = 0; mid = null; if (!P.size) this.held = false; cv.style.cursor = 'grab'; home(); if (!guest && one && e.type === 'pointerup' && e.button !== 2 && moved < 8 && performance.now() - t0 < 450) this.tap(e.clientX, e.clientY); };
     cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
-    cv.addEventListener('wheel', (e) => { e.preventDefault(); this.zoom(Math.exp(e.deltaY * .001)); }, { passive: false });
+    cv.addEventListener('wheel', (e) => { e.preventDefault(); this.zoom(Math.exp(e.deltaY * .001)); home(); }, { passive: false });
   }
   light(name) {
     const T = window.THREE, m = this.TM[name], S = this.S; if (this.state.time !== name) this.state.time = name;
@@ -288,12 +295,26 @@ void main(){ vec3 c = g(0., 0.) * 4. + (g(-1., 0.) + g(1., 0.) + g(0., -1.) + g(
     let p = b.src; for (const t of b.lv) { b.down.u.t.value = p.texture; b.down.u.h.value.set(1 / p.width, 1 / p.height); R.setRenderTarget(t); R.render(b.down.S, q.cam); p = t; }
     const ac = R.autoClear, W = [.7, .55, .5, .5, .5]; R.autoClear = false; for (let i = b.lv.length - 1; i > 0; i--) { const f = b.lv[i]; b.up.u.t.value = f.texture; b.up.u.h.value.set(1 / f.width, 1 / f.height); b.up.u.w.value = W[i - 1]; R.setRenderTarget(b.lv[i - 1]); R.render(b.up.S, q.cam); } R.autoClear = ac; R.setClearColor(cc, ca);
   }
+  // 움직이는 것(사람, 김, 불꽃, 물, 깃발)은 층 1에 따로 둔다
+  stillSetup(T) {
+    if (!this.sh || !this.R.capabilities.isWebGL2) return; const q = this.sh, off = new Set([this.kite, this.board, ...this.flags.map((x) => x.g)]);
+    [...this.court, ...this.steam, ...this.noCover.filter((o) => !off.has(o)), ...this.flags.map((x) => x.g)].forEach((o) => o.traverse((x) => x.layers.set(1))); this.S.traverse((o) => { if (o.isLight) o.layers.enable(1); });
+    q.keep = new T.WebGLRenderTarget(4, 4, { depthBuffer: false, minFilter: T.NearestFilter, magFilter: T.NearestFilter });
+    const m = new T.ShaderMaterial({ uniforms: { t: { value: q.keep.texture }, d: { value: q.rt.depthTexture } }, depthFunc: T.AlwaysDepth, toneMapped: false, vertexShader: 'varying vec2 vUv; void main(){ vUv = position.xy * .5 + .5; gl_Position = vec4(position.xy, 0., 1.); }', fragmentShader: 'uniform sampler2D t, d; varying vec2 vUv; void main(){ gl_FragColor = vec4(texture2D(t, vUv).rgb, 1.); gl_FragDepthEXT = min(1., texture2D(d, vUv).x + 1e-6); }' });
+    const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3)); const o = new T.Mesh(g, m); o.frustumCulled = false; q.blit = new T.Scene(); q.blit.add(o);
+  }
   render() {
-    const R = this.R, q = this.sh, hi = q && (this.low || 0) < 2, glow = hi && this.state.bloom && this.neons && this.fires, on = hi && (this.state.ao || glow); if (glow && !this.bl) this.bloomSetup(window.THREE);
-    if (this.halos) { const k = .3; this.halos.forEach((o) => { o.material.opacity = (o.userData.a || 0) * k; }); } if (!on) { R.setRenderTarget(null); R.render(this.S, this.C); return; }
+    const R = this.R, q = this.sh, S = this.S, C = this.C; if (!q || !q.keep || this.moving) { this.renderAll(null); this.kept = ''; return; }
+    const v = R.getDrawingBufferSize(new window.THREE.Vector2()), key = [this.stamp, v.x, v.y].join();
+    if (this.kept !== key) { this.kept = key; q.keep.setSize(v.x, v.y); C.layers.set(0); this.renderAll(q.keep); C.layers.enable(1); this.builds = (this.builds || 0) + 1; }
+    const ac = R.autoClear, bg = S.background; R.setRenderTarget(null); R.render(q.blit, q.cam); R.autoClear = false; S.background = null; C.layers.set(1); R.render(S, C); C.layers.enable(0); S.background = bg; R.autoClear = ac;
+  }
+  renderAll(out) {
+    const R = this.R, q = this.sh, hi = q && (!this.moving || !this.low), glow = hi && this.state.bloom && this.neons && this.fires, on = hi && (this.state.ao || glow); if (glow && !this.bl) this.bloomSetup(window.THREE);
+    if (this.halos) { const k = glow ? .3 : 1; this.halos.forEach((o) => { o.material.opacity = (o.userData.a || 0) * k; }); } if (!on) { R.setRenderTarget(out); R.render(this.S, this.C); return; }
     const v = q.v = q.v || new window.THREE.Vector2(); R.getDrawingBufferSize(v); if (q.w !== v.x || q.h !== v.y) { q.w = v.x; q.h = v.y; q.rt.setSize(v.x, v.y); const a = Math.ceil(v.x / 2), b = Math.ceil(v.y / 2); q.half.setSize(a, b); q.px.value.set(1 / v.x, 1 / v.y); q.hp.value.set(1 / a, 1 / b); }
     const t = Math.tan(this.C.fov * Math.PI / 360); q.ao.u.proj.value.set(t * this.C.aspect, t); q.nf.value.set(this.C.near, this.C.far);
-    R.setRenderTarget(q.rt); R.render(this.S, this.C); const au = R.shadowMap.autoUpdate; if (this.state.ao) { R.setRenderTarget(q.half); R.render(q.ao.S, q.cam); } if (glow) this.bloomDraw(); q.mix.u.kA.value = this.state.ao ? 1 : 0; q.mix.u.kB.value = glow ? .34 : 0; R.setRenderTarget(null); R.render(q.mix.S, q.cam); R.shadowMap.autoUpdate = au;
+    R.setRenderTarget(q.rt); R.render(this.S, this.C); const au = R.shadowMap.autoUpdate; if (this.state.ao) { R.setRenderTarget(q.half); R.render(q.ao.S, q.cam); } if (glow) this.bloomDraw(); q.mix.u.kA.value = this.state.ao ? 1 : 0; q.mix.u.kB.value = glow ? .34 : 0; R.setRenderTarget(out); R.render(q.mix.S, q.cam); R.setRenderTarget(null); R.shadowMap.autoUpdate = au;
   }
   // 개울 길과 흐름 지도: 바위와 물가가 물길을 휘게 하는 방향을 그림(RG)에, 거품을 B에 담는다
   stream(T) {
@@ -465,7 +486,7 @@ void main(){ vec3 b = position * uBox, w = vec3(.9 + aR.x * .5, -(1.5 + aR.y * 1
   // 광고판 위에 보이지 않는 링크를 겹쳐 둔다
   place() {
     const a = this.link, b = this.board; if (!a || !b) return; const T = window.THREE, w = this.cv.clientWidth, h = this.cv.clientHeight; this.C.updateMatrixWorld(); b.updateMatrixWorld();
-    const P = [[-8, -3.5], [8, -3.5], [-8, 3.5], [8, 3.5]].map(([x, y]) => new T.Vector3(x, y, .2).applyMatrix4(b.matrixWorld).project(this.C));
+    const P = [[-8.6, -4], [8.6, -4], [-8.6, 9.2], [8.6, 9.2]].map(([x, y]) => new T.Vector3(x, y, .2).applyMatrix4(b.matrixWorld).project(this.C));
     const xs = P.map((p) => (p.x + 1) / 2 * w), ys = P.map((p) => (1 - p.y) / 2 * h), l = Math.min(...xs), top = Math.min(...ys), W = Math.max(...xs) - l, H = Math.max(...ys) - top;
     const front = b.visible && P.every((p) => p.z < 1) && W < w * 1.2;
     Object.assign(a.style, { display: front ? 'block' : 'none', left: l + 'px', top: top + 'px', width: W + 'px', height: H + 'px' });
@@ -899,7 +920,7 @@ gl_FragColor.rgb = mix(gl_FragColor.rgb, ik, smoothstep(.3, 5., H));`);
   }
 }
 
-(function () { var k = new Component({}), $ = function (i) { return document.getElementById(i); };
+(function () { var k = new Component({ guest: true }), $ = function (i) { return document.getElementById(i); };
   if (!window.THREE) { $('fail').hidden = false; return; }
   k.veilRef($('veil')); k.linkRef($('go')); try { k.canvasRef($('scene')); } catch (e) { console.error(e); $('fail').hidden = false; }
   $('wait').hidden = true; })();
