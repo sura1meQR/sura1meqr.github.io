@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><title>수라일미 TV 대기 화면</title>
+<link rel="stylesheet" href="skin/font.css">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#1f3149;color:#fff;font-family:'Gowun Dodum','Malgun Gothic',sans-serif;text-align:center}
+[hidden]{display:none!important}
+h1,.name{font-family:'Gowun Batang',serif;font-weight:700}
+#login{padding-top:18vh}
+#login h1{font-size:5vw;margin:0 0 4vh}
+input,button{font-family:inherit;font-size:2.4vw;border-radius:12px;border:3px solid #9fb6d1;padding:1.4vh 2vw;margin:0 .5vw}
+input{width:24vw;text-align:center}
+button{background:#fff;color:#1f3149;cursor:pointer}
+button:focus,input:focus{outline:5px solid #ffd84a}
+#msg{font-size:2vw;color:#ffd84a;margin-top:3vh}
+#head{display:flex;justify-content:space-between;align-items:center;padding:2.5vh 3vw;border-bottom:2px solid #4a6282}
+#head h1{margin:0;font-size:3.4vw}
+#count{font-size:3vw;color:#ffe14d}
+#call{background:#fff;color:#1f3149;margin:3vh 3vw 0;border-radius:24px;padding:2vh 2vw 3vh;border:8px solid #ffd84a}
+#call .top{font-size:3vw}
+#call .name{font-size:11vw;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#a81c0c}
+#call .sub{font-size:3.6vw}
+#more{font-size:2.6vw;margin-top:1.5vh}
+.flash #call{animation:f .6s ease-in-out 8}
+@keyframes f{50%{background:#ffd84a}}
+#list{padding:3vh 3vw 0}
+.row{display:flex;align-items:center;background:#34557a;border-radius:14px;margin-bottom:1.4vh;padding:1.2vh 2vw;font-size:3.2vw;text-align:left}
+.row b{width:9vw;color:#ffe14d;font-weight:400}
+.row span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row i{font-style:normal;margin-left:2vw}
+.calling #list .row{font-size:2.4vw;padding:.6vh 2vw;margin-bottom:.8vh}
+#empty{font-size:4vw;padding-top:22vh;color:#c8d6e8}
+#off{position:fixed;right:2vw;bottom:2vh;font-size:1.8vw;background:#a81c0c;padding:.6vh 1.4vw;border-radius:8px}
+#snd{position:fixed;left:2vw;bottom:2vh;font-size:1.8vw}
+</style></head>
+<body>
+<div id="login"><h1>수라일미 TV 대기 화면</h1>
+<input id="pin" type="password" inputmode="numeric" autocomplete="off" placeholder="직원 번호"><button id="go" type="button">시작 (소리 켜기)</button>
+<div id="msg"></div></div>
+<div id="board" hidden>
+<div id="head"><h1>수라일미 웨이팅</h1><div id="count"></div></div>
+<div id="call" hidden><div class="top">입장해 주세요</div><div class="name" id="cname"></div><div class="sub" id="csub"></div><div id="more"></div></div>
+<div id="list"></div><div id="empty" hidden>대기 중인 손님이 없습니다</div>
+<button id="snd" type="button">🔊 소리 켜기 / 시험</button>
+<div id="off" hidden>연결이 끊겼습니다. 다시 연결 중…</div>
+</div>
+<script>
+(function(){
+var SB='https://gddlzjcoavndcrjfbpcb.supabase.co',KEY='sb_publishable_UDWYubPvAHkeu8K8UysHjg__W1zz6v-';
+var pin='',timer,seen=null,ac=null,busy=false;
+function $(i){return document.getElementById(i);}
+function div(c,t){var e=document.createElement('div');e.className=c;if(t!=null)e.textContent=t;return e;}
+function audio(){try{var A=window.AudioContext||window.webkitAudioContext;if(!A)return null;if(!ac)ac=new A();if(ac.state==='suspended')ac.resume();return ac;}catch(e){return null;}}
+function ding(){var c=audio();if(!c)return;for(var r=0;r<3;r++){[[988,0],[784,.35]].forEach(function(n){var o=c.createOscillator(),g=c.createGain(),t=c.currentTime+r*1.1+n[1];
+ o.type='triangle';o.frequency.value=n[0];g.gain.setValueAtTime(.001,t);g.gain.linearRampToValueAtTime(.9,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+.7);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+.75);});}}
+function awake(){try{if(navigator.wakeLock)navigator.wakeLock.request('screen').then(null,function(){});}catch(e){}}
+function ask(done){var x=new XMLHttpRequest();x.open('POST',SB+'/rest/v1/rpc/ev_wait_staff');x.setRequestHeader('apikey',KEY);x.setRequestHeader('Content-Type','application/json');x.timeout=8000;
+ x.onload=function(){var j=null;try{if(x.status===200)j=JSON.parse(x.responseText);}catch(e){}done(j);};x.onerror=x.ontimeout=function(){done(null);};x.send(JSON.stringify({p_pin:pin}));}
+function login(msg){clearInterval(timer);pin='';try{localStorage.removeItem('smtv');}catch(e){}$('board').hidden=true;$('login').hidden=false;$('msg').textContent=msg||'';$('pin').value='';}
+function poll(){if(busy||!pin)return;busy=true;ask(function(j){busy=false;if(!pin)return;
+ if(!j){$('off').hidden=false;return;}
+ if(j.error==='locked'){$('off').hidden=false;return;}
+ if(j.error){login(j.error==='pin'?'직원 번호가 틀렸습니다.':'직원 번호를 확인해 주세요.');return;}
+ $('off').hidden=true;try{localStorage.setItem('smtv',pin);}catch(e){}
+ $('login').hidden=true;$('board').hidden=false;show(j.list);});}
+function show(list){
+ var call=list.filter(function(x){return x.status==='called';}).sort(function(a,b){return b.called_ts-a.called_ts;}),line=list.filter(function(x){return x.status==='waiting';});
+ var now={},fresh=false;call.forEach(function(x){var k=x.id+':'+x.called_ts;now[k]=1;if(seen&&!seen[k])fresh=true;});seen=now;
+ $('count').textContent='대기 '+line.length+'팀';
+ $('board').className=(call.length?'calling':'')+($('board').className.indexOf('flash')>=0&&!fresh?' flash':'');
+ $('call').hidden=!call.length;
+ if(call.length){var c=call[0];$('cname').textContent=(c.name||c.no+'번')+' 님';$('csub').textContent='접수번호 '+c.no+'번 · '+c.people+'명';
+  $('more').textContent=call.length>1?'함께 호출: '+call.slice(1).map(function(x){return (x.name||x.no+'번')+' 님';}).join(', '):'';}
+ var max=call.length?3:7,l=$('list');l.textContent='';
+ line.slice(0,max).forEach(function(x,i){var r=div('row'),b=document.createElement('b'),s=document.createElement('span'),p=document.createElement('i');b.textContent=(i+1)+'번째';s.textContent=(x.name||x.no+'번')+' 님';p.textContent=x.people+'명';r.appendChild(b);r.appendChild(s);r.appendChild(p);l.appendChild(r);});
+ if(line.length>max)l.appendChild(div('row','외 '+(line.length-max)+'팀'));
+ $('empty').hidden=!!(line.length||call.length);
+ if(fresh){var e=$('board');e.className='calling';void e.offsetWidth;e.className='calling flash';ding();}
+}
+function start(){clearInterval(timer);seen=null;busy=false;poll();timer=setInterval(poll,2000);}
+$('go').onclick=function(){var v=$('pin').value.replace(/\s/g,'');if(!v){$('msg').textContent='직원 번호를 눌러 주세요.';return;}pin=v;$('msg').textContent='확인 중…';ding();awake();start();};
+$('pin').onkeydown=function(e){if(e.keyCode===13)$('go').onclick();};
+$('snd').onclick=function(){ding();awake();};
+document.addEventListener('click',audio);document.addEventListener('keydown',audio);
+try{pin=localStorage.getItem('smtv')||'';}catch(e){}
+if(pin)start();else $('pin').focus();
+})();
+</script></body></html>
