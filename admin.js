@@ -26,13 +26,14 @@ function mix(x){var a=['성인\u00a0'+x.adults];if(x.kids)a.push('초등\u00a0'+
 function waiting(id,status,w){if(!TOK||(id&&busy))return;if(id)busy=true;var seq=waiting.n=(waiting.n||0)+1;
  rpc('ev_wait_staff',{p_pin:TOK,p_id:id||null,p_status:status||null}).then(function(j){if(id)busy=false;
  if(!TOK)return;if(j.error==='locked'){toast(ERR.locked);return;}if(!j.ok){logout(ROLE==='owner'?'다시 로그인해 주세요.':ERR[j.error]);return;}
+ if(status==='called')fetch(SB+'/functions/v1/ev-push',{method:'POST',headers:{'Content-Type':'application/json'},body:'{"action":"run"}'}).catch(function(){});
  if(seq<waiting.n)return;if(w)undo(w,status);
  var call=j.list.filter(function(x){return x.status==='called';}),line=j.list.filter(function(x){return x.status==='waiting';}),ppl=0,top=0;
  j.list.forEach(function(x){top=Math.max(top,x.no);});line.forEach(function(x){ppl+=x.people;});if(seen!==null&&top>seen){ding();toast('새 웨이팅이 들어왔습니다.');}seen=Math.max(seen||0,top);
  waitN=line.length;seatN=j.counts.seated;var nb=$('nav').querySelector('[data-t=wait]');if(nb){nb.textContent='웨이팅';if(waitN)nb.appendChild(el('i',waitN));}
  var h=$('wsum');h.textContent='';h.appendChild(el('span','대기'));h.appendChild(el('b',waitN+'팀 '+ppl+'명'));h.appendChild(el('span','입장 '+j.counts.seated+'팀'));
  var l=$('wlist');l.textContent='';
- function act(x,t,s,c){var b=el('button',t,c);b.onclick=function(){if(s==='cancelled'&&!confirm((x.name||x.no+'번')+' 님을 취소할까요?'))return;waiting(x.id,s,x);};return b;}
+ function act(x,t,s,c){var b=el('button',t,c);b.onclick=function(){if(s==='cancelled'&&!confirm((x.name||x.no+'번')+' 님을 취소할까요?'))return;if(s==='called'){b.textContent='호출 중…';b.disabled=true;}waiting(x.id,s,x);};return b;}
  function tag(x){return x.seat?el('span',x.seat==='together'?'나란히 앉기':'따로 앉기 가능','tag'):document.createTextNode('');}
  call.forEach(function(x){var c=el('div',null,'wc');c.appendChild(el('small','호출한 손님 · '+(x.called_mins>0?x.called_mins+'분 전':'방금')));var p=el('p',(x.name||x.no+'번')+' '+x.people+'명 ');p.appendChild(tag(x));c.appendChild(p);if(mix(x))c.appendChild(el('div',mix(x),'mx'));
   var r=el('div',null,'wz');r.appendChild(act(x,'입장 완료','seated','g'));r.appendChild(act(x,'다시 호출','called',''));r.appendChild(act(x,'취소','cancelled','k'));c.appendChild(r);l.appendChild(c);});

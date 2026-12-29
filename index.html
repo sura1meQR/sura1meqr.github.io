@@ -57,7 +57,7 @@ input[type=text]{border-color:#c3d0de;color:#1f2b39}.row{border-color:#e4ebf2}
  <div id="prog"><div class="bar"><i id="fill"></i></div><p class="gone" id="gone"></p></div>
  <p class="no">접수번호 <b id="no"></b> <span id="at"></span></p></div>
 <div id="push" hidden><button id="pushBtn" type="button">🔔 차례 알림 받기</button><p id="pushMsg" role="status"></p></div>
-<div id="foot" hidden><p id="tip">순서는 5초마다 저절로 바뀝니다. 화면을 닫으셔도 QR을 다시 찍으면 이어서 보입니다.</p>
+<div id="foot" hidden><p id="tip">순서는 2초마다 저절로 바뀝니다. 화면을 닫으셔도 QR을 다시 찍으면 이어서 보입니다.</p>
  <div class="links"><button class="sub" id="cancel">웨이팅 취소</button><button class="sub" id="again" hidden>새로 접수하기</button></div></div>
 <p class="msg" id="msg" role="status"></p></div>
 <script src="event/common.js"></script>
@@ -110,7 +110,7 @@ function show(j){$('form').hidden=true;$('done').hidden=$('foot').hidden=false;$
  document.title=w?(j.ahead+1)+'번째 · 수라일미 웨이팅':c?'입장하실 차례입니다':'수라일미 웨이팅';
  var mark=s+(j.called_at||'');if(c&&last&&last!==mark&&navigator.vibrate)navigator.vibrate([400,200,400,200,400]);last=mark;if(!live)clearInterval(timer);}
 function check(cancel){if(!KEY2)return;var k=KEY2;rpc('ev_wait_my',{p_key:k,p_cancel:!!cancel}).then(function(j){if(k!==KEY2)return;if(j.ok)show(j);else reset();}).catch(function(){$('msg').textContent='연결이 끊겼습니다. 다시 연결하는 중입니다.';});}
-function watch(){clearInterval(timer);timer=setInterval(function(){if(!document.hidden)check(false);},5000);}
+function watch(){clearInterval(timer);timer=setInterval(function(){if(!document.hidden)check(false);},2000);}
 document.addEventListener('visibilitychange',function(){if(!document.hidden)check(false);});window.addEventListener('pageshow',function(e){if(e.persisted)check(false);});
 TIP=$('tip').textContent;
 $('go').onclick=function(){var seat=document.querySelector('input[name=seat]:checked'),nm=$('name').value.trim(),b=$('go'),bad=!nm?'name':(total()>=6&&!seat)?'seat':'';
