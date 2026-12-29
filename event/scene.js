@@ -49,12 +49,12 @@ class Component extends DCLogic {
   days() {
     const order = Object.keys(this.TM); clearTimeout(this.dayTimer);
     this.dayTimer = setTimeout(() => {
-      if (this.dead) return; if (document.hidden || this.away) { this.days(); return; }
+      if (this.dead) return; if (document.hidden || this.away) { this.days(); return; } if (this.held || this.moving) { clearTimeout(this.dayTimer); this.dayWait = true; this.days(); return; }
       const v = this.veil, src = this.cv; if (v && src.width) { v.width = src.width; v.height = src.height; v.getContext('2d').drawImage(src, 0, 0); v.style.transition = 'none'; v.style.opacity = '1'; }
       this.light(order[(order.indexOf(this.state.time) + 1) % order.length]);
       requestAnimationFrame(() => requestAnimationFrame(() => { if (v) { v.style.transition = 'opacity 1.4s ease-in-out'; v.style.opacity = '0'; } }));
       this.days();
-    }, 20000);
+    }, this.dayWait ? (this.dayWait = false, 1200) : 20000);
   }
   paint() {
     if (!this.R) return; this.stamp++; if (this.queued) return; this.queued = true;
@@ -67,7 +67,7 @@ class Component extends DCLogic {
   draw() {
     if (!this.R || this.dead) return; const c = this.cam, sg = [...c.t, c.r, c.a, c.p].map((v) => v.toFixed(4)).join(), nw = performance.now();
     if (this.was && this.was !== sg) { this.movT = nw; clearTimeout(this.rest); this.rest = setTimeout(() => { if (!this.dead) this.paint(); }, 380); } this.was = sg;
-    const mv = nw - (this.movT === undefined ? -1e9 : this.movT) < 360; if (mv !== !!this.moving) { this.moving = mv; const w = this.cv.clientWidth, h = this.cv.clientHeight; const vl = this.veil; if (this.low && vl && w && h) { if (mv) { vl.style.transition = 'none'; vl.style.opacity = '0'; } else { vl.width = this.cv.width; vl.height = this.cv.height; vl.getContext('2d').drawImage(this.cv, 0, 0); vl.style.transition = 'none'; vl.style.opacity = '1'; requestAnimationFrame(() => requestAnimationFrame(() => { if (!this.moving) { vl.style.transition = 'opacity .45s ease-out'; vl.style.opacity = '0'; } })); } } if (this.low && w && h) { this.R.setPixelRatio(Math.min(mv ? [2, 1.25, 1, .8][this.low] : 2, window.devicePixelRatio || 1)); this.R.setSize(w, h, false); } }
+    const mv = nw - (this.movT === undefined ? -1e9 : this.movT) < 360; if (mv !== !!this.moving) { this.moving = mv; const w = this.cv.clientWidth, h = this.cv.clientHeight; const vl = this.veil; if (vl && mv) { vl.style.transition = 'none'; vl.style.opacity = '0'; } if (this.low && vl && w && h) { if (mv) { vl.style.transition = 'none'; vl.style.opacity = '0'; } else { vl.width = this.cv.width; vl.height = this.cv.height; vl.getContext('2d').drawImage(this.cv, 0, 0); vl.style.transition = 'none'; vl.style.opacity = '1'; requestAnimationFrame(() => requestAnimationFrame(() => { if (!this.moving) { vl.style.transition = 'opacity .45s ease-out'; vl.style.opacity = '0'; } })); } } if (this.low && w && h) { this.R.setPixelRatio(Math.min(mv ? [2, 1.25, 1, .8][this.low] : 2, window.devicePixelRatio || 1)); this.R.setSize(w, h, false); } }
     this.C.position.set(...this.eye());
     this.C.near = Math.max(.06, Math.min(2, c.r * .025)); this.C.updateProjectionMatrix();
     const close = c.r < 200; this.tiles.forEach((o) => { o.visible = close; }); this.ribs.visible = !close; // 멀리서는 낱장 대신 골만 그린다
@@ -186,7 +186,7 @@ class Component extends DCLogic {
       if (prev) prev.call(m, h, R); Object.assign(h.uniforms, U, own);
       h.vertexShader = h.vertexShader.replace('#include <common>', '#include <common>\nattribute float aM; uniform float uStill; varying float vMt; varying vec3 vPl, vNl;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvMt = aM; vPl = position; vNl = normal;\n#ifdef USE_INSTANCING\nvPl += uStill * instanceMatrix[3].xyz * .37;\n#endif');
       h.fragmentShader = h.fragmentShader.replace('#include <common>', `#include <common>
-precision highp sampler2DArray; uniform sampler2DArray tPbr; uniform float uPbr, uId, uSnow, uSnK; uniform sampler2D tCover, tTread; varying float vMt; varying vec3 vPl, vNl; vec3 pG; vec2 pV;
+precision highp sampler2DArray; uniform sampler2DArray tPbr; uniform float uPbr, uId, uSnow, uSnK; uniform highp sampler2D tCover, tTread; varying float vMt; varying vec3 vPl, vNl; vec3 pG; vec2 pV;
 vec4 pT(vec2 q, float l){ return texture(tPbr, vec3(q, l)); }
 float upk(vec4 v){ return dot(v, vec4(1. / 16777216., 1. / 65536., 1. / 256., 1.) * (255. / 256.)); }
 float openSky(vec3 w){ vec2 c = w.xz / 250. + .5; if (c.x < .01 || c.y < .01 || c.x > .99 || c.y > .99) return 1.; c.y = 1. - c.y; float a0 = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715)))) * 6.28318, s = 0.; for (int i = 0; i < 10; i++) { float f = (float(i) + .5) / 10., a = a0 + float(i) * 2.39996; float h = 60. - 1. - 61. * upk(texture2D(tCover, c + vec2(cos(a), sin(a)) * sqrt(f) * .0024)); s += step(h - .3, w.y); } return s / 10.; }`)
@@ -237,7 +237,7 @@ float getShadow(`).replace('#if defined( SHADOWMAP_TYPE_PCF )', `if (frustumTest
     const vs = 'varying vec2 vUv; void main(){ vUv = position.xy * .5 + .5; gl_Position = vec4(position.xy, 0., 1.); }', pass = (fs, u) => { const m = new T.ShaderMaterial({ vertexShader: vs, fragmentShader: fs, uniforms: u, depthTest: false, depthWrite: false, toneMapped: false }), o = new T.Mesh(tri, m), S = new T.Scene(); o.frustumCulled = false; S.add(o); return { S, u }; };
     const rt = new T.WebGLRenderTarget(4, 4, { samples: 4, minFilter: T.LinearFilter, magFilter: T.LinearFilter }); rt.isXRRenderTarget = true; rt.texture.encoding = T.sRGBEncoding; rt.texture.internalFormat = 'RGBA8'; rt.depthTexture = new T.DepthTexture(4, 4, T.UnsignedIntType);
     const half = new T.WebGLRenderTarget(4, 4, { depthBuffer: false, minFilter: T.NearestFilter, magFilter: T.NearestFilter }), px = { value: new T.Vector2() }, hp = { value: new T.Vector2() }, nf = { value: new T.Vector2() }, D = { value: rt.depthTexture }, lin = 'uniform vec2 nf; float vz(float d){ return nf.x * nf.y / (nf.y - d * (nf.y - nf.x)); }';
-    const ao = pass(`uniform sampler2D tD; uniform vec2 px, proj; uniform float rad; varying vec2 vUv; ${lin}
+    const ao = pass(`uniform highp sampler2D tD; uniform vec2 px, proj; uniform float rad; varying vec2 vUv; ${lin}
 vec3 P(vec2 u){ u = (floor(u / px) + .5) * px; float z = vz(texture2D(tD, u).x); return vec3((u * 2. - 1.) * proj * z, -z); }
 void main(){
   vec2 U = (floor((vUv + .25 * px) / px) + .5) * px;
@@ -248,7 +248,7 @@ void main(){
   for (int i = 0; i < 14; i++) { float f = (float(i) + .6) / 14., a = a0 + float(i) * 2.39996; vec3 v = P(U + vec2(cos(a) * proj.y / proj.x, sin(a)) * f * s) - p; float q = dot(v, v), c = max(0., dot(v, n) - .0025 * -p.z) / sqrt(q + 1e-5); o += c * max(0., 1. - q / (R * R)); }
   float v = 1. - o / 14. * 2.3; v = mix(clamp(v, 0., 1.), 1., smoothstep(110., 260., -p.z)); gl_FragColor = vec4(v, 0., 0., 1.);
 }`, { tD: D, px, nf, proj: { value: new T.Vector2() }, rad: { value: .9 } });
-    const mix = pass(`uniform sampler2D tC, tD, tA, tB; uniform float kA, kB; uniform vec2 hp; uniform vec3 tone; varying vec2 vUv; ${lin}
+    const mix = pass(`uniform highp sampler2D tC, tD, tA, tB; uniform float kA, kB; uniform vec2 hp; uniform vec3 tone; varying vec2 vUv; ${lin}
 void main(){
   vec4 c = texture2D(tC, vUv); float a = 1.; if (kA > 0.) { float z = vz(texture2D(tD, vUv).x), s = 0., w = 0.;
   for (int y = -2; y < 2; y++) for (int x = -2; x < 2; x++) { vec2 u = vUv + (vec2(float(x), float(y)) + .5) * hp; float k = max(.0005, 1. - abs(vz(texture2D(tD, u).x) - z) / (.02 * z + .02)); s += texture2D(tA, u).x * k; w += k; }
@@ -271,7 +271,7 @@ vec4 p = vec4(position, 1.);
 #ifdef USE_INSTANCING
 p = instanceMatrix * p;
 #endif
-gl_Position = projectionMatrix * modelViewMatrix * p; }`, fragmentShader: `uniform sampler2D tD; uniform vec2 nf, sz; uniform vec3 uE; uniform float uK; varying vec3 vC; varying vec2 vP; float vz(float d){ return nf.x * nf.y / (nf.y - d * (nf.y - nf.x)); }
+gl_Position = projectionMatrix * modelViewMatrix * p; }`, fragmentShader: `uniform highp sampler2D tD; uniform vec2 nf, sz; uniform vec3 uE; uniform float uK; varying vec3 vC; varying vec2 vP; float vz(float d){ return nf.x * nf.y / (nf.y - d * (nf.y - nf.x)); }
 void main(){ ${disc ? 'if (length(vP) > .476) discard; ' : ''}float z = vz(gl_FragCoord.z), d = vz(texture2D(tD, gl_FragCoord.xy / sz).x); if (d < z - .06 - z * .004) discard; gl_FragColor = vec4(uE * vC * uK, 1.); }` });
     const add = (src, m, kind) => { const o = src.isInstancedMesh ? new T.InstancedMesh(src.geometry, m, src.count) : new T.Mesh(src.geometry, m); if (src.isInstancedMesh) o.instanceMatrix = src.instanceMatrix; o.frustumCulled = false; o.matrixAutoUpdate = false; src.updateWorldMatrix(true, false); o.matrix.copy(src.matrixWorld); E.add(o); L.push({ o, kind, mats: [].concat(m) }); };
     this.neons.forEach(([o, col]) => add(o, mat(col), 'neon')); add(this.fires, mat('#ffffff', true), 'fire');
@@ -279,9 +279,9 @@ void main(){ ${disc ? 'if (length(vP) > .476) discard; ' : ''}float z = vz(gl_Fr
     const moon = new T.Mesh(new T.PlaneGeometry(1, 1), mat('#ffffff', false, true)); moon.frustumCulled = false; E.add(moon); L.push({ o: moon, kind: 'disc', mats: [moon.material] }); this.moonGlow = moon;
     const tri = q.ao.S.children[0].geometry, vs = 'varying vec2 vUv; void main(){ vUv = position.xy * .5 + .5; gl_Position = vec4(position.xy, 0., 1.); }', pass = (fs, u, blend) => { const m = new T.ShaderMaterial({ vertexShader: vs, fragmentShader: fs, uniforms: u, depthTest: false, depthWrite: false, toneMapped: false, blending: blend ? T.AdditiveBlending : T.NoBlending, transparent: !!blend }), o = new T.Mesh(tri, m), S = new T.Scene(); o.frustumCulled = false; S.add(o); return { S, u }; };
     const o = { type: T.HalfFloatType, minFilter: T.LinearFilter, magFilter: T.LinearFilter }, src = new T.WebGLRenderTarget(4, 4, { ...o, samples: 4 }), lv = Array.from({ length: 6 }, () => new T.WebGLRenderTarget(4, 4, { ...o, depthBuffer: false }));
-    const down = pass(`uniform sampler2D t; uniform vec2 h; varying vec2 vUv; vec3 g(float x, float y){ return texture2D(t, vUv + vec2(x, y) * h).rgb; }
+    const down = pass(`uniform highp sampler2D t; uniform vec2 h; varying vec2 vUv; vec3 g(float x, float y){ return texture2D(t, vUv + vec2(x, y) * h).rgb; }
 void main(){ vec3 c = g(0., 0.) * .125 + (g(-1., -1.) + g(1., -1.) + g(-1., 1.) + g(1., 1.)) * .125; c += (g(-2., -2.) + g(2., -2.) + g(-2., 2.) + g(2., 2.)) * .03125 + (g(0., -2.) + g(0., 2.) + g(-2., 0.) + g(2., 0.)) * .0625; gl_FragColor = vec4(c, 1.); }`, { t: { value: null }, h: { value: new T.Vector2() } });
-    const up = pass(`uniform sampler2D t; uniform vec2 h; uniform float w; varying vec2 vUv; vec3 g(float x, float y){ return texture2D(t, vUv + vec2(x, y) * h).rgb; }
+    const up = pass(`uniform highp sampler2D t; uniform vec2 h; uniform float w; varying vec2 vUv; vec3 g(float x, float y){ return texture2D(t, vUv + vec2(x, y) * h).rgb; }
 void main(){ vec3 c = g(0., 0.) * 4. + (g(-1., 0.) + g(1., 0.) + g(0., -1.) + g(0., 1.)) * 2. + g(-1., -1.) + g(1., -1.) + g(-1., 1.) + g(1., 1.); gl_FragColor = vec4(c / 16. * w, 1.); }`, { t: { value: null }, h: { value: new T.Vector2() }, w: { value: 1 } }, true);
     this.bl = { E, U, src, lv, down, up }; q.mix.u.tB.value = lv[0].texture; this.bloomLight();
   }
@@ -301,7 +301,7 @@ void main(){ vec3 c = g(0., 0.) * 4. + (g(-1., 0.) + g(1., 0.) + g(0., -1.) + g(
     if (!this.sh || !this.R.capabilities.isWebGL2) return; const q = this.sh, off = new Set([this.kite, this.board, ...this.flags.map((x) => x.g)]);
     [...this.court, ...this.steam, ...this.noCover.filter((o) => !off.has(o)), ...this.flags.map((x) => x.g)].forEach((o) => o.traverse((x) => x.layers.set(1))); this.S.traverse((o) => { if (o.isLight) o.layers.enable(1); });
     q.keep = new T.WebGLRenderTarget(4, 4, { depthBuffer: false, minFilter: T.NearestFilter, magFilter: T.NearestFilter });
-    const m = new T.ShaderMaterial({ uniforms: { t: { value: q.keep.texture }, d: { value: q.rt.depthTexture } }, depthFunc: T.AlwaysDepth, toneMapped: false, vertexShader: 'varying vec2 vUv; void main(){ vUv = position.xy * .5 + .5; gl_Position = vec4(position.xy, 0., 1.); }', fragmentShader: 'uniform sampler2D t, d; varying vec2 vUv; void main(){ gl_FragColor = vec4(texture2D(t, vUv).rgb, 1.); gl_FragDepthEXT = min(1., texture2D(d, vUv).x + 1e-6); }' });
+    const m = new T.ShaderMaterial({ uniforms: { t: { value: q.keep.texture }, d: { value: q.rt.depthTexture } }, depthFunc: T.AlwaysDepth, toneMapped: false, vertexShader: 'varying vec2 vUv; void main(){ vUv = position.xy * .5 + .5; gl_Position = vec4(position.xy, 0., 1.); }', fragmentShader: 'uniform highp sampler2D t, d; varying vec2 vUv; void main(){ gl_FragColor = vec4(texture2D(t, vUv).rgb, 1.); gl_FragDepthEXT = min(1., texture2D(d, vUv).x + 1e-6); }' });
     const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3)); const o = new T.Mesh(g, m); o.frustumCulled = false; q.blit = new T.Scene(); q.blit.add(o);
   }
   render() {
@@ -375,7 +375,7 @@ if (uShow > .5) { float hu = atan(fl.y, fl.x) / 6.28318 + .55; vec3 rb = clamp(a
     const N = 14000, p = new Float32Array(N * 3), a = new Float32Array(N * 2); for (let i = 0; i < N; i++) { p[i * 3] = Math.random(); p[i * 3 + 1] = Math.random(); p[i * 3 + 2] = Math.random(); a[i * 2] = Math.random(); a[i * 2 + 1] = Math.random(); }
     const G = new T.BufferGeometry(); G.setAttribute('position', new T.BufferAttribute(p, 3)); G.setAttribute('aR', new T.BufferAttribute(a, 2)); this.flakeU = { uT: { value: 0 }, uBox: { value: 40 }, uC: { value: new T.Vector3() }, uH: { value: 800 }, uA: { value: 0 }, uTint: { value: new T.Color(1, 1, 1) }, tCover: this.pbrU.tCover };
     const m = new T.ShaderMaterial({ uniforms: this.flakeU, transparent: true, depthWrite: false, toneMapped: false, vertexShader: `#include <packing>
-attribute vec2 aR; uniform float uT, uBox, uH, uA; uniform vec3 uC; uniform sampler2D tCover; varying float vA;
+attribute vec2 aR; uniform float uT, uBox, uH, uA; uniform vec3 uC; uniform highp sampler2D tCover; varying float vA;
 void main(){ vec3 b = position * uBox, w = vec3(.9 + aR.x * .5, -(1.5 + aR.y * 1.3), .35) * uT; w.x += sin(uT * (.7 + aR.x) + aR.y * 40.) * .5; w.z += cos(uT * (.6 + aR.y) + aR.x * 40.) * .5; vec3 q = mod(b + w - uC, uBox) - uBox * .5 + uC;
   vec2 c = q.xz / 250. + .5; c.y = 1. - c.y; float h = 59. - 61. * unpackRGBAToDepth(texture2D(tCover, c)); vA = uA * step(h - .1, q.y) * step(aR.x, uA); vec4 v = viewMatrix * vec4(q, 1.); float d = -v.z; vA *= smoothstep(uBox * .5, uBox * .32, length(q - uC)) * smoothstep(uBox * .004, uBox * .03, d); gl_PointSize = clamp((.024 + .034 * aR.y) * (1. + uBox * .03) * uH / max(d, .1), uH * .0032, 28.); gl_Position = projectionMatrix * v; }`, fragmentShader: `uniform vec3 uTint; varying float vA; void main(){ vec2 p = gl_PointCoord - .5; float a = smoothstep(.5, .12, length(p)) * vA; if (a < .01) discard; gl_FragColor = vec4(uTint, a * .9); }` });
     const o = new T.Points(G, m); o.frustumCulled = false; o.visible = false; o.renderOrder = 5; this.S.add(o); this.flakes = o;
