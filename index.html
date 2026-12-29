@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex"><title>수라일미 웨이팅</title><link rel="stylesheet" href="event/style.css">
+<meta name="robots" content="noindex"><title>수라일미 웨이팅</title><link rel="stylesheet" href="event/style.css"><link rel="stylesheet" href="skin/font.css">
+<meta name="theme-color" content="#7f95ad">
 <style>
 body{word-break:keep-all}h1{font-size:26px;margin:14px 0 2px}.sub1{text-align:center;color:#7a6654;margin:0 0 8px}
 label.f{display:block;font-weight:700;font-size:17px;margin-bottom:6px}
@@ -20,6 +21,24 @@ label.f{display:block;font-weight:700;font-size:17px;margin-bottom:6px}
 #tip{text-align:center;font-size:20px;font-weight:700;line-height:1.6;color:#2b1d12;margin:16px 4px}
 #push{margin:14px 0 0}#push button{width:100%;font-size:21px;padding:17px;background:#b23a1e;color:#fff;border-color:#b23a1e}#push p{text-align:center;font-size:17px;font-weight:700;line-height:1.6;margin:8px 4px}#push p.on{color:#1d6b34}
 .links{display:flex;gap:8px;justify-content:center;margin-top:14px}
+/* 겨울: 눈 내린 기와 */
+body{background:#c9d6e3;color:#1f2b39;font-family:'Gowun Dodum',-apple-system,sans-serif;min-height:100vh}
+body::before{content:"";position:fixed;left:0;top:0;width:100%;height:100vh;height:100lvh;z-index:-2;background:url(skin/snow.svg) top center,linear-gradient(#7f95ad,#c9d6e3 70%)}
+body::after{content:"";position:fixed;left:0;right:0;bottom:0;height:172px;z-index:-1;background:url(skin/winter.svg) bottom center/cover no-repeat}
+.wrap{padding-bottom:150px}
+h1{font-family:'Gowun Batang',serif;font-weight:700;font-size:34px;color:#fff;text-shadow:0 2px 8px rgba(31,43,57,.45)}
+.sub1{color:#fff;font-size:17px;font-weight:700;text-shadow:0 1px 4px rgba(31,43,57,.5)}
+.card{background:rgba(255,255,255,.95);border:0;border-radius:22px;box-shadow:0 8px 24px rgba(31,43,57,.16)}
+input,button{font-family:inherit}button{background:#34557a}button.sub{background:#fff;color:#1f2b39}
+input[type=text]{border-color:#c3d0de;color:#1f2b39}.row{border-color:#e4ebf2}
+.step button{background:#e4ebf2;color:#1f2b39}#cnt{color:#34557a}
+.seat{border:2px solid #34557a}.seat label{border-color:#c3d0de}.seat label:has(input:checked){background:#eef3f8;border-color:#34557a}
+.big{font-family:'Gowun Batang',serif;font-weight:700;color:#34557a}.bar{background:#e4ebf2}.bar i{background:#34557a}
+.lab,.no{color:#5d6b7b}.no b{color:#1f2b39}
+#tip,#push p,.msg,.note{background:rgba(255,255,255,.94);border-radius:16px;padding:10px 8px}
+.note{font-size:13px;color:#4a5869;text-align:center;margin:10px 0}.msg{margin:8px 0}.msg:empty{display:none}#push p:empty{display:none}
+#push button{background:#34557a;border-color:#34557a}#push p.on{color:#1d6b34}#tip{color:#1f2b39}
+.call{background:#b23a1e!important}
 </style></head>
 <body><div class="wrap"><h1>수라일미 웨이팅</h1>
 <div id="form"><p class="sub1">성함과 인원을 적어 주세요.</p>
@@ -32,7 +51,7 @@ label.f{display:block;font-weight:700;font-size:17px;margin-bottom:6px}
   <label><input type="radio" name="seat" value="together"><span>옆으로 나란히 앉기 희망<b class="warn">※ 자리를 맞춰 드려야 해서 대기 시간이 더 걸릴 수 있습니다.</b></span></label>
   <label><input type="radio" name="seat" value="split">따로 앉아서 식사 가능</label></div>
  <button class="wide" id="go">웨이팅 접수</button>
- <p class="small" style="text-align:center">성함과 알림 정보는 순서 안내에만 쓰고 다음 영업일에 지웁니다.</p></div>
+ <p class="note">성함과 알림 정보는 순서 안내에만 쓰고 다음 영업일에 지웁니다.</p></div>
 <div class="card" id="done" hidden>
  <p class="hi" id="who"></p><p class="lab" id="lab">현재 대기 순서</p><div class="big" id="rank"></div><p class="ahead" id="ahead"></p>
  <div id="prog"><div class="bar"><i id="fill"></i></div><p class="gone" id="gone"></p></div>
