@@ -1,3 +1,6 @@
+var PHONE_TIER = (function () { var n = navigator, ios = /iPhone|iPad|iPod/.test(n.userAgent);
+  if (!matchMedia('(pointer: coarse)').matches) return 0;
+  return (n.deviceMemory && n.deviceMemory <= 4) || (!ios && n.hardwareConcurrency && n.hardwareConcurrency <= 4) ? 2 : 1; })();
 class DCLogic { constructor(p) { this.props = p } setState(o) { Object.assign(this.state, o); if (o.failed) document.getElementById('fail').hidden = false; } }
 class Component extends DCLogic {
   constructor(props) {
@@ -28,12 +31,12 @@ class Component extends DCLogic {
     if (this.dead || this.R) return;
     if (!window.THREE) { if (n > 100) this.setState({ failed: true }); else setTimeout(() => this.boot(n + 1), 100); return; }
     const T = window.THREE, cv = this.cv;
-    try { this.R = new T.WebGLRenderer({ canvas: cv, antialias: true, preserveDrawingBuffer: true }); }
+    try { this.R = new T.WebGLRenderer({ canvas: cv, antialias: PHONE_TIER < 2, preserveDrawingBuffer: true }); }
     catch (e) { this.setState({ failed: true }); return; }
     this.R.outputEncoding = T.sRGBEncoding; this.R.shadowMap.enabled = true; this.R.shadowMap.autoUpdate = false; this.R.shadowMap.type = T.PCFSoftShadowMap;
     this.R.toneMapping = T.ACESFilmicToneMapping; this.R.toneMappingExposure = .86;
     this.softShadow(T); try { this.shadeSetup(T); } catch (e) { this.sh = null; }
-    this.S = new T.Scene(); this.C = new T.PerspectiveCamera(34, 1, 2, 1600); this.C.layers.enable(1); this.low = matchMedia('(pointer: coarse)').matches ? 1 : 0; this.stamp = 0;
+    this.S = new T.Scene(); this.C = new T.PerspectiveCamera(34, 1, 2, 1600); this.C.layers.enable(1); this.low = PHONE_TIER; this.stamp = 0;
     this.cam = JSON.parse(JSON.stringify(this.V['전체']));
     this.build(T); this.setState({ note: '누르면 그곳으로 다가갑니다. 끌면 360도 회전, 두 손가락으로 이동과 확대' }); this.light(this.state.time); if (this.state.snow) this.setSnow(true, true); this.stillSetup(T); this.input(cv); this.days();
     this.ro = new ResizeObserver(() => this.size()); this.ro.observe(cv); this.size();
@@ -42,7 +45,7 @@ class Component extends DCLogic {
   }
   size() {
     const w = this.cv.clientWidth, h = this.cv.clientHeight; if (!w || !h) return;
-    this.R.setPixelRatio(Math.min(this.moving ? [2, 1.25, 1, .8][this.low || 0] : 2, window.devicePixelRatio || 1)); this.R.setSize(w, h, false);
+    this.R.setPixelRatio(Math.min(this.moving ? [2, 1.25, 1, .8][this.low || 0] : [2, 2, 1.25][PHONE_TIER], window.devicePixelRatio || 1)); this.R.setSize(w, h, false);
     this.C.aspect = w / h; this.C.fov = w / h >= 1.2 ? 34 : Math.min(58, 34 + (1.2 - w / h) * 35); this.C.updateProjectionMatrix(); this.layout(); this.paint();
   }
   // 낮, 노을, 밤이 20초마다 돌아간다. 바뀌기 직전 화면을 덮어 두고 서서히 걷어 낸다
@@ -147,7 +150,7 @@ class Component extends DCLogic {
     const T = window.THREE, m = this.TM[name], S = this.S; if (this.state.time !== name) this.state.time = name;
     if (!this.sun) {
       this.sun = new T.DirectionalLight(); this.sun.castShadow = true; const c = this.sun.shadow.camera;
-      c.left = -120; c.right = 120; c.top = 120; c.bottom = -120; c.near = 10; c.far = 560; this.sun.shadow.mapSize.set(4096, 4096); this.sun.shadow.bias = -.0001; this.sun.shadow.normalBias = .12;
+      c.left = -120; c.right = 120; c.top = 120; c.bottom = -120; c.near = 10; c.far = 560; this.sun.shadow.mapSize.set([4096, 2048, 1024][PHONE_TIER], [4096, 2048, 1024][PHONE_TIER]); this.sun.shadow.bias = -.0001; this.sun.shadow.normalBias = .12;
       this.hemi = new T.HemisphereLight(); S.add(this.sun, this.sun.target, this.hemi);
       const d = document.createElement('canvas'); d.width = d.height = 512; this.dc = d; this.dt = new T.CanvasTexture(d); this.dt.encoding = T.sRGBEncoding;
       this.disc = new T.Sprite(new T.SpriteMaterial({ map: this.dt, fog: false, toneMapped: false, depthWrite: false })); this.disc.scale.set(58, 58, 1); S.add(this.disc);
@@ -959,5 +962,6 @@ gl_FragColor.rgb = mix(gl_FragColor.rgb, ik, smoothstep(.3, 5., H));`);
 
 (function () { var k = new Component({}), $ = function (i) { return document.getElementById(i); };
   if (!window.THREE) { $('fail').hidden = false; return; }
-  k.veilRef($('veil')); try { k.canvasRef($('scene')); } catch (e) { console.error(e); $('fail').hidden = false; }
-  $('wait').hidden = true; })();
+  function start() { k.veilRef($('veil')); try { k.canvasRef($('scene')); } catch (e) { console.error(e); $('fail').hidden = false; }
+    requestAnimationFrame(function () { requestAnimationFrame(function () { $('wait').hidden = true; }); }); }
+  requestAnimationFrame(function () { setTimeout(start, 400); }); })();
