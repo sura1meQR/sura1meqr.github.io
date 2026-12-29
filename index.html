@@ -5,8 +5,9 @@
 body{word-break:keep-all}h1{font-size:26px;margin:14px 0 2px}.sub1{text-align:center;color:#7a6654;margin:0 0 8px}
 label.f{display:block;font-weight:700;font-size:17px;margin-bottom:6px}
 #name{font-size:22px;padding:15px}
-.step{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.step button{width:68px;height:60px;padding:0;font-size:32px;background:#efe6d8;color:#2b1d12}.step b{font-size:34px}
+.age{font-size:18px;font-weight:700}#cnt{float:right;color:#b23a1e;font-size:19px}
+.step{display:flex;align-items:center;gap:6px}.step button{width:54px;height:50px;padding:0;font-size:28px;background:#efe6d8;color:#2b1d12}.step button:disabled{opacity:.35}.step b{min-width:46px;text-align:center;font-size:26px}
+.seat{border:2px solid #b23a1e}.seat label:has(input:checked){background:#fdf0ea;border-color:#b23a1e}
 .seat label{display:flex;gap:10px;align-items:center;border:1px solid #d8c8b0;border-radius:12px;padding:14px;margin:8px 0}.seat input{width:20px;height:20px;flex-shrink:0}
 .warn{display:block;margin-top:4px;font-size:13px;color:#b23a1e;word-break:keep-all}
 #done{text-align:center;padding:22px 16px}
@@ -19,9 +20,12 @@ label.f{display:block;font-weight:700;font-size:17px;margin-bottom:6px}
 .links{display:flex;gap:8px;justify-content:center;margin-top:14px}
 </style></head>
 <body><div class="wrap"><h1>수라일미 웨이팅</h1>
-<div id="form"><p class="sub1">성함과 인원만 적어 주세요.</p>
+<div id="form"><p class="sub1">성함과 인원을 적어 주세요.</p>
  <div class="card"><label class="f" for="name">성함</label><input id="name" type="text" maxlength="20" autocomplete="name" placeholder="예: 홍길동"></div>
- <div class="card"><label class="f">인원</label><div class="step"><button type="button" id="minus" aria-label="인원 줄이기">−</button><b id="cnt" aria-live="polite">2명</b><button type="button" id="plus" aria-label="인원 늘리기">+</button></div></div>
+ <div class="card"><label class="f">인원 <span id="cnt" aria-live="polite">총 2명</span></label>
+  <div class="row"><span class="age">성인</span><div class="step" data-k="adults" data-n="성인"></div></div>
+  <div class="row"><span class="age">초등학생</span><div class="step" data-k="kids" data-n="초등학생"></div></div>
+  <div class="row"><span class="age">유아</span><div class="step" data-k="infants" data-n="유아"></div></div></div>
  <div class="card seat" id="seat" hidden><label class="f" style="display:block;border:0;padding:0;margin:0">6명 이상 자리 선택</label>
   <label><input type="radio" name="seat" value="together"><span>옆으로 나란히 앉기 희망<b class="warn">※ 자리를 맞춰 드려야 해서 대기 시간이 더 걸릴 수 있습니다.</b></span></label>
   <label><input type="radio" name="seat" value="split">따로 앉아서 식사 가능</label></div>
@@ -36,15 +40,20 @@ label.f{display:block;font-weight:700;font-size:17px;margin-bottom:6px}
 <p class="msg" id="msg" role="status"></p></div>
 <script src="event/common.js"></script>
 <script>
-var N=2,KEY2='',timer,last='';
+var N={adults:2,kids:0,infants:0},KEY2='',timer,last='';
 var ERR={name:'성함을 적어 주세요.',people:'인원을 확인해 주세요.',seat:'6명 이상은 자리를 선택해 주세요.',full:'오늘 접수가 마감되었습니다. 카운터에 말씀해 주세요.'};
-function step(d){N=Math.min(30,Math.max(1,N+d));$('cnt').textContent=N+'명';$('seat').hidden=N<6;$('msg').textContent='';}
-$('minus').onclick=function(){step(-1);};$('plus').onclick=function(){step(1);};
+function total(){return N.adults+N.kids+N.infants;}
+function paint(){var t=total(),was=$('seat').hidden;$('cnt').textContent='총 '+t+'명';$('seat').hidden=t<6;$('msg').textContent='';
+ Array.prototype.forEach.call(document.querySelectorAll('.step'),function(x){var k=x.dataset.k;x.children[1].textContent=N[k];x.children[0].disabled=N[k]<=(k==='adults'?1:0);x.children[2].disabled=t>=30;});
+ if(was&&t>=6)setTimeout(function(){$('seat').scrollIntoView({behavior:'smooth',block:'nearest'});},50);}
+Array.prototype.forEach.call(document.querySelectorAll('.step'),function(x){function b(t,d){var e=el('button',t);e.type='button';e.setAttribute('aria-label',x.dataset.n+(d>0?' 늘리기':' 줄이기'));e.onclick=function(){N[x.dataset.k]+=d;paint();};x.appendChild(e);}
+ b('−',-1);x.appendChild(el('b'));b('+',1);});paint();
+function mix(j){var a=['성인\u00a0'+j.adults];if(j.kids)a.push('초등\u00a0'+j.kids);if(j.infants)a.push('유아\u00a0'+j.infants);return j.kids||j.infants?' ('+a.join(', ')+')':'';}
 function save(k){KEY2=k;try{if(k)localStorage.setItem('evw',k);else localStorage.removeItem('evw');}catch(e){}try{history.replaceState(null,'',k?'#'+k:location.pathname);}catch(e){}}
 function reset(){save('');last='';clearInterval(timer);$('done').hidden=$('foot').hidden=true;$('form').hidden=false;$('msg').textContent='';}
 function show(j){$('form').hidden=true;$('done').hidden=$('foot').hidden=false;$('msg').textContent='';
  var s=j.status,w=s==='waiting',c=s==='called',ppl=j.people||j.adults+j.kids+j.infants,out=Math.max(0,(j.start_ahead||0)-j.ahead);
- $('who').textContent=(j.name?j.name+' 님 · ':'')+ppl+'명'+(j.seat==='together'?' · 나란히 앉기':j.seat==='split'?' · 따로 앉기 가능':'');
+ $('who').textContent=(j.name?j.name+' 님 · ':'')+ppl+'명'+mix(j)+(j.seat==='together'?' · 나란히 앉기':j.seat==='split'?' · 따로 앉기 가능':'');
  $('done').className='card'+(c?' call':'');$('lab').hidden=!w;$('prog').hidden=!w||!j.start_ahead;
  $('rank').textContent='';if(w){$('rank').appendChild(document.createTextNode(j.ahead+1));$('rank').appendChild(el('small','번째'));}else $('rank').textContent={called:'입장하실 차례입니다',seated:'입장 완료',cancelled:'취소됨'}[s];
  $('rank').style.fontSize=w?'':'42px';
@@ -57,9 +66,9 @@ function show(j){$('form').hidden=true;$('done').hidden=$('foot').hidden=false;$
 function check(cancel){if(!KEY2)return;var k=KEY2;rpc('ev_wait_my',{p_key:k,p_cancel:!!cancel}).then(function(j){if(k!==KEY2)return;if(j.ok)show(j);else reset();}).catch(function(){$('msg').textContent='연결이 끊겼습니다. 다시 연결하는 중입니다.';});}
 function watch(){clearInterval(timer);timer=setInterval(function(){if(!document.hidden)check(false);},5000);}
 document.addEventListener('visibilitychange',function(){if(!document.hidden)check(false);});window.addEventListener('pageshow',function(e){if(e.persisted)check(false);});
-$('go').onclick=function(){var seat=document.querySelector('input[name=seat]:checked'),nm=$('name').value.trim(),b=$('go'),bad=!nm?'name':(N>=6&&!seat)?'seat':'';
+$('go').onclick=function(){var seat=document.querySelector('input[name=seat]:checked'),nm=$('name').value.trim(),b=$('go'),bad=!nm?'name':(total()>=6&&!seat)?'seat':'';
  if(bad){$('msg').textContent=ERR[bad];if(bad==='name')$('name').focus();else $('msg').scrollIntoView({block:'center'});return;}
- b.disabled=true;rpc('ev_wait_join',{p_name:nm,p_people:N,p_seat:N>=6?seat.value:''}).then(function(j){b.disabled=false;if(!j.ok){$('msg').textContent=ERR[j.error]||'접수하지 못했습니다.';return;}save(j.key);show(j);watch();window.scrollTo(0,0);
+ b.disabled=true;rpc('ev_wait_join',{p_name:nm,p_adults:N.adults,p_kids:N.kids,p_infants:N.infants,p_seat:total()>=6?seat.value:''}).then(function(j){b.disabled=false;if(!j.ok){$('msg').textContent=ERR[j.error]||'접수하지 못했습니다.';return;}save(j.key);show(j);watch();window.scrollTo(0,0);
  }).catch(function(){b.disabled=false;$('msg').textContent='연결이 안 됩니다. 카운터에 말씀해 주세요.';});};
 $('cancel').onclick=function(){if(confirm('웨이팅을 취소할까요?'))check(true);};$('again').onclick=reset;
 try{KEY2=localStorage.getItem('evw')||'';}catch(e){}

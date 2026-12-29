@@ -22,6 +22,7 @@ var seen=null,busy=false,NEXT={called:'호출했습니다',seated:'입장 완료
 function ding(){try{var A=window.AudioContext||window.webkitAudioContext;ding.c=ding.c||new A();var c=ding.c;c.resume();[880,1175].forEach(function(f,i){var o=c.createOscillator(),g=c.createGain(),t=c.currentTime+i*.18;o.frequency.value=f;g.gain.setValueAtTime(.25,t);g.gain.exponentialRampToValueAtTime(.001,t+.4);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+.4);});}catch(e){}}
 document.addEventListener('pointerdown',function(){try{var A=window.AudioContext||window.webkitAudioContext;ding.c=ding.c||new A();ding.c.resume();}catch(e){}});
 function undo(w,s){var e=$('toast');toast((w.name||w.no+'번')+' '+NEXT[s]);var b=el('button','되돌리기','sub');b.style.marginLeft='12px';b.onclick=function(){e.hidden=true;waiting(w.id,w.status);};e.appendChild(b);clearTimeout(tt);tt=setTimeout(function(){e.hidden=true;},7000);}
+function mix(x){var a=['성인\u00a0'+x.adults];if(x.kids)a.push('초등\u00a0'+x.kids);if(x.infants)a.push('유아\u00a0'+x.infants);return x.kids||x.infants?a.join(' '):'';}
 function waiting(id,status,w){if(!TOK||(id&&busy))return;if(id)busy=true;var seq=waiting.n=(waiting.n||0)+1;
  rpc('ev_wait_staff',{p_pin:TOK,p_id:id||null,p_status:status||null}).then(function(j){if(id)busy=false;
  if(!TOK)return;if(!j.ok){logout(ROLE==='owner'?'다시 로그인해 주세요.':ERR[j.error]);return;}
@@ -32,10 +33,10 @@ function waiting(id,status,w){if(!TOK||(id&&busy))return;if(id)busy=true;var seq
  var h=$('wsum');h.textContent='';h.appendChild(el('span','대기'));h.appendChild(el('b',waitN+'팀 '+ppl+'명'));h.appendChild(el('span','입장 '+j.counts.seated+'팀'));
  var l=$('wlist');l.textContent='';
  function act(x,t,s,c){var b=el('button',t,c);b.onclick=function(){if(s==='cancelled'&&!confirm((x.name||x.no+'번')+' 님을 취소할까요?'))return;waiting(x.id,s,x);};return b;}
- function tag(x){return x.seat?el('span',x.seat==='together'?'나란히 앉기':'따로 가능','tag'):document.createTextNode('');}
- call.forEach(function(x){var c=el('div',null,'wc');c.appendChild(el('small','호출한 손님 · '+(x.called_mins>0?x.called_mins+'분 전':'방금')));var p=el('p',(x.name||x.no+'번')+' '+x.people+'명 ');p.appendChild(tag(x));c.appendChild(p);
+ function tag(x){return x.seat?el('span',x.seat==='together'?'나란히 앉기':'따로 앉기 가능','tag'):document.createTextNode('');}
+ call.forEach(function(x){var c=el('div',null,'wc');c.appendChild(el('small','호출한 손님 · '+(x.called_mins>0?x.called_mins+'분 전':'방금')));var p=el('p',(x.name||x.no+'번')+' '+x.people+'명 ');p.appendChild(tag(x));c.appendChild(p);if(mix(x))c.appendChild(el('div',mix(x),'mx'));
   var r=el('div',null,'wz');r.appendChild(act(x,'입장 완료','seated','g'));r.appendChild(act(x,'다시 호출','called',''));r.appendChild(act(x,'취소','cancelled','k'));c.appendChild(r);l.appendChild(c);});
- line.forEach(function(x,i){var c=el('div',null,'wl');c.appendChild(el('em',i+1));var m=el('div');m.appendChild(el('b',x.name||x.no+'번'));m.appendChild(document.createTextNode(' '));m.appendChild(el('strong',x.people+'명'));
+ line.forEach(function(x,i){var c=el('div',null,'wl');c.appendChild(el('em',i+1));var m=el('div');m.appendChild(el('b',x.name||x.no+'번'));m.appendChild(document.createTextNode(' '));m.appendChild(el('strong',x.people+'명'));if(mix(x))m.appendChild(el('div',mix(x),'mx'));
   var s=el('div',x.no+'번 · '+x.mins+'분 기다림 ','wm');s.appendChild(tag(x));m.appendChild(s);c.appendChild(m);c.appendChild(act(x,'취소','cancelled','k'));c.appendChild(act(x,'호출','called',''));l.appendChild(c);});
  if(!j.list.length)l.appendChild(el('div','대기 중인 손님이 없습니다.','card'));
  stats();
