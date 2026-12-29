@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex"><title>수라일미 관리</title><link rel="stylesheet" href="event/style.css">
+<meta name="robots" content="noindex"><title>수라일미 관리</title><link rel="stylesheet" href="event/style.css"><link rel="stylesheet" href="skin/font.css">
+<meta name="theme-color" content="#7f95ad">
 <style>
 .wrap{max-width:640px;padding-bottom:90px}
 header{display:flex;justify-content:space-between;align-items:center}header h1{margin:4px 0;font-size:20px}
@@ -26,6 +27,20 @@ nav i{font-style:normal;background:#b23a1e;color:#fff;border-radius:9px;padding:
 .wl{display:grid;grid-template-columns:34px minmax(0,1fr) 58px 84px;gap:8px;align-items:center;background:#fff;border:1px solid #eadfce;border-radius:14px;margin:0 0 9px;padding:10px 12px;min-height:82px}.wl em{font-style:normal;font-size:25px;font-weight:800;color:#b23a1e}.wl b{font-size:23px;word-break:break-all}.wl strong{font-size:21px;color:#b23a1e;white-space:nowrap}.wm{font-size:14px;color:#7a6654}.wl button{height:58px;padding:0;font-size:20px}.wl .k{font-size:15px}
 .mx{font-size:15px;font-weight:700;color:#4a392a}
 .toast button{padding:6px 12px}
+/* 겨울: 손님 화면과 같은 눈 내린 기와 */
+body{background:#c9d6e3;color:#1f2b39;font-family:'Gowun Dodum',-apple-system,sans-serif;min-height:100vh}
+body::before{content:"";position:fixed;left:0;top:0;width:100%;height:100vh;height:100lvh;z-index:-2;background:url(skin/snow.svg) top center,linear-gradient(#7f95ad,#c9d6e3 70%)}
+body::after{content:"";position:fixed;left:0;right:0;bottom:44px;height:172px;z-index:-1;background:url(skin/winter.svg) bottom center/cover no-repeat}
+input,button{font-family:inherit}button{background:#34557a}button.sub{background:#fff;color:#1f2b39}
+header h1{font-family:'Gowun Batang',serif;font-size:26px;color:#fff;text-shadow:0 2px 8px rgba(31,43,57,.45)}
+.card,.grid div,.wl,.mt{border-color:transparent;box-shadow:0 6px 18px rgba(31,43,57,.14)}
+#login button#inStaff{background:#e4ebf2!important}
+#wsum{background:#3c4756}
+.wl em,.wl strong{color:#34557a;font-family:'Gowun Batang',serif}.wm{color:#5d6b7b}.wl .k,.wc .k{background:#e4ebf2;color:#1f2b39}
+.wc .g{background:#2f7d4f}
+nav button{background:none;color:#5d6b7b}nav button.on{color:#34557a;box-shadow:inset 0 3px #34557a}
+.mt th,.mt tr.open,.mt td.det{background:#eef3f8}
+#home .warn,#mcount,#member>.small{background:rgba(255,255,255,.94);border-radius:12px;padding:8px 10px}#home .warn:empty,#mcount:empty{display:none}
 </style></head>
 <body><div class="wrap">
 <header><h1>수라일미 관리</h1><button class="sub" id="out" hidden>로그아웃</button></header>
@@ -34,6 +49,7 @@ nav i{font-style:normal;background:#b23a1e;color:#fff;border-radius:9px;padding:
   <input id="pw" type="password" placeholder="사장 비밀번호 또는 직원 번호" autocomplete="current-password">
   <button class="wide" id="inOwner">사장 로그인</button>
   <button class="wide" id="inStaff" style="background:#efe6d8;color:#2b1d12">직원 로그인 (웨이팅·쿠폰)</button>
+  <p class="small">직원 번호는 이 기기에서 처음 한 번만 넣으면 됩니다.</p>
   <p class="small">비밀번호를 초기화했다면: 위 칸에 새 비밀번호(8자 이상)를 넣고 누르세요.</p><button class="sub" id="setup">새 비밀번호 만들기</button></div>
 
 <section id="home" hidden><div class="grid" id="stats"></div><p class="warn" id="todo"></p></section>
@@ -63,4 +79,4 @@ nav i{font-style:normal;background:#b23a1e;color:#fff;border-radius:9px;padding:
 </div>
 <nav id="nav" hidden></nav>
 <script src="event/common.js"></script>
-<script src="admin.js?v=12"></script></body></html>
+<script src="admin.js?v=13"></script></body></html>

@@ -4,7 +4,7 @@ var ERR={closed:'지금은 새로 만들 수 없습니다. 이미 비밀번호�
 var TABS=[['home','현황',1],['wait','웨이팅',0],['coupon','쿠폰',0],['member','손님',1],['set','설정',1]];
 function toast(t){var e=$('toast');e.textContent=t;e.hidden=false;clearTimeout(tt);tt=setTimeout(function(){e.hidden=true;},3500);}
 function net(){toast('연결이 안 됩니다.');return {};}
-function keep(){try{if(TOK)sessionStorage.setItem('sm',JSON.stringify([ROLE,TOK]));else sessionStorage.removeItem('sm');}catch(e){}}
+function keep(){try{sessionStorage.removeItem('sm');localStorage.removeItem('smstaff');if(TOK){if(ROLE==='staff')localStorage.setItem('smstaff',TOK);else sessionStorage.setItem('sm',JSON.stringify([ROLE,TOK]));}}catch(e){}}
 function logout(msg){TOK='';ROLE='';D=null;keep();clearInterval(timer);$('nav').hidden=true;$('out').hidden=true;$('login').hidden=false;
  TABS.forEach(function(t){$(t[0]).hidden=true;});['wlist','mlist','cbox','stats'].forEach(function(i){$(i).textContent='';});if(msg)toast(msg);}
 function admin(action,data){return rpc('ev_admin',{p_token:TOK,p_action:action,p_data:data||{}}).then(function(j){
@@ -25,7 +25,7 @@ function undo(w,s){var e=$('toast');toast((w.name||w.no+'번')+' '+NEXT[s]);var 
 function mix(x){var a=['성인\u00a0'+x.adults];if(x.kids)a.push('초등\u00a0'+x.kids);if(x.infants)a.push('유아\u00a0'+x.infants);return x.kids||x.infants?a.join(' '):'';}
 function waiting(id,status,w){if(!TOK||(id&&busy))return;if(id)busy=true;var seq=waiting.n=(waiting.n||0)+1;
  rpc('ev_wait_staff',{p_pin:TOK,p_id:id||null,p_status:status||null}).then(function(j){if(id)busy=false;
- if(!TOK)return;if(!j.ok){logout(ROLE==='owner'?'다시 로그인해 주세요.':ERR[j.error]);return;}
+ if(!TOK)return;if(j.error==='locked'){toast(ERR.locked);return;}if(!j.ok){logout(ROLE==='owner'?'다시 로그인해 주세요.':ERR[j.error]);return;}
  if(seq<waiting.n)return;if(w)undo(w,status);
  var call=j.list.filter(function(x){return x.status==='called';}),line=j.list.filter(function(x){return x.status==='waiting';}),ppl=0,top=0;
  j.list.forEach(function(x){top=Math.max(top,x.no);});line.forEach(function(x){ppl+=x.people;});if(seen!==null&&top>seen){ding();toast('새 웨이팅이 들어왔습니다.');}seen=Math.max(seen||0,top);
@@ -141,4 +141,4 @@ $('backup').onclick=function(){admin('backup').then(function(j){if(!j.ok)return;
 $('restore').onclick=function(){$('file').click();};
 $('file').onchange=function(){var f=this.files[0];this.value='';if(!f)return;f.text().then(function(t){var d=JSON.parse(t);if(!d.members||!d.coupons)throw 0;
  return admin('restore',d).then(function(j){if(!j.ok)return;toast('손님 '+j.members+'명, 쿠폰 '+j.coupons+'장, 방문 '+j.visits+'건을 되살렸습니다.');load();});}).catch(function(){toast('백업 파일이 아닙니다.');});};
-try{var s=JSON.parse(sessionStorage.getItem('sm'));if(s){ROLE=s[0];TOK=s[1];enter();}}catch(e){}
+try{var s=JSON.parse(sessionStorage.getItem('sm')),p=localStorage.getItem('smstaff');if(s){ROLE=s[0];TOK=s[1];enter();}else if(p){ROLE='staff';TOK=p;enter();}}catch(e){}
