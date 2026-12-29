@@ -53,6 +53,8 @@ var SB='https://gddlzjcoavndcrjfbpcb.supabase.co',KEY='sb_publishable_UDWYubPvAH
 var pin='',timer,seen=null,ac=null,busy=false;
 function $(i){return document.getElementById(i);}
 function div(c,t){var e=document.createElement('div');e.className=c;if(t!=null)e.textContent=t;return e;}
+function mask(v){var c=Array.from?Array.from(String(v).trim()):String(v).trim().split('');if(c.length<2)return c.join('');if(c.length===2)return c[0]+'*';return c[0]+new Array(c.length-1).join('*')+c[c.length-1];}
+function who(x){return (x.name?mask(x.name):x.no+'번')+' 님';}
 function audio(){try{var A=window.AudioContext||window.webkitAudioContext;if(!A)return null;if(!ac)ac=new A();if(ac.state==='suspended')ac.resume();return ac;}catch(e){return null;}}
 var buf=null,loading=false,want=false;
 function play(){var s=ac.createBufferSource();s.buffer=buf;s.connect(ac.destination);s.start(0);}
@@ -75,10 +77,10 @@ function show(list){
  $('count').textContent='대기 '+line.length+'팀';
  $('board').className=(call.length?'calling':'')+($('board').className.indexOf('flash')>=0&&!fresh?' flash':'');
  $('call').hidden=!call.length;
- if(call.length){var c=call[0];$('cname').textContent=(c.name||c.no+'번')+' 님';
-  $('more').textContent=call.length>1?'함께 호출: '+call.slice(1).map(function(x){return (x.name||x.no+'번')+' 님';}).join(', '):'';}
+ if(call.length){var c=call[0];$('cname').textContent=who(c);
+  $('more').textContent=call.length>1?'함께 호출: '+call.slice(1).map(function(x){return who(x);}).join(', '):'';}
  var max=call.length?3:7,l=$('list');l.textContent='';
- line.slice(0,max).forEach(function(x,i){var r=div('row'),b=document.createElement('b'),s=document.createElement('span'),p=document.createElement('i');b.textContent=(i+1)+'번째';s.textContent=(x.name||x.no+'번')+' 님';p.textContent=x.people+'명';r.appendChild(b);r.appendChild(s);r.appendChild(p);l.appendChild(r);});
+ line.slice(0,max).forEach(function(x,i){var r=div('row'),b=document.createElement('b'),s=document.createElement('span'),p=document.createElement('i');b.textContent=(i+1)+'번째';s.textContent=who(x);p.textContent=x.people+'명';r.appendChild(b);r.appendChild(s);r.appendChild(p);l.appendChild(r);});
  if(line.length>max)l.appendChild(div('row','외 '+(line.length-max)+'팀'));
  $('empty').hidden=!!(line.length||call.length);
  if(fresh){var e=$('board');e.className='calling';void e.offsetWidth;e.className='calling flash';ding();}
