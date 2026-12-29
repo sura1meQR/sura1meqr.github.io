@@ -61,7 +61,7 @@ class Component extends DCLogic {
     this.raf = requestAnimationFrame(() => { this.queued = false; this.draw(); });
   }
   eye() { // 카메라 자리: 땅속으로 들어가지 않게 한다
-    const c = this.cam, r = c.r * (c.r > 60 ? Math.pow(Math.max(1, 1.35 / this.C.aspect * .3057 / Math.tan(this.C.fov * Math.PI / 360)), this.C.aspect < .9 ? .55 : .8) : 1);
+    const c = this.cam, bl = Math.max(0, Math.min(1, (c.r - 30) / 40)), r = c.r * (bl > 0 ? Math.pow(Math.max(1, 1.35 / this.C.aspect * .3057 / Math.tan(this.C.fov * Math.PI / 360)), (this.C.aspect < .9 ? .55 : .8) * bl) : 1);
     return [c.t[0] + r * Math.sin(c.p) * Math.sin(c.a), Math.max(.35, c.t[1] + r * Math.cos(c.p)), c.t[2] + r * Math.sin(c.p) * Math.cos(c.a)];
   }
   draw() {
@@ -105,12 +105,13 @@ class Component extends DCLogic {
     const h = hit.point; if (Math.abs(h.x) > 75 || Math.abs(h.z) > 90) return; this.setState({ view: '' }); this.flyTo({ t: [h.x, Math.max(.3, h.y), h.z], r: Math.max(3.2, Math.min(this.cam.r * .42, hit.distance * .42)), a: this.cam.a, p: Math.min(1.42, Math.max(this.cam.p, 1.12)) }, 900);
   }
   slide(dx, dy) { // 옆으로 옮기기
+    if (this.props && this.props.guest) return;
     const c = this.cam, k = c.r * .0013, x = -dx * k, y = dy * k, s = Math.sin(c.a), q = Math.cos(c.a), u = Math.cos(c.p), lim = (v, m) => Math.max(-m, Math.min(m, v)), far = this.props && this.props.guest ? 35 : 110;
     c.t = [lim(c.t[0] + x * q - y * u * s, far), Math.max(.3, Math.min(34, c.t[1] + y * Math.sin(c.p))), lim(c.t[2] - x * s - y * u * q, far)]; this.paint();
   }
   go(name) { this.setState({ view: name }); if (this.R) this.flyTo(this.V[name], 1400); }
   plant(o) { this.setState(o); requestAnimationFrame(() => { if (this.sprout && !this.dead) { this.sprout(); this.R.shadowMap.needsUpdate = true; this.coverOk = false; if (this.state.snow) { this.coverMap(window.THREE); } this.paint(); } }); }
-  zoom(f) { if (!this.R) return; this.fly = (this.fly || 0) + 1; this.cam.r = Math.max(this.props && this.props.guest ? 30 : 2.4, Math.min(this.C.aspect < .9 ? 95 : 240, this.cam.r * f)); this.paint(); }
+  zoom(f) { if (!this.R) return; this.fly = (this.fly || 0) + 1; this.cam.r = Math.max(this.props && this.props.guest ? 62 : 2.4, Math.min(this.props && this.props.guest ? 95 : this.C.aspect < .9 ? 95 : 240, this.cam.r * f)); this.paint(); }
   input(cv) {
     const P = new Map(), guest = this.props && this.props.guest; let gap = 0, mid = null, moved = 0, t0 = 0;
     const home = () => { clearTimeout(this.homeT); if (guest) this.homeT = setTimeout(() => { if (!this.dead && !P.size) this.flyTo(this.V['전체'], 1200); }, 5000); };
@@ -121,7 +122,7 @@ class Component extends DCLogic {
     cv.addEventListener('pointerdown', (e) => { clearTimeout(this.homeT); if (e.isPrimary) P.clear(); if (!P.size) { moved = 0; t0 = performance.now(); } else moved = 99; P.set(e.pointerId, [e.clientX, e.clientY]); try { cv.setPointerCapture(e.pointerId); } catch (x) {} gap = 0; mid = null; this.held = true; this.fly = (this.fly || 0) + 1; cv.style.cursor = 'grabbing'; });
     cv.addEventListener('pointermove', (e) => {
       const o = P.get(e.pointerId); if (!o) return; const dx = e.clientX - o[0], dy = e.clientY - o[1]; moved += Math.abs(dx) + Math.abs(dy); P.set(e.pointerId, [e.clientX, e.clientY]);
-      if (P.size === 1) { if (e.buttons === 2 || e.shiftKey) this.slide(dx, dy); else { this.cam.a -= dx * .006; this.cam.p = Math.max(.12, Math.min(1.56, this.cam.p - dy * .004)); this.paint(); } }
+      if (P.size === 1) { if (e.buttons === 2 || e.shiftKey) this.slide(dx, dy); else { this.cam.a -= dx * .006; this.cam.p = Math.max(guest ? 1.25 : .12, Math.min(guest ? Math.PI / 2 : 1.56, this.cam.p - dy * .004)); if (guest) this.cam.a = Math.max(-.5, Math.min(.5, this.cam.a)); this.paint(); } }
       else if (P.size === 2) { const [a, b] = [...P.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]), m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; if (gap && d > 20) { this.zoom(Math.max(.85, Math.min(1.18, gap / d))); this.slide(m[0] - mid[0], m[1] - mid[1]); } gap = d; mid = m; }
     });
     const up = (e) => { const one = P.size === 1; P.delete(e.pointerId); gap = 0; mid = null; if (!P.size) this.held = false; cv.style.cursor = 'grab'; home(); if (!guest && one && e.type === 'pointerup' && e.button !== 2 && moved < 8 && performance.now() - t0 < 450) this.tap(e.clientX, e.clientY); };
@@ -487,8 +488,8 @@ void main(){ vec3 b = position * uBox, w = vec3(.9 + aR.x * .5, -(1.5 + aR.y * 1
   place() {
     const a = this.link, b = this.board; if (!a || !b) return; const T = window.THREE, w = this.cv.clientWidth, h = this.cv.clientHeight; this.C.updateMatrixWorld(); b.updateMatrixWorld();
     const P = [[-8.6, -4], [8.6, -4], [-8.6, 9.2], [8.6, 9.2]].map(([x, y]) => new T.Vector3(x, y, .2).applyMatrix4(b.matrixWorld).project(this.C));
-    const xs = P.map((p) => (p.x + 1) / 2 * w), ys = P.map((p) => (1 - p.y) / 2 * h), l = Math.min(...xs), top = Math.min(...ys), W = Math.max(...xs) - l, H = Math.max(...ys) - top;
-    const front = b.visible && P.every((p) => p.z < 1) && W < w * 1.2;
+    const cl = (v, m) => Math.max(0, Math.min(m, v)), xs = P.map((p) => cl((p.x + 1) / 2 * w, w)), ys = P.map((p) => cl((1 - p.y) / 2 * h, h)), l = Math.min(...xs), top = Math.min(...ys), W = Math.max(...xs) - l, H = Math.max(...ys) - top;
+    const front = b.visible && P.every((p) => p.z < 1) && W > 4 && H > 4 && Math.max(...P.map((p) => p.x)) - Math.min(...P.map((p) => p.x)) < 2.4;
     Object.assign(a.style, { display: front ? 'block' : 'none', left: l + 'px', top: top + 'px', width: W + 'px', height: H + 'px' });
   }
   // 가게 간판: 사진에서 딴 글씨 윤곽을 입체 네온으로 세운다
