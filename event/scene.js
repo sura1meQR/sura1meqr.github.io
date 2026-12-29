@@ -452,7 +452,7 @@ void main(){ vec3 b = position * uBox, w = vec3(.9 + aR.x * .5, -(1.5 + aR.y * 1
   }
   pin() {
     if (!this.board) return; const tall = this.C.aspect < .9, far = this.cam.r >= 60, parts = [this.board, this.signG, ...this.flags.map((q) => q.g)];
-    this.kite.visible = false; parts.slice(1).forEach((o) => { if (o) o.visible = true; });
+    this.kite.visible = this.board.visible = false; parts.slice(1).forEach((o) => { if (o) o.visible = true; });
     this.flags.forEach((q) => q.g.quaternion.identity()); if (this.signG) this.signG.rotation.set(.05, 0, 0);
     if (far) {
       const T = window.THREE, C = this.C; C.updateMatrixWorld(); const D = 12, H = 2 * D * Math.tan(C.fov * Math.PI / 360), W = H * C.aspect, e = C.matrixWorld.elements;
@@ -921,7 +921,7 @@ gl_FragColor.rgb = mix(gl_FragColor.rgb, ik, smoothstep(.3, 5., H));`);
   }
 }
 
-(function () { var k = new Component({ guest: true }), $ = function (i) { return document.getElementById(i); };
+(function () { var k = new Component({}), $ = function (i) { return document.getElementById(i); };
   if (!window.THREE) { $('fail').hidden = false; return; }
-  k.veilRef($('veil')); k.linkRef($('go')); try { k.canvasRef($('scene')); } catch (e) { console.error(e); $('fail').hidden = false; }
+  k.veilRef($('veil')); try { k.canvasRef($('scene')); } catch (e) { console.error(e); $('fail').hidden = false; }
   $('wait').hidden = true; })();
