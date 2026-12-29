@@ -42,7 +42,7 @@ class Component extends DCLogic {
   }
   size() {
     const w = this.cv.clientWidth, h = this.cv.clientHeight; if (!w || !h) return;
-    this.R.setPixelRatio(Math.min(this.moving ? [2, 1.25, 1][this.low || 0] : 2, window.devicePixelRatio || 1)); this.R.setSize(w, h, false);
+    this.R.setPixelRatio(Math.min(this.moving ? [2, 1.25, 1, .8][this.low || 0] : 2, window.devicePixelRatio || 1)); this.R.setSize(w, h, false);
     this.C.aspect = w / h; this.C.fov = w / h >= 1.2 ? 34 : Math.min(58, 34 + (1.2 - w / h) * 35); this.C.updateProjectionMatrix(); this.layout(); this.paint();
   }
   // 낮, 노을, 밤이 20초마다 돌아간다. 바뀌기 직전 화면을 덮어 두고 서서히 걷어 낸다
@@ -66,11 +66,11 @@ class Component extends DCLogic {
   }
   draw() {
     if (!this.R || this.dead) return; const c = this.cam, sg = [...c.t, c.r, c.a, c.p].map((v) => v.toFixed(4)).join(), nw = performance.now();
-    if (this.was && this.was !== sg) { this.movT = nw; clearTimeout(this.rest); this.rest = setTimeout(() => { if (!this.dead) this.paint(); }, 220); } this.was = sg;
-    const mv = nw - (this.movT === undefined ? -1e9 : this.movT) < 200; if (mv !== !!this.moving) { this.moving = mv; const w = this.cv.clientWidth, h = this.cv.clientHeight; if (this.low && w && h) { this.R.setPixelRatio(Math.min(mv ? [2, 1.25, 1][this.low] : 2, window.devicePixelRatio || 1)); this.R.setSize(w, h, false); } }
+    if (this.was && this.was !== sg) { this.movT = nw; clearTimeout(this.rest); this.rest = setTimeout(() => { if (!this.dead) this.paint(); }, 380); } this.was = sg;
+    const mv = nw - (this.movT === undefined ? -1e9 : this.movT) < 360; if (mv !== !!this.moving) { this.moving = mv; const w = this.cv.clientWidth, h = this.cv.clientHeight; const vl = this.veil; if (this.low && vl && w && h) { if (mv) { vl.style.transition = 'none'; vl.style.opacity = '0'; } else { vl.width = this.cv.width; vl.height = this.cv.height; vl.getContext('2d').drawImage(this.cv, 0, 0); vl.style.transition = 'none'; vl.style.opacity = '1'; requestAnimationFrame(() => requestAnimationFrame(() => { if (!this.moving) { vl.style.transition = 'opacity .45s ease-out'; vl.style.opacity = '0'; } })); } } if (this.low && w && h) { this.R.setPixelRatio(Math.min(mv ? [2, 1.25, 1, .8][this.low] : 2, window.devicePixelRatio || 1)); this.R.setSize(w, h, false); } }
     this.C.position.set(...this.eye());
     this.C.near = Math.max(.06, Math.min(2, c.r * .025)); this.C.updateProjectionMatrix();
-    const close = c.r < (this.moving && this.low > 1 ? 70 : 200); this.tiles.forEach((o) => { o.visible = close; }); this.ribs.visible = !close; // 멀리서는 낱장 대신 골만 그린다
+    const close = c.r < 200; this.tiles.forEach((o) => { o.visible = close; }); this.ribs.visible = !close; // 멀리서는 낱장 대신 골만 그린다
     this.C.lookAt(c.t[0], c.t[1], c.t[2]); if (this.flakes && this.flakes.visible) { const f = this.flakeU; f.uT.value = this.clock || 0; f.uBox.value = Math.max(14, Math.min(120, c.r * 1.3)); f.uC.value.copy(this.C.position).addScaledVector(this.C.getWorldDirection(this.fwd = this.fwd || new window.THREE.Vector3()), f.uBox.value * .46); f.uH.value = this.R.domElement.height; } this.sway(this.clock || 0); this.pin(); this.render(); this.place();
   }
   // 움직임: 1초에 30번, 화면에 보일 때만. 느린 기기에서는 화질을 낮춘다
@@ -79,7 +79,7 @@ class Component extends DCLogic {
     const tick = (now) => {
       if (this.dead || !(this.state.play || this.state.spin)) { this.ticking = false; return; }
       requestAnimationFrame(tick); if (document.hidden || this.away || now - last < 30) return;
-      const dt = Math.min(.1, (now - last) / 1000); if (!this.moving) seen = slow = 0; else if (last && ++seen > 3) { slow = slow * .85 + (now - last) * .15; if (seen > 20 && slow > 50 && this.low < 2) { this.low++; seen = slow = 0; this.size(); } } last = now;
+      const dt = Math.min(.1, (now - last) / 1000); if (!this.moving) seen = slow = 0; else if (last && ++seen > 3) { slow = slow * .85 + (now - last) * .15; if (seen > 20 && slow > 50 && this.low < 3) { this.low++; seen = slow = 0; this.size(); } } last = now;
       if (this.state.play) { this.clock = (this.clock || 0) + dt; this.act(this.clock); }
       if (this.state.spin && !this.held) this.cam.a += dt * .16;
       this.draw();
@@ -291,7 +291,7 @@ void main(){ vec3 c = g(0., 0.) * 4. + (g(-1., 0.) + g(1., 0.) + g(0., -1.) + g(
     const d = this.moonGlow; d.material.uniforms.uE.value.set(this.TM[this.state.time].disc).convertSRGBToLinear(); d.position.copy(this.disc.position); d.scale.copy(this.disc.scale);
   }
   bloomDraw() {
-    const R = this.R, q = this.sh, b = this.bl, w = Math.ceil(q.w / 2), h = Math.ceil(q.h / 2); if (b.w !== w || b.h !== h) { b.w = w; b.h = h; b.src.setSize(w, h); b.U.sz.value.set(w, h); b.lv.forEach((t, i) => t.setSize(Math.max(2, w >> (i + 1)), Math.max(2, h >> (i + 1)))); }
+    const R = this.R, q = this.sh, b = this.bl, bp = Math.min(2, window.devicePixelRatio || 1) / 2, w = Math.ceil(this.cv.clientWidth * bp), h = Math.ceil(this.cv.clientHeight * bp) || Math.ceil(q.h / 2); if (b.w !== w || b.h !== h) { b.w = w; b.h = h; b.src.setSize(w, h); b.U.sz.value.set(w, h); b.lv.forEach((t, i) => t.setSize(Math.max(2, w >> (i + 1)), Math.max(2, h >> (i + 1)))); }
     this.moonGlow.quaternion.copy(this.C.quaternion); const cc = this.cc = this.cc || new window.THREE.Color(), ca = R.getClearAlpha(); R.getClearColor(cc); R.setClearColor(0x000000, 1); R.setRenderTarget(b.src); R.clear(); R.render(b.E, this.C);
     let p = b.src; for (const t of b.lv) { b.down.u.t.value = p.texture; b.down.u.h.value.set(1 / p.width, 1 / p.height); R.setRenderTarget(t); R.render(b.down.S, q.cam); p = t; }
     const ac = R.autoClear, W = [.7, .55, .5, .5, .5]; R.autoClear = false; for (let i = b.lv.length - 1; i > 0; i--) { const f = b.lv[i]; b.up.u.t.value = f.texture; b.up.u.h.value.set(1 / f.width, 1 / f.height); b.up.u.w.value = W[i - 1]; R.setRenderTarget(b.lv[i - 1]); R.render(b.up.S, q.cam); } R.autoClear = ac; R.setClearColor(cc, ca);
@@ -305,13 +305,13 @@ void main(){ vec3 c = g(0., 0.) * 4. + (g(-1., 0.) + g(1., 0.) + g(0., -1.) + g(
     const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3)); const o = new T.Mesh(g, m); o.frustumCulled = false; q.blit = new T.Scene(); q.blit.add(o);
   }
   render() {
-    const R = this.R, q = this.sh, S = this.S, C = this.C; if (!q || !q.keep || this.moving) { this.renderAll(null); this.kept = ''; return; }
-    const v = R.getDrawingBufferSize(new window.THREE.Vector2()), key = [this.stamp, v.x, v.y].join();
+    const R = this.R, q = this.sh, S = this.S, C = this.C; if (!q || !q.keep) { this.renderAll(null); return; }
+    const v = R.getDrawingBufferSize(new window.THREE.Vector2()), key = [this.stamp, this.was, v.x, v.y].join();
     if (this.kept !== key) { this.kept = key; q.keep.setSize(v.x, v.y); C.layers.set(0); this.renderAll(q.keep); C.layers.enable(1); this.builds = (this.builds || 0) + 1; }
     const ac = R.autoClear, bg = S.background; R.setRenderTarget(null); R.render(q.blit, q.cam); R.autoClear = false; S.background = null; C.layers.set(1); R.render(S, C); C.layers.enable(0); S.background = bg; R.autoClear = ac;
   }
   renderAll(out) {
-    const R = this.R, q = this.sh, hi = q && (!this.moving || this.low < 2), glow = hi && this.state.bloom && this.neons && this.fires, on = hi && (this.state.ao || glow); if (glow && !this.bl) this.bloomSetup(window.THREE);
+    const R = this.R, q = this.sh, hi = !!q, glow = hi && this.state.bloom && this.neons && this.fires, on = hi && (this.state.ao || glow); if (glow && !this.bl) this.bloomSetup(window.THREE);
     if (this.halos) { const k = glow ? .3 : 1; this.halos.forEach((o) => { o.material.opacity = (o.userData.a || 0) * k; }); } if (!on) { R.setRenderTarget(out); R.render(this.S, this.C); return; }
     const v = q.v = q.v || new window.THREE.Vector2(); R.getDrawingBufferSize(v); if (q.w !== v.x || q.h !== v.y) { q.w = v.x; q.h = v.y; q.rt.setSize(v.x, v.y); const a = Math.ceil(v.x / 2), b = Math.ceil(v.y / 2); q.half.setSize(a, b); q.px.value.set(1 / v.x, 1 / v.y); q.hp.value.set(1 / a, 1 / b); }
     const t = Math.tan(this.C.fov * Math.PI / 360); q.ao.u.proj.value.set(t * this.C.aspect, t); q.nf.value.set(this.C.near, this.C.far);
