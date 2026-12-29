@@ -14,24 +14,32 @@ function show(id){tab=id;TABS.forEach(function(t){$(t[0]).hidden=t[0]!==id;});
  if(ROLE==='owner'&&(id==='home'||id==='member'))load();if(id==='wait')waiting();}
 function enter(){$('login').hidden=true;$('out').hidden=false;var n=$('nav');n.hidden=false;n.textContent='';
  TABS.forEach(function(t){if(t[2]&&ROLE!=='owner')return;var b=el('button',t[1]);b.dataset.t=t[0];b.onclick=function(){show(t[0]);};n.appendChild(b);});
- clearInterval(timer);timer=setInterval(function(){waiting();},10000);
+ clearInterval(timer);seen=null;timer=setInterval(function(){waiting();},5000);
  if(ROLE==='owner'){load(true);show('home');waiting();}else show('wait');}
 
-/* 웨이팅 */
-function waiting(id,status){if(!TOK)return;rpc('ev_wait_staff',{p_pin:TOK,p_id:id||null,p_status:status||null}).then(function(j){
+/* 웨이팅: 호출한 손님은 위에 크게, 나머지는 순서대로 */
+var seen=null,busy=false,NEXT={called:'호출했습니다',seated:'입장 완료',cancelled:'취소했습니다'};
+function ding(){try{var A=window.AudioContext||window.webkitAudioContext;ding.c=ding.c||new A();var c=ding.c;c.resume();[880,1175].forEach(function(f,i){var o=c.createOscillator(),g=c.createGain(),t=c.currentTime+i*.18;o.frequency.value=f;g.gain.setValueAtTime(.25,t);g.gain.exponentialRampToValueAtTime(.001,t+.4);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+.4);});}catch(e){}}
+document.addEventListener('pointerdown',function(){try{var A=window.AudioContext||window.webkitAudioContext;ding.c=ding.c||new A();ding.c.resume();}catch(e){}});
+function undo(w,s){var e=$('toast');toast((w.name||w.no+'번')+' '+NEXT[s]);var b=el('button','되돌리기','sub');b.style.marginLeft='12px';b.onclick=function(){e.hidden=true;waiting(w.id,w.status);};e.appendChild(b);clearTimeout(tt);tt=setTimeout(function(){e.hidden=true;},7000);}
+function waiting(id,status,w){if(!TOK||(id&&busy))return;if(id)busy=true;var seq=waiting.n=(waiting.n||0)+1;
+ rpc('ev_wait_staff',{p_pin:TOK,p_id:id||null,p_status:status||null}).then(function(j){if(id)busy=false;
  if(!TOK)return;if(!j.ok){logout(ROLE==='owner'?'다시 로그인해 주세요.':ERR[j.error]);return;}
- waitN=j.list.length;seatN=j.counts.seated;var nb=$('nav').querySelector('[data-t=wait]');if(nb){nb.textContent='웨이팅';if(waitN)nb.appendChild(el('i',waitN));}
- $('wsum').textContent='대기 '+waitN+'팀 · 오늘 접수 '+j.counts.total+' · 착석 '+j.counts.seated+' · 취소 '+j.counts.cancelled+' (10초마다 갱신)';
- var l=$('wlist');l.textContent='';if(!waitN)l.appendChild(el('div','대기 중인 손님이 없습니다.','card'));
- j.list.forEach(function(w){var c=el('div',null,'card'+(w.status==='called'?' called':''));
-  c.appendChild(el('h2',w.no+'번'+(w.status==='called'?' (호출함)':'')));
-  c.appendChild(el('div','총 '+(w.adults+w.kids+w.infants)+'명 · 성인 '+w.adults+' 초등 '+w.kids+' 유아 '+w.infants));
-  if(w.seat)c.appendChild(el('b',w.seat==='together'?'옆으로 나란히 희망':'따로 앉기 가능'));
-  c.appendChild(el('div',w.at+' 접수','small'));
-  var r=el('div',null,'acts');[['호출 표시','called'],['착석','seated'],['취소','cancelled']].forEach(function(s){var b=el('button',s[0],'sub');
-   b.onclick=function(){if(s[1]!=='cancelled'||confirm(w.no+'번을 취소할까요?'))waiting(w.id,s[1]);};r.appendChild(b);});c.appendChild(r);l.appendChild(c);});
+ if(seq<waiting.n)return;if(w)undo(w,status);
+ var call=j.list.filter(function(x){return x.status==='called';}),line=j.list.filter(function(x){return x.status==='waiting';}),ppl=0,top=0;
+ j.list.forEach(function(x){top=Math.max(top,x.no);});line.forEach(function(x){ppl+=x.people;});if(seen!==null&&top>seen){ding();toast('새 웨이팅이 들어왔습니다.');}seen=Math.max(seen||0,top);
+ waitN=line.length;seatN=j.counts.seated;var nb=$('nav').querySelector('[data-t=wait]');if(nb){nb.textContent='웨이팅';if(waitN)nb.appendChild(el('i',waitN));}
+ var h=$('wsum');h.textContent='';h.appendChild(el('span','대기'));h.appendChild(el('b',waitN+'팀 '+ppl+'명'));h.appendChild(el('span','입장 '+j.counts.seated+'팀'));
+ var l=$('wlist');l.textContent='';
+ function act(x,t,s,c){var b=el('button',t,c);b.onclick=function(){if(s==='cancelled'&&!confirm((x.name||x.no+'번')+' 님을 취소할까요?'))return;waiting(x.id,s,x);};return b;}
+ function tag(x){return x.seat?el('span',x.seat==='together'?'나란히 앉기':'따로 가능','tag'):document.createTextNode('');}
+ call.forEach(function(x){var c=el('div',null,'wc');c.appendChild(el('small','호출한 손님 · '+(x.called_mins>0?x.called_mins+'분 전':'방금')));var p=el('p',(x.name||x.no+'번')+' '+x.people+'명 ');p.appendChild(tag(x));c.appendChild(p);
+  var r=el('div',null,'wz');r.appendChild(act(x,'입장 완료','seated','g'));r.appendChild(act(x,'다시 호출','called',''));r.appendChild(act(x,'취소','cancelled','k'));c.appendChild(r);l.appendChild(c);});
+ line.forEach(function(x,i){var c=el('div',null,'wl');c.appendChild(el('em',i+1));var m=el('div');m.appendChild(el('b',x.name||x.no+'번'));m.appendChild(document.createTextNode(' '));m.appendChild(el('strong',x.people+'명'));
+  var s=el('div',x.no+'번 · '+x.mins+'분 기다림 ','wm');s.appendChild(tag(x));m.appendChild(s);c.appendChild(m);c.appendChild(act(x,'취소','cancelled','k'));c.appendChild(act(x,'호출','called',''));l.appendChild(c);});
+ if(!j.list.length)l.appendChild(el('div','대기 중인 손님이 없습니다.','card'));
  stats();
-}).catch(net);}
+}).catch(function(){busy=false;net();});}
 
 /* 현황·손님·설정 */
 function load(fill){admin('load').then(function(j){if(!j.ok)return;render(j,fill);});}
