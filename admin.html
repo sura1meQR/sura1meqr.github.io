@@ -34,7 +34,7 @@ body::after{content:"";position:fixed;left:0;right:0;bottom:44px;height:172px;z-
 input,button{font-family:inherit}button{background:#34557a}button.sub{background:#fff;color:#1f2b39}
 header h1{font-family:'Gowun Batang',serif;font-size:26px;color:#fff;text-shadow:0 2px 8px rgba(31,43,57,.45)}
 .card,.grid div,.wl,.mt{border-color:transparent;box-shadow:0 6px 18px rgba(31,43,57,.14)}
-#login button#inStaff{background:#e4ebf2!important}
+#login button#inOwner{background:#e4ebf2;color:#1f2b39}
 #wsum{background:#3c4756}
 .wl em,.wl strong{color:#34557a;font-family:'Gowun Batang',serif}.wm{color:#5d6b7b}.wl .k,.wc .k{background:#e4ebf2;color:#1f2b39}
 .wc .g{background:#2f7d4f}
@@ -46,10 +46,9 @@ nav button{background:none;color:#5d6b7b}nav button.on{color:#34557a;box-shadow:
 <header><h1>수라일미 관리</h1><button class="sub" id="out" hidden>로그아웃</button></header>
 
 <div class="card" id="login"><h2>로그인</h2>
-  <input id="pw" type="password" placeholder="사장 비밀번호 또는 직원 번호" autocomplete="current-password">
+  <button class="wide" id="inStaff">직원 화면 열기 (비밀번호 없음)</button>
+  <input id="pw" type="password" placeholder="사장 비밀번호" autocomplete="current-password" style="margin-top:18px">
   <button class="wide" id="inOwner">사장 로그인</button>
-  <button class="wide" id="inStaff" style="background:#efe6d8;color:#2b1d12">직원 로그인 (웨이팅·쿠폰)</button>
-  <p class="small">직원 번호는 이 기기에서 처음 한 번만 넣으면 됩니다.</p>
   <p class="small">비밀번호를 초기화했다면: 위 칸에 새 비밀번호(8자 이상)를 넣고 누르세요.</p><button class="sub" id="setup">새 비밀번호 만들기</button></div>
 
 <section id="home" hidden><div class="grid" id="stats"></div><p class="warn" id="todo"></p></section>
@@ -57,7 +56,7 @@ nav button{background:none;color:#5d6b7b}nav button.on{color:#34557a;box-shadow:
 <section id="wait" hidden><div id="wsum"></div><div id="wlist"></div></section>
 
 <section id="coupon" hidden><div class="card"><h2>쿠폰 조회·사용</h2>
-  <input id="cphone" type="tel" inputmode="numeric" placeholder="손님 휴대폰 번호"><button class="wide" id="find">쿠폰 조회</button></div>
+  <input id="cpin" type="password" inputmode="numeric" placeholder="직원 번호 (쿠폰은 처음 한 번)" autocomplete="off" hidden><input id="cphone" type="tel" inputmode="numeric" placeholder="손님 휴대폰 번호"><button class="wide" id="find">쿠폰 조회</button></div>
   <div class="card" id="cbox" hidden></div></section>
 
 <section id="member" hidden>
@@ -79,4 +78,4 @@ nav button{background:none;color:#5d6b7b}nav button.on{color:#34557a;box-shadow:
 </div>
 <nav id="nav" hidden></nav>
 <script src="event/common.js"></script>
-<script src="admin.js?v=13"></script></body></html>
+<script src="admin.js?v=14"></script></body></html>

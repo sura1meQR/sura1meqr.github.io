@@ -11,7 +11,7 @@ function admin(action,data){return rpc('ev_admin',{p_token:TOK,p_action:action,p
  if(j.error==='login')logout('다시 로그인해 주세요.');else if(!j.ok)toast(ERR[j.error]||'처리하지 못했습니다.');return j;}).catch(net);}
 function show(id){tab=id;TABS.forEach(function(t){$(t[0]).hidden=t[0]!==id;});
  Array.prototype.forEach.call($('nav').children,function(b){b.className=b.dataset.t===id?'on':'';});window.scrollTo(0,0);
- if(ROLE==='owner'&&(id==='home'||id==='member'))load();if(id==='wait')waiting();}
+ if(ROLE==='owner'&&(id==='home'||id==='member'))load();if(id==='wait')waiting();if(id==='coupon')askPin();}
 function enter(){$('login').hidden=true;$('out').hidden=false;var n=$('nav');n.hidden=false;n.textContent='';
  TABS.forEach(function(t){if(t[2]&&ROLE!=='owner')return;var b=el('button',t[1]);b.dataset.t=t[0];b.onclick=function(){show(t[0]);};n.appendChild(b);});
  clearInterval(timer);seen=null;timer=setInterval(function(){waiting();},5000);
@@ -90,8 +90,13 @@ function ads(){var p=picked();if(!p.length){toast('손님을 먼저 체크해 �
 
 /* 쿠폰 */
 var cph='';
-function coupon(use,name){if(!use)cph=digits($('cphone').value);rpc('ev_staff',{p_pin:TOK,p_phone:cph,p_use:use}).then(function(j){
- var box=$('cbox');if(!j.ok){if(j.error==='pin'){logout('다시 로그인해 주세요.');return;}toast(ERR[j.error]||'처리하지 못했습니다.');if(!use)box.hidden=true;return;}
+function savedPin(){try{return localStorage.getItem('smpin')||'';}catch(e){return '';}}
+function setPin(p){try{if(p)localStorage.setItem('smpin',p);else localStorage.removeItem('smpin');}catch(e){}pinMem=p;}
+var pinMem=savedPin();
+function askPin(){$('cpin').hidden=!(ROLE==='staff'&&!pinMem);}
+function coupon(use,name){var pin=ROLE==='owner'?TOK:pinMem||$('cpin').value;if(!pin){askPin();toast('직원 번호를 넣어 주세요.');return;}if(!use)cph=digits($('cphone').value);rpc('ev_staff',{p_pin:pin,p_phone:cph,p_use:use}).then(function(j){
+ var box=$('cbox');if(!j.ok){if(j.error==='pin'){if(ROLE==='owner'){logout('다시 로그인해 주세요.');return;}setPin('');askPin();}else if(ROLE==='staff'&&j.error!=='locked'&&j.error!=='nopin'){setPin(pin);$('cpin').value='';askPin();}toast(ERR[j.error]||'처리하지 못했습니다.');if(!use)box.hidden=true;return;}
+ if(ROLE==='staff'){setPin(pin);$('cpin').value='';askPin();}
  box.hidden=false;box.textContent='';if(!j.coupons.length)box.appendChild(el('p','사용할 쿠폰이 없습니다.'));
  j.coupons.forEach(function(c){var r=el('div',null,'row'),a=el('div');a.appendChild(el('b',c.rank+'등 · '+c.name));a.appendChild(el('div',c.expires+' 까지','small'));r.appendChild(a);
   if(c.usable){var b=el('button','사용 완료','sub');b.onclick=function(){if(confirm(c.name+' 쿠폰을 사용 처리할까요? 되돌릴 수 없습니다.'))coupon(c.id,c.name);};r.appendChild(b);}else r.appendChild(el('span','다음 방문부터','small'));box.appendChild(r);});
@@ -100,8 +105,7 @@ function coupon(use,name){if(!use)cph=digits($('cphone').value);rpc('ev_staff',{
 function owner(setup){rpc('ev_login',{p_pw:$('pw').value,p_setup:setup}).then(function(j){if(!j.ok){toast(ERR[j.error]||'로그인하지 못했습니다.');return;}
  TOK=j.token;ROLE='owner';$('pw').value='';keep();enter();}).catch(net);};
 $('inOwner').onclick=function(){owner(false);};$('setup').onclick=function(){owner(true);};
-$('inStaff').onclick=function(){var p=$('pw').value;rpc('ev_wait_staff',{p_pin:p}).then(function(j){if(!j.ok){toast(ERR[j.error]||'로그인하지 못했습니다.');return;}
- TOK=p;ROLE='staff';$('pw').value='';keep();enter();}).catch(net);};
+$('inStaff').onclick=function(){TOK='staff';ROLE='staff';$('pw').value='';keep();enter();};
 $('out').onclick=function(){logout();};
 $('find').onclick=function(){coupon(null);};$('cphone').oninput=function(){$('cbox').hidden=true;};
 $('q').oninput=members;$('sform').onsubmit=function(e){e.preventDefault();members();document.activeElement.blur();toast('검색 결과 '+$('mcount').textContent.split(' · ')[0]);};$('only').onchange=members;$('reg').onchange=members;$('sort').onchange=members;
