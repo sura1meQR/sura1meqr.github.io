@@ -78,7 +78,7 @@ var UA=navigator.userAgent,ANDROID=/Android/i.test(UA),INAPP=/KAKAOTALK|NAVER|In
 function pushView(on,text,btn){$('pushMsg').textContent=text;$('pushMsg').className=on?'on':'';$('pushBtn').hidden=!btn;$('tip').textContent=on?'알림이 켜졌습니다. 화면을 닫으셔도 됩니다.':TIP;}
 function paintPush(live){$('push').hidden=!(ANDROID&&live);if($('push').hidden){$('tip').textContent=TIP;return;}
  if(INAPP||!CAN){$('pushBtn').textContent='크롬으로 열어 알림 받기';return pushView(false,'지금 화면에서는 알림을 받을 수 없습니다.',true);}
- if(pushFor===KEY2)return pushView(true,'✅ 5번째, 다음 차례, 호출 때 알려 드립니다.',false);
+ if(pushFor===KEY2)return pushView(true,'✅ 5번째와 호출 때 알려 드립니다.',false);
  if(Notification.permission==='denied')return pushView(false,'알림이 차단되어 있습니다. 주소창 왼쪽 설정에서 알림을 허용해 주세요.',false);
  $('pushBtn').textContent='🔔 차례 알림 받기';if(!pushBusy)pushView(false,$('pushMsg').textContent,true);
  if(Notification.permission==='granted')subscribe(true);}
