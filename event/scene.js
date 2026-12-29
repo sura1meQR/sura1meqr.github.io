@@ -433,6 +433,27 @@ void main(){ vec3 b = position * uBox, w = vec3(.9 + aR.x * .5, -(1.5 + aR.y * 1
     redraw(); if (document.fonts) { Promise.all([document.fonts.load("700 40px 'Gowun Batang'", '수라일미보리밥청국장된묵은지전문점')]).catch(() => {}).then(() => { if (!this.dead) { redraw(); this.paint(); } }); }
     this.layout();
   }
+  // 쌀포대: 사진에서 편 앞면과 옆면을 입체 자루에 입혀 간판 아래 평상에 세운다
+  sacks(T) {
+    const S = this.S, tx = new T.Texture(), im = new Image(); tx.encoding = T.sRGBEncoding; tx.anisotropy = 8;
+    const m = this.sackM = new T.MeshStandardMaterial({ map: tx, emissiveMap: tx, emissive: 0xffffff, emissiveIntensity: .2, roughness: .62, side: T.DoubleSide });
+    const H = 4.5, W = 2.75, D = 1.15, NU = 12, NV = 28, pos = [], uv = [], ix = [];
+    const deep = (v) => D * (v > .5 ? Math.sqrt(Math.max(0, 1 - Math.pow(2 * v - 1, 6))) : .72 + .28 * Math.sin(Math.PI * v)) + .05, wide = (v) => W * (.93 + .07 * Math.sin(Math.PI * v));
+    // 앞, 오른쪽, 뒤, 왼쪽 네 면을 차례로 만든다
+    for (let f = 0; f < 4; f++) { const b = pos.length / 3; for (let j = 0; j <= NV; j++) for (let i = 0; i <= NU; i++) {
+      const u = i / NU, v = j / NV, w = wide(v) / 2, d = deep(v) / 2, r = Math.sin(Math.PI * v), puff = Math.pow(Math.sin(Math.PI * u), .7) * Math.pow(r, .6), wr = .022 * Math.sin(u * 9 + v * 23 + f) * puff;
+      const p = f % 2 ? [w + .1 * puff + wr, d - 2 * d * u] : [-w + 2 * w * u, d + .2 * puff + wr], s = f < 2 ? 1 : -1;
+      pos.push(p[0] * s, v * H, p[1] * s); uv.push(f % 2 ? .7525 + u * .245 : .001 + u * .7475, .002 + v * .996); }
+      for (let j = 0; j < NV; j++) for (let i = 0; i < NU; i++) { const a = b + j * (NU + 1) + i, c = a + NU + 1; ix.push(a, a + 1, c, a + 1, c + 1, c); } }
+    const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); g.setIndex(ix); g.computeVertexNormals();
+    const G = new T.Group(), wood = this.skin(new T.MeshStandardMaterial({ color: new T.Color(0x6b4a30).convertSRGBToLinear(), roughness: .85 }), 11);
+    const bx = (w, h, d, x, y, z) => { const o = new T.Mesh(new T.BoxGeometry(w, h, d), wood); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; G.add(o); };
+    for (let i = 0; i < 5; i++) bx(6.9, .12, .42, 0, .5, -.98 + i * .49); for (const x of [-2.9, 0, 2.9]) { bx(.28, .2, 2.3, x, .34, 0); bx(.28, .3, .28, x, .12, .9); bx(.28, .3, .28, x, .12, -.9); }
+    for (const [x, z, ry, s] of [[-1.65, .05, .1, 1], [1.6, 0, -.3, .98]]) { const o = new T.Mesh(g, m); o.position.set(x, .56, z); o.rotation.set(-.05, ry, 0); o.scale.setScalar(s); o.castShadow = o.receiveShadow = true; G.add(o); }
+    G.position.set(-7.2, 0, 64.5); G.visible = false; S.add(G); this.sackG = G;
+    im.onload = () => { if (this.dead) return; tx.image = im; tx.needsUpdate = true; G.visible = true; this.R.shadowMap.needsUpdate = true; this.coverOk = false; if (this.flakes && this.state.snow) this.coverMap(T); this.paint(); };
+    im.src = 'sack.jpg';
+  }
   paintBoard() {
     const f = this.face; if (!f) return; const g = f.g;
     g.fillStyle = '#ffd21f'; g.fillRect(0, 0, 1600, 700); g.fillStyle = '#c8170f'; g.fillRect(22, 22, 1556, 656);
@@ -444,6 +465,7 @@ void main(){ vec3 b = position * uBox, w = vec3(.9 + aR.x * .5, -(1.5 + aR.y * 1
   promoLight(i) {
     if (!this.tints) return; const day = [[1, 1, 1], [1, .86, .74], [.45, .56, .78]][i], lit = [[1, 1, 1], [1, 1, 1], [1, 1, 1]][i];
     this.tints.forEach(([m, base, shine]) => { const k = shine ? lit : day; m.color.setRGB(base.r * Math.pow(k[0], 2.2), base.g * Math.pow(k[1], 2.2), base.b * Math.pow(k[2], 2.2)); });
+    if (this.sackM) this.sackM.emissiveIntensity = [.1, .16, .34][i];
     this.paintBoard(); this.twinkle(this.clock || 0);
   }
   // 전구가 차례로 돌아가며 반짝인다
@@ -893,7 +915,7 @@ gl_FragColor.rgb = mix(gl_FragColor.rgb, ik, smoothstep(.3, 5., H));`);
     const sign = (txt, x, y, z, w, h) => { const c = document.createElement('canvas'); c.width = 460; c.height = 190; const k = c.getContext('2d'); k.fillStyle = '#16181a'; k.fillRect(0, 0, 460, 190); k.fillStyle = '#e0b95c'; k.font = "700 132px 'Gowun Batang','Noto Serif KR','Noto Serif CJK KR',serif"; k.textAlign = 'center'; k.textBaseline = 'middle'; [...txt].forEach((q, i) => k.fillText(q, 84 + i * 146, 102)); const t = new T.CanvasTexture(c); t.encoding = T.sRGBEncoding; t.anisotropy = 8; const o = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshStandardMaterial({ map: t, roughness: .7, emissiveMap: t, emissive: 0xffffff, emissiveIntensity: .3 })); o.position.set(x, y, z); S.add(o); };
     sign('殿政勤', 0, 18, 6.48, 4.4, 1.82);
     this.neon(T, KX, 5.55, KZ + 5.95);
-    this.promo(T);
+    this.sacks(T); this.promo(T);
     // 산자락 안개
     const mc = document.createElement('canvas'); mc.width = 256; mc.height = 128; const q = mc.getContext('2d'); q.scale(1, .5); const rg = q.createRadialGradient(128, 128, 0, 128, 128, 128); rg.addColorStop(0, 'rgba(255,255,255,.85)'); rg.addColorStop(.5, 'rgba(255,255,255,.38)'); rg.addColorStop(1, 'rgba(255,255,255,0)'); q.fillStyle = rg; q.fillRect(0, 0, 256, 256);
     const mt = new T.CanvasTexture(mc); this.mist = []; for (let i = 0; i < 22; i++) { const s = new T.Sprite(new T.SpriteMaterial({ map: mt, transparent: true, depthWrite: false, fog: false, toneMapped: false, opacity: .72 })), a = -2.5 + 5 * i / 21; s.position.set(Math.sin(a) * 330 - 10, 24 + rnd() * 26, -Math.cos(a) * 300 - 30); const w = 170 + rnd() * 130; s.scale.set(w, w * .24, 1); S.add(s); this.mist.push(s); }
