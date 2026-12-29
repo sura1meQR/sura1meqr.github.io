@@ -1,0 +1,1 @@
+{"name": "수라일미 TV 대기 화면", "short_name": "수라일미 TV", "start_url": "tv.html", "display": "fullscreen", "orientation": "landscape", "background_color": "#c9d6e3", "theme_color": "#7f95ad", "icons": [{"src": "skin/icon-192.png", "sizes": "192x192", "type": "image/png"}, {"src": "skin/icon-512.png", "sizes": "512x512", "type": "image/png"}]}

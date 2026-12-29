@@ -1,6 +1,8 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex"><title>수라일미 TV 대기 화면</title>
+<meta name="theme-color" content="#7f95ad"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="tv.webmanifest"><link rel="apple-touch-icon" href="skin/icon-192.png">
 <link rel="stylesheet" href="skin/font.css">
 <style>
 *{box-sizing:border-box}
@@ -44,9 +46,10 @@ button:focus,input:focus{outline:5px solid #ffd84a}
 <div id="head"><h1>수라일미 웨이팅</h1><div id="count"></div></div>
 <div id="call" hidden><div class="top">입장해 주세요</div><div class="name" id="cname"></div><div id="more"></div></div>
 <div id="list"></div><div id="empty" hidden>대기 중인 손님이 없습니다</div>
-<button id="snd" type="button">🔊 소리 켜기 / 시험</button>
+<button id="snd" type="button">🔊 전체화면 · 소리 시험</button>
 <div id="off" hidden>연결이 끊겼습니다. 다시 연결 중…</div>
 </div>
+<script src="skin/full.js"></script>
 <script>
 (function(){
 var SB='https://gddlzjcoavndcrjfbpcb.supabase.co',KEY='sb_publishable_UDWYubPvAHkeu8K8UysHjg__W1zz6v-';

@@ -39,8 +39,10 @@ input[type=text]{border-color:#c3d0de;color:#1f2b39}.row{border-color:#e4ebf2}
 .note{font-size:13px;color:#4a5869;text-align:center;margin:10px 0}.msg{margin:8px 0}.msg:empty{display:none}
 #tip{color:#1f2b39}
 .call{background:#b23a1e!important}
+#cover{position:fixed;left:0;right:0;top:0;bottom:0;z-index:9;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:24px;background:url(skin/snow.svg) top center,linear-gradient(#7f95ad,#c9d6e3 70%)}
+#cover[hidden]{display:none}#cover button{font-size:26px;padding:20px 56px;margin-top:28px;width:auto}
 </style></head>
-<body><div class="wrap"><h1>수라일미 웨이팅</h1>
+<body><div id="cover" hidden><h1>수라일미 웨이팅</h1><button type="button" id="start">접수하기</button></div><div class="wrap"><h1>수라일미 웨이팅</h1>
 <div id="form"><p class="sub1">성함과 인원을 적어 주세요.</p>
  <div class="card"><label class="f" for="name">성함</label><input id="name" type="text" maxlength="20" autocomplete="name" placeholder="예: 홍길동"></div>
  <div class="card"><label class="f">인원 <span id="cnt" aria-live="polite">총 2명</span></label>
@@ -60,6 +62,7 @@ input[type=text]{border-color:#c3d0de;color:#1f2b39}.row{border-color:#e4ebf2}
  <div class="links"><button class="sub" id="cancel">웨이팅 취소</button><button class="sub" id="again" hidden>새로 접수하기</button></div></div>
 <p class="msg" id="msg" role="status"></p></div>
 <script src="event/common.js"></script>
+<script src="skin/full.js"></script>
 <script>
 var N={adults:2,kids:0,infants:0},KEY2='',timer,last='';
 var ERR={name:'성함을 적어 주세요.',people:'인원을 확인해 주세요.',seat:'6명 이상은 자리를 선택해 주세요.',full:'오늘 접수가 마감되었습니다. 카운터에 말씀해 주세요.'};
@@ -98,5 +101,6 @@ var from=/[?&]k=([0-9a-f]{32})/.exec(location.search);
 try{KEY2=localStorage.getItem('evw')||'';}catch(e){}
 if(from){KEY2=from[1];}
 if(!KEY2&&/^#[0-9a-f]{32}$/.test(location.hash))KEY2=location.hash.slice(1);
-if(KEY2){save(KEY2);check(false);watch();}
+if(KEY2){save(KEY2);check(false);watch();}else if(FULL.can)$('cover').hidden=false;
+$('start').onclick=function(){FULL.go();$('cover').hidden=true;};
 </script></body></html>
