@@ -311,7 +311,7 @@ void main(){ vec3 c = g(0., 0.) * 4. + (g(-1., 0.) + g(1., 0.) + g(0., -1.) + g(
     const ac = R.autoClear, bg = S.background; R.setRenderTarget(null); R.render(q.blit, q.cam); R.autoClear = false; S.background = null; C.layers.set(1); R.render(S, C); C.layers.enable(0); S.background = bg; R.autoClear = ac;
   }
   renderAll(out) {
-    const R = this.R, q = this.sh, hi = q && (!this.moving || !this.low), glow = hi && this.state.bloom && this.neons && this.fires, on = hi && (this.state.ao || glow); if (glow && !this.bl) this.bloomSetup(window.THREE);
+    const R = this.R, q = this.sh, hi = q && (!this.moving || this.low < 2), glow = hi && this.state.bloom && this.neons && this.fires, on = hi && (this.state.ao || glow); if (glow && !this.bl) this.bloomSetup(window.THREE);
     if (this.halos) { const k = glow ? .3 : 1; this.halos.forEach((o) => { o.material.opacity = (o.userData.a || 0) * k; }); } if (!on) { R.setRenderTarget(out); R.render(this.S, this.C); return; }
     const v = q.v = q.v || new window.THREE.Vector2(); R.getDrawingBufferSize(v); if (q.w !== v.x || q.h !== v.y) { q.w = v.x; q.h = v.y; q.rt.setSize(v.x, v.y); const a = Math.ceil(v.x / 2), b = Math.ceil(v.y / 2); q.half.setSize(a, b); q.px.value.set(1 / v.x, 1 / v.y); q.hp.value.set(1 / a, 1 / b); }
     const t = Math.tan(this.C.fov * Math.PI / 360); q.ao.u.proj.value.set(t * this.C.aspect, t); q.nf.value.set(this.C.near, this.C.far);
