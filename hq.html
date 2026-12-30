@@ -12,7 +12,7 @@ input,textarea{width:100%;box-sizing:border-box}button{background:#34557a}button
 <div class="card" id="setup" hidden><h2>본사 계정 만들기</h2><input id="semail" type="email" placeholder="본사 이메일" autocomplete="email"><button class="sub wide" id="ssend">인증 코드 받기</button><input id="sotp" type="text" inputmode="numeric" maxlength="6" placeholder="메일로 받은 6자리"><input id="sinv" type="text" placeholder="초대 번호 (DG-…)" autocapitalize="characters"><input id="spw" type="password" placeholder="새 비밀번호 (10자 이상)" autocomplete="new-password"><button class="wide" id="sdo">만들기</button><button class="sub wide" id="sback">돌아가기</button></div>
 <section id="main" hidden><button class="sub wide" id="reload">새로고침</button><div id="list"></div></section>
 <div class="toast" id="toast" hidden></div></div>
-<script src="event/common.js?v=2"></script>
+<script src="event/common.js?v=3"></script>
 <script src="skin/account.js"></script>
 <script>
 var TOK='',tt,NAMES={pending:'승인 대기',active:'이용 중',stopped:'중지'};
