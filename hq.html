@@ -1,0 +1,44 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex"><title>DB GUESTS 본사 관리</title><link rel="stylesheet" href="event/style.css">
+<style>
+body{background:#0f1726;color:#1f2b39}.wrap{max-width:640px;padding-bottom:40px}header{display:flex;justify-content:space-between;align-items:center}header h1{margin:6px 0;font-size:22px;color:#fff}
+input,textarea{width:100%;box-sizing:border-box}button{background:#34557a}button.sub{background:#fff;color:#1f2b39}
+.acts{display:flex;gap:8px;margin-top:8px}.acts button{flex:1}.pend{border:3px solid #d98a00}.st{font-size:13px;font-weight:700;border-radius:7px;padding:2px 8px;background:#dfeee2}.st.pending{background:#ffe7a8}.st.stopped{background:#f3d3cc}
+.nums{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center;font-size:12px;margin:10px 0}.nums b{display:block;font-size:20px}
+.card p{margin:4px 0;word-break:break-all}.toast{position:fixed;left:16px;right:16px;bottom:20px;margin:auto;max-width:600px;background:#2b1d12;color:#fff;border-radius:12px;padding:12px;text-align:center}
+</style></head><body><div class="wrap">
+<header><h1>DB GUESTS 본사</h1><button class="sub" id="out" hidden>로그아웃</button></header>
+<div class="card" id="login"><h2>본사 로그인</h2><input id="email" type="email" placeholder="이메일" autocomplete="email"><input id="pw" type="password" placeholder="본사 비밀번호" autocomplete="current-password"><button class="wide" id="in">로그인</button><button class="sub wide" id="first">처음 설정 · 비밀번호 다시 만들기</button></div>
+<div class="card" id="setup" hidden><h2>본사 계정 만들기</h2><input id="semail" type="email" placeholder="본사 이메일" autocomplete="email"><button class="sub wide" id="ssend">인증 코드 받기</button><input id="sotp" type="text" inputmode="numeric" maxlength="6" placeholder="메일로 받은 6자리"><input id="sinv" type="text" placeholder="초대 번호 (DG-…)" autocapitalize="characters"><input id="spw" type="password" placeholder="새 비밀번호 (10자 이상)" autocomplete="new-password"><button class="wide" id="sdo">만들기</button><button class="sub wide" id="sback">돌아가기</button></div>
+<section id="main" hidden><button class="sub wide" id="reload">새로고침</button><div id="list"></div></section>
+<div class="toast" id="toast" hidden></div></div>
+<script src="event/common.js?v=2"></script>
+<script src="skin/account.js"></script>
+<script>
+var TOK='',tt,NAMES={pending:'승인 대기',active:'이용 중',stopped:'중지'};
+try{TOK=sessionStorage.getItem('dghq')||'';}catch(e){}
+function toast(m){var t=$('toast');t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(function(){t.hidden=true;},4000);}
+function net(){toast('연결이 안 됩니다. 잠시 후 다시 해 주세요.');}
+function view(v){$('login').hidden=v!=='login';$('setup').hidden=v!=='setup';$('main').hidden=$('out').hidden=v!=='main';}
+function keep(){try{TOK?sessionStorage.setItem('dghq',TOK):sessionStorage.removeItem('dghq');}catch(e){}}
+function hq(action,code,data){return rpc('dg_hq',{p_token:TOK,p_action:action,p_code:code||null,p_data:data||{}}).then(function(j){
+ if(j.error==='login'){TOK='';keep();view('login');toast(AERR.login);}else if(j.ok&&j.shops){view('main');draw(j.shops);}else if(!j.ok)toast('처리하지 못했습니다.');return j;}).catch(net);}
+function btn(box,text,cls,fn){var b=el('button',text,cls);b.onclick=fn;box.appendChild(b);}
+function draw(shops){var L=$('list');L.textContent='';var p=shops.filter(function(s){return s.status==='pending';}).length;L.appendChild(el('p','매장 '+shops.length+'곳'+(p?' · 승인 대기 '+p+'곳':''),'warnline'));L.firstChild.style.color='#fff';
+ shops.forEach(function(s){var c=el('div','','card'+(s.status==='pending'?' pend':''));
+  var h=el('h2',s.name+' ');h.appendChild(el('span',NAMES[s.status],'st '+s.status));c.appendChild(h);
+  c.appendChild(el('p','매장 코드 '+s.code+' · 가입 '+s.joined));c.appendChild(el('p',(s.email||'이메일 미연결')+(s.phone?' · '+s.phone:'')));
+  var n=el('div','','nums');[['손님',s.members],['이달 룰렛',s.month],['이달 사용',s.used],['오늘 웨이팅',s.waiting]].forEach(function(x){var d=el('div',x[0]);d.appendChild(el('b',x[1]));n.appendChild(d);});c.appendChild(n);
+  if(s.status==='pending'){var a=el('div','','acts');btn(a,'승인','',function(){if(confirm(s.name+' 가입을 승인할까요?'))hq('approve',s.code);});btn(a,'거절','sub',function(){if(confirm(s.name+' 신청을 지울까요?'))hq('reject',s.code);});c.appendChild(a);}
+  else{var lab=el('p','이용 만료일'),d=el('input');d.type='date';d.value=s.paid_until||'';var m=el('input');m.value=s.memo||'';m.maxLength=300;m.placeholder='메모 (계약 내용 등)';c.appendChild(lab);c.appendChild(d);c.appendChild(m);
+   var b=el('div','','acts');btn(b,'메모·날짜 저장','',function(){hq('memo',s.code,{memo:m.value,paid_until:d.value}).then(function(j){if(j&&j.ok)toast('저장했습니다.');});});
+   btn(b,s.status==='active'?'이용 중지':'다시 사용','sub',function(){var on=s.status!=='active';if(confirm(s.name+(on?' 이용을 다시 열까요?':' 이용을 중지할까요? 손님 화면도 닫힙니다.')))hq(on?'approve':'stop',s.code);});c.appendChild(b);
+   var q=s.code==='sura1me'?'':'?s='+s.code,l=el('p');[['웨이팅','./'],['3D·룰렛','event/'],['TV','tv.html'],['매장 관리','admin.html']].forEach(function(x){var k=el('a',x[0]);k.href=x[1]+q;k.target='_blank';l.appendChild(k);l.appendChild(document.createTextNode('  '));});c.appendChild(l);}
+  L.appendChild(c);});}
+$('in').onclick=function(){rpc('dg_hq_login',{p_email:$('email').value,p_pw:$('pw').value}).then(function(j){if(!j.ok){toast(AERR[j.error]||'로그인하지 못했습니다.');return;}TOK=j.token;$('pw').value='';keep();hq('list');}).catch(net);};
+$('first').onclick=function(){view('setup');};$('sback').onclick=function(){view('login');};
+$('ssend').onclick=function(){var b=this;b.disabled=true;sendCode($('semail').value,'hq').then(function(j){b.disabled=false;toast(j.ok?'메일을 확인해 주세요. 안 보이면 스팸함도 봐 주세요.':AERR[j.error]||'보내지 못했습니다.');}).catch(function(){b.disabled=false;net();});};
+$('sdo').onclick=function(){rpc('dg_hq_setup',{p_email:$('semail').value,p_otp:$('sotp').value,p_invite:$('sinv').value,p_pw:$('spw').value}).then(function(j){if(!j.ok){toast(AERR[j.error]||'만들지 못했습니다.');return;}$('email').value=$('semail').value;$('spw').value=$('sotp').value=$('sinv').value='';view('login');toast('만들었습니다. 로그인해 주세요.');}).catch(net);};
+$('out').onclick=function(){hq('logout');TOK='';keep();view('login');};$('reload').onclick=function(){hq('list');};
+if(TOK)hq('list');
+</script></body></html>

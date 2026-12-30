@@ -28,8 +28,20 @@ html,body,#scene,#go{touch-action:none;overscroll-behavior:none;-webkit-touch-ca
 <div class="msg" id="wait">3D 화면 준비 중…</div>
 <div class="msg" id="fail" hidden>3D 화면을 열 수 없습니다.<br><a href="spin.html?v=b3be02d7">행운 룰렛 돌리기 ▶</a></div>
 <noscript><div class="msg"><a href="spin.html?v=b3be02d7">행운 룰렛 돌리기 ▶</a></div></noscript>
+<script src="common.js?v=2"></script>
+<script>
+(function(){
+var go=document.querySelectorAll('a[href^="spin.html"]');
+if(SHOP!=='sura1me'){Array.prototype.forEach.call(go,function(a){a.href=a.getAttribute('href')+'&s='+SHOP;});$('stage').style.backgroundImage='none';}
+var d=/^#draft=(.+)$/.exec(location.hash);
+function set(j){window.SIGN=j;document.title=j.name+' 룰렛 이벤트';$('scene').setAttribute('aria-label',j.name+' 3D 장면');}
+if(d){try{set(JSON.parse(decodeURIComponent(d[1])));$('go').hidden=true;return;}catch(e){}}
+window.signReady=new Promise(function(done){var t=setTimeout(done,SHOP==='sura1me'?2500:8000);
+ rpc('dg_shop_public',{p_shop:SHOP}).then(function(j){clearTimeout(t);if(j.ok){set(j);done();}else{$('stage').hidden=true;$('wait').hidden=true;$('fail').hidden=false;$('fail').textContent='지금은 이용할 수 없는 매장입니다.';}}).catch(function(){clearTimeout(t);done();});});
+})();
+</script>
 <script defer src="../skin/full.js"></script>
 <script defer src="three.min.js"></script>
-<script defer src="scene.js?v=21b670f2"></script>
+<script defer src="scene.js?v=dg1"></script>
 <script>['gesturestart','dblclick'].forEach(function(n){document.addEventListener(n,function(e){e.preventDefault();},{passive:false});});</script>
 </body></html>

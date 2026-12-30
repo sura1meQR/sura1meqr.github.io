@@ -38,7 +38,7 @@
 <p class="small">· 다음 방문부터 사용 · 하루 1장 · 사용할 때 직원에게 전화번호를 말씀해 주세요.</p></div>
 <div class="card"><h2>상품</h2><div id="prizes"></div><p class="small">하루 한 번 참여할 수 있고, 쿠폰은 받은 날부터 <span id="days">30</span>일 안에 사용해야 합니다.</p></div>
 </div>
-<script src="common.js"></script>
+<script src="common.js?v=2"></script>
 <script>
 var COLORS=[['#e0452c','#8e1d10'],['#ffc93c','#c98a0a'],['#3f9c5f','#1c5c36'],['#f4ead2','#cbb890'],['#3784b8','#174a70']], LABEL=['1등','2등','3등','4등','5등'], rot=0, fast=false, step=0;
 function disc(c,x,y,r,fill){c.beginPath();c.arc(x,y,r,0,2*Math.PI);c.fillStyle=fill;c.fill();}
@@ -71,7 +71,7 @@ function frame(){var c=$('frame').getContext('2d'),x=300,y=300;c.clearRect(0,0,6
     c.fillStyle=g;c.beginPath();c.ellipse(x-30,150,215,128,-.25,0,7);c.fill();c.restore();
   c.save();c.shadowColor='rgba(0,0,0,.5)';c.shadowBlur=14;c.shadowOffsetY=6;disc(c,x,y,62,gold(c,238,238,362,362));c.restore();
   ball(c,x,y,49,'#e2492f','#7a1408');c.lineWidth=4;c.strokeStyle='#f7d774';c.beginPath();c.arc(x,y,49,0,7);c.stroke();
-  c.fillStyle='#fff3c4';c.textAlign='center';c.textBaseline='middle';c.font='900 27px serif';c.fillText('수라',x,y-14);c.fillText('일미',x,y+17);})();
+  c.fillStyle='#fff3c4';c.textAlign='center';c.textBaseline='middle';c.font='900 27px serif';if(SHOP==='sura1me'){c.fillText('수라',x,y-14);c.fillText('일미',x,y+17);}else c.fillText('행운',x,y+1);})();
 frame();(function blink(){step++;frame();setTimeout(blink,fast?110:600);})();
 // 도는 동안 못이 지나갈 때마다 바늘이 튕긴다
 function tick(){var last=null,kick=0,f=$('flap');fast=true;(function run(){var m=getComputedStyle($('wheel')).transform.match(/matrix\(([^,]+),\s*([^,]+)/),
@@ -87,7 +87,7 @@ function coupons(list){$('box').hidden=false;var l=$('list');l.textContent='';
 function phone(){var p=digits($('phone').value);if(!/^010\d{8}$/.test(p)){$('msg').textContent='휴대폰 번호 11자리를 확인해 주세요.';return null;}return p;}
 $('spin').onclick=function(){var p=phone();if(!p)return;var nm=$('name').value.trim();if(!nm){$('msg').textContent='성함을 적어 주세요.';return;}if(!$('agree').checked){$('msg').textContent='필수 동의에 체크해 주세요.';return;}
   var b=$('spin');b.disabled=true;$('msg').textContent='';
-  rpc('ev_spin',{p_phone:p,p_device:device(),p_marketing:$('mkt').checked,p_agree:true,p_name:nm}).then(function(j){
+  rpc('ev_spin',{p_shop:SHOP,p_phone:p,p_device:device(),p_marketing:$('mkt').checked,p_agree:true,p_name:nm}).then(function(j){
     if(j.error==='today'){$('msg').textContent='오늘은 이미 참여하셨어요. 다음 방문 때 또 돌려주세요!';coupons(j.coupons);b.disabled=false;return;}
     if(!j.ok)throw new Error(j.error);
     var slice=(j.rank-1)+(Math.random()<.5?0:5), want=360-(slice*36+18);
@@ -95,11 +95,13 @@ $('spin').onclick=function(){var p=phone();if(!p)return;var nm=$('name').value.t
     tick();$('wheel').scrollIntoView({behavior:'smooth',block:'center'});
     setTimeout(function(){fast=false;$('msg').textContent='🎉 '+j.rank+'등 '+j.name+' 당첨!';coupons(j.coupons);b.disabled=false;$('msg').scrollIntoView({block:'center'});},7300);
   }).catch(function(){$('msg').textContent='연결이 안 됩니다. 잠시 후 다시 눌러 주세요.';b.disabled=false;});};
-$('mine').onclick=function(){var p=phone();if(!p)return;$('msg').textContent='';rpc('ev_my',{p_phone:p}).then(function(j){coupons(j.coupons);}).catch(function(){$('msg').textContent='연결이 안 됩니다.';});};
-rpc('ev_public').then(function(j){$('days').textContent=j.days;
+$('mine').onclick=function(){var p=phone();if(!p)return;$('msg').textContent='';rpc('ev_my',{p_shop:SHOP,p_phone:p}).then(function(j){coupons(j.coupons);}).catch(function(){$('msg').textContent='연결이 안 됩니다.';});};
+function brand(name){var t=document.querySelector('.title');t.textContent=name+' ';t.appendChild(el('span','행운 룰렛'));document.title=name+' 룰렛 이벤트';var b=$('mkt').parentNode.querySelector('span b');b.parentNode.childNodes[1].textContent=' '+name+' 할인·행사 문자(광고) 받기';}
+if(SHOP!=='sura1me')brand('');
+rpc('ev_public',{p_shop:SHOP}).then(function(j){if(!j||!j.prizes){$('spin').disabled=true;$('msg').textContent='지금은 이용할 수 없는 매장입니다.';return;}if(SHOP!=='sura1me')brand(j.shop);$('days').textContent=j.days;
   j.prizes.forEach(function(x){var r=el('div',null,'row');r.appendChild(el('b',x.rank+'등'));r.appendChild(el('span',x.name));$('prizes').appendChild(r);});
   var u=j.video||'', m=u.match(/(?:youtu\.be\/|v=|shorts\/|embed\/)([\w-]{11})/), v=$('video'), n;
-  if(m){n=el('iframe');n.src='https://www.youtube-nocookie.com/embed/'+m[1]+'?playsinline=1&rel=0';n.allow='autoplay; encrypted-media; picture-in-picture';n.allowFullscreen=true;n.title='수라일미 홍보영상';
+  if(m){n=el('iframe');n.src='https://www.youtube-nocookie.com/embed/'+m[1]+'?playsinline=1&rel=0';n.allow='autoplay; encrypted-media; picture-in-picture';n.allowFullscreen=true;n.title='홍보영상';
     if(/shorts\//.test(u))v.style.cssText='aspect-ratio:9/16;max-width:300px;margin:0 auto';}
   else if(/^https:\/\/\S+\.mp4$/i.test(u)){n=el('video');n.src=u;n.controls=true;n.playsInline=true;}
   if(n){v.appendChild(n);v.hidden=false;}

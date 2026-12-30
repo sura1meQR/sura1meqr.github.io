@@ -39,11 +39,11 @@ button:focus,input:focus{outline:5px solid #ffd84a}
 #snd{position:fixed;left:2vw;bottom:2vh;font-size:1.8vw}
 </style></head>
 <body>
-<div id="login"><h1>수라일미 TV 대기 화면</h1>
+<div id="login"><h1>TV 대기 화면</h1>
 <input id="pin" type="password" inputmode="numeric" autocomplete="off" placeholder="직원 번호"><button id="go" type="button">시작 (소리 켜기)</button>
 <div id="msg"></div></div>
 <div id="board" hidden>
-<div id="head"><h1>수라일미 웨이팅</h1><div id="count"></div></div>
+<div id="head"><h1>웨이팅</h1><div id="count"></div></div>
 <div id="call" hidden><div class="top">입장해 주세요</div><div class="name" id="cname"></div><div id="more"></div></div>
 <div id="list"></div><div id="empty" hidden>대기 중인 손님이 없습니다</div>
 <button id="snd" type="button">🔊 전체화면 · 소리 시험</button>
@@ -53,6 +53,7 @@ button:focus,input:focus{outline:5px solid #ffd84a}
 <script>
 (function(){
 var SB='https://gddlzjcoavndcrjfbpcb.supabase.co',KEY='sb_publishable_UDWYubPvAHkeu8K8UysHjg__W1zz6v-';
+var SHOP=(/[?&]s=([a-z0-9-]{3,20})(?:&|$)/.exec(location.search)||[])[1]||'sura1me',LS=SHOP==='sura1me'?'smtv':'smtv_'+SHOP;
 var pin='',timer,seen=null,ac=null,busy=false;
 function $(i){return document.getElementById(i);}
 function div(c,t){var e=document.createElement('div');e.className=c;if(t!=null)e.textContent=t;return e;}
@@ -66,13 +67,13 @@ function ding(){var c=audio();if(!c)return;if(buf){play();return;}want=true;if(l
  x.onload=function(){c.decodeAudioData(x.response,function(b){buf=b;loading=false;if(want){want=false;play();}},function(){loading=false;});};x.send();}
 function awake(){try{if(navigator.wakeLock)navigator.wakeLock.request('screen').then(null,function(){});}catch(e){}}
 function ask(done){var x=new XMLHttpRequest();x.open('POST',SB+'/rest/v1/rpc/ev_wait_staff');x.setRequestHeader('apikey',KEY);x.setRequestHeader('Content-Type','application/json');x.timeout=8000;
- x.onload=function(){var j=null;try{if(x.status===200)j=JSON.parse(x.responseText);}catch(e){}done(j);};x.onerror=x.ontimeout=function(){done(null);};x.send(JSON.stringify({p_pin:pin}));}
-function login(msg){clearInterval(timer);pin='';try{localStorage.removeItem('smtv');}catch(e){}$('board').hidden=true;$('login').hidden=false;$('msg').textContent=msg||'';$('pin').value='';}
+ x.onload=function(){var j=null;try{if(x.status===200)j=JSON.parse(x.responseText);}catch(e){}done(j);};x.onerror=x.ontimeout=function(){done(null);};x.send(JSON.stringify({p_pin:pin,p_shop:SHOP}));}
+function login(msg){clearInterval(timer);pin='';try{localStorage.removeItem(LS);}catch(e){}$('board').hidden=true;$('login').hidden=false;$('msg').textContent=msg||'';$('pin').value='';}
 function poll(){if(busy||!pin)return;busy=true;ask(function(j){busy=false;if(!pin)return;
  if(!j){$('off').hidden=false;return;}
  if(j.error==='locked'){$('off').hidden=false;return;}
  if(j.error){login(j.error==='pin'?'직원 번호가 틀렸습니다.':'직원 번호를 확인해 주세요.');return;}
- $('off').hidden=true;try{localStorage.setItem('smtv',pin);}catch(e){}
+ $('off').hidden=true;document.querySelector('#head h1').textContent=j.shop+' 웨이팅';try{localStorage.setItem(LS,pin);}catch(e){}
  $('login').hidden=true;$('board').hidden=false;show(j.list);});}
 function show(list){
  var call=list.filter(function(x){return x.status==='called';}).sort(function(a,b){return b.called_ts-a.called_ts;}),line=list.filter(function(x){return x.status==='waiting';});
@@ -93,7 +94,7 @@ $('go').onclick=function(){var v=$('pin').value.replace(/\s/g,'');if(!v){$('msg'
 $('pin').onkeydown=function(e){if(e.keyCode===13)$('go').onclick();};
 $('snd').onclick=function(){ding();awake();};
 document.addEventListener('click',audio);document.addEventListener('keydown',audio);
-try{pin=localStorage.getItem('smtv')||'';}catch(e){}
+try{pin=localStorage.getItem(LS)||'';}catch(e){}
 if(pin)start();else $('pin').focus();
 })();
 </script></body></html>
