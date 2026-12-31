@@ -76,7 +76,7 @@ iframe{display:block;width:100%;height:460px;border:0;border-radius:10px;margin-
 <div class="toast" id="toast" hidden></div></div>
 <script src="event/common.js?v=3"></script>
 <script src="skin/account.js?v=5"></script>
-<script src="skin/region.js"></script><script src="skin/signfix.js?v=1"></script>
+<script src="skin/region.js"></script><script src="skin/signfix.js?v=2"></script>
 <script>
 var TOK='',tt,NAMES={pending:'승인 대기',active:'이용 중',stopped:'꺼짐'};
 try{TOK=sessionStorage.getItem('dghq')||'';}catch(e){}
@@ -143,6 +143,7 @@ function pictures(s){var c=el('div','','card');c.appendChild(el('h2','간판 사
  var ed=el('div','');c.appendChild(ed);
  f.onchange=function(){var file=f.files[0];if(!file)return;v.hidden=true;signEditor(file,ed,function(d){save('img',s.code,{side:'left',data:d});},function(bad){ed.textContent='';f.value='';v.hidden=false;if(bad)toast(AERR.img);});};
  hq('imgs',s.code).then(function(j){if(!j||!j.ok||!j.left)return;var im=el('img');im.src='data:image/jpeg;base64,'+j.left;im.alt='간판 사진';v.appendChild(im);
+  btn(v,'이 사진 다시 다듬기','',function(){v.hidden=true;signEditor(im.src,ed,function(d){save('img',s.code,{side:'left',data:d});},function(){ed.textContent='';v.hidden=false;});});v.lastChild.style.margin='8px 8px 0 0';
   btn(v,'사진 지우기','sub',function(){if(confirm('이 간판 사진을 지울까요?'))save('img',s.code,{side:'left',data:''});});v.lastChild.style.marginTop='8px';});
  return c;}
 /* 간판 (본사 전용) */

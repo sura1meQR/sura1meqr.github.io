@@ -44,11 +44,19 @@ function render(src,q,redraw){function len(a,b){return Math.hypot(a[0]-b[0],a[1]
  if(Math.abs(ratio/(W/H)-1)>.16){if(ratio>W/H)h=Math.max(40,Math.round(W/ratio));else w=Math.max(40,Math.round(H*ratio));}
  var img=warp(src,q,w,h);if(redraw)clean(img);var part=cv(w,h);part.getContext('2d').putImageData(img,0,0);
  var out=cv(W,H),g=out.getContext('2d');g.fillStyle=edgeColor(img);g.fillRect(0,0,W,H);g.drawImage(part,(W-w)/2,(H-h)/2);return out;}
+// 사진 둘레의 민무늬 여백(검은 띠 등)을 빼고 시작점을 잡는다
+function inner(src){var D=src.getContext('2d').getImageData(0,0,src.width,src.height).data,w=src.width,h=src.height;
+ function flat(x0,y0,dx,dy,n){var lo=999,hi=-1,sum=0,c=0;for(var i=0;i<n;i+=3){var p=((y0+dy*i)*w+x0+dx*i)*4,v=(D[p]+D[p+1]+D[p+2])/3;sum+=v;c++;if(v<lo)lo=v;if(v>hi)hi=v;}return{same:hi-lo<14,v:sum/c};}
+ function scan(from,step,limit,get){var first=get(from),i=0;if(!first.same)return 0;while(i<limit){var l=get(from+step*i);if(!l.same||Math.abs(l.v-first.v)>8)break;i++;}return i>=limit?0:i;}
+ function col(x){return flat(x,0,0,1,h);}function row(y){return flat(0,y,1,0,w);}
+ var l=scan(0,1,w*.4|0,col),r=scan(w-1,-1,w*.4|0,col),t=scan(0,1,h*.4|0,row),b=scan(h-1,-1,h*.4|0,row);
+ if(l+r+t+b<8)return[[.05*w,.05*h],[.95*w,.05*h],[.95*w,.95*h],[.05*w,.95*h]];
+ return[[l,t],[w-r,t],[w-r,h-b],[l,h-b]];}
 // 편집 화면을 box 안에 연다. done(base64 jpeg)
-window.signEditor=function(file,box,done,cancel){var url=URL.createObjectURL(file),im=new Image();
- im.onerror=function(){URL.revokeObjectURL(url);cancel(true);};
- im.onload=function(){URL.revokeObjectURL(url);var k=Math.min(1,1600/Math.max(im.width,im.height)),src=cv(Math.round(im.width*k),Math.round(im.height*k));src.getContext('2d').drawImage(im,0,0,src.width,src.height);
-  var q=[[.05,.05],[.95,.05],[.95,.95],[.05,.95]].map(function(p){return[p[0]*src.width,p[1]*src.height];}),redraw=true,out;
+window.signEditor=function(file,box,done,cancel){var url=typeof file==='string'?file:URL.createObjectURL(file),im=new Image();
+ im.onerror=function(){if(typeof file!=='string')URL.revokeObjectURL(url);cancel(true);};
+ im.onload=function(){if(typeof file!=='string')URL.revokeObjectURL(url);var k=Math.min(1,1600/Math.max(im.width,im.height)),src=cv(Math.round(im.width*k),Math.round(im.height*k));src.getContext('2d').drawImage(im,0,0,src.width,src.height);
+  var q=inner(src),redraw=true,out;
   box.textContent='';
   var tip=document.createElement('p');tip.className='info';tip.textContent='점 4개를 끌어서 간판의 네 귀퉁이에 맞추세요.';box.appendChild(tip);
   var pad=cv(src.width,src.height);pad.className='signpad';pad.style.cssText='display:block;max-width:100%;max-height:60vh;margin:8px auto;touch-action:none;cursor:crosshair';box.appendChild(pad);
