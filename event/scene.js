@@ -64,7 +64,7 @@ class Component extends DCLogic {
     this.raf = requestAnimationFrame(() => { this.queued = false; this.draw(); });
   }
   eye() { // 카메라 자리: 땅속으로 들어가지 않게 한다
-    const c = this.cam, bl = Math.max(0, Math.min(1, (c.r - 30) / 40)), r = c.r * (bl > 0 ? Math.pow(Math.max(1, 1.35 / this.C.aspect * .3057 / Math.tan(this.C.fov * Math.PI / 360)), (this.C.aspect < .9 ? .55 : .8) * bl) : 1);
+    const c = this.cam, bl = Math.max(0, Math.min(1, (c.r - 30) / 40)), r = c.r * (bl > 0 ? Math.pow(Math.max(1, 1.35 / this.C.aspect * .3057 / Math.tan(this.C.fov * Math.PI / 360)), .8 * bl) : 1);
     return [c.t[0] + r * Math.sin(c.p) * Math.sin(c.a), Math.max(.35, c.t[1] + r * Math.cos(c.p)), c.t[2] + r * Math.sin(c.p) * Math.cos(c.a)];
   }
   draw() {
@@ -387,7 +387,7 @@ if (uShow > .5) { float hu = atan(fl.y, fl.x) / 6.28318 + .55; vec3 rb = clamp(a
   snowSetup(T) {
     // 사람이 다니고 불을 때는 자리
     const c = document.createElement('canvas'); c.width = c.height = 512; const g = c.getContext('2d'), k = 512 / 130, X = (v) => (v + 65) * k; g.fillStyle = '#000'; g.fillRect(0, 0, 512, 512); const dot = (x, z, r, a) => { const q = g.createRadialGradient(X(x), X(z), 0, X(x), X(z), r * k); q.addColorStop(0, `rgba(255,255,255,${a})`); q.addColorStop(.55, `rgba(255,255,255,${a * .8})`); q.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = q; g.fillRect(X(x) - r * k, X(z) - r * k, 2 * r * k, 2 * r * k); };
-    const W = this.way; for (let i = 1; i < W.length; i++) { const a = W[i - 1], b = W[i], n = Math.ceil(Math.hypot(b[0] - a[0], b[2] - a[2]) / .5); for (let j = 0; j <= n; j++) dot(a[0] + (b[0] - a[0]) * j / n, a[2] + (b[2] - a[2]) * j / n, 1.15, .5); } this.spots.forEach((q) => dot(q[0], q[1], q[2], .95)); const tr = new T.CanvasTexture(c); tr.generateMipmaps = false; tr.minFilter = T.LinearFilter; this.pbrU.tTread.value = tr;
+    this.spots.forEach((q) => dot(q[0], q[1], q[2], .95)); const tr = new T.CanvasTexture(c); tr.generateMipmaps = false; tr.minFilter = T.LinearFilter; this.pbrU.tTread.value = tr;
     // 내리는 눈: 카메라 둘레 상자 안에서 끝없이 돈다
     const N = 14000, p = new Float32Array(N * 3), a = new Float32Array(N * 2); for (let i = 0; i < N; i++) { p[i * 3] = Math.random(); p[i * 3 + 1] = Math.random(); p[i * 3 + 2] = Math.random(); a[i * 2] = Math.random(); a[i * 2 + 1] = Math.random(); }
     const G = new T.BufferGeometry(); G.setAttribute('position', new T.BufferAttribute(p, 3)); G.setAttribute('aR', new T.BufferAttribute(a, 2)); this.flakeU = { uT: { value: 0 }, uBox: { value: 40 }, uC: { value: new T.Vector3() }, uH: { value: 800 }, uA: { value: 0 }, uTint: { value: new T.Color(1, 1, 1) }, tCover: this.pbrU.tCover };
@@ -498,10 +498,7 @@ void main(){ vec3 b = position * uBox, w = vec3(.9 + aR.x * .5, -(1.5 + aR.y * 1
       const R = new T.Vector3(e[0], e[1], e[2]), U = new T.Vector3(e[4], e[5], e[6]), F = new T.Vector3(-e[8], -e[9], -e[10]);
       // sx, sy: 화면에서의 가운데 자리(0~1), wide: 화면 폭에서 차지하는 비율, tallest: 화면 높이에서의 한도
       const put = (o, sx, sy, wide, tallest, ow, oh, cx, cy) => { if (!o) return; const s = Math.min(wide * W / ow, tallest * H / oh); o.quaternion.copy(C.quaternion); o.scale.setScalar(s); o.position.copy(C.position).addScaledVector(F, D).addScaledVector(R, (sx - .5) * W - cx * s).addScaledVector(U, (.5 - sy) * H - cy * s); };
-      // 세로 화면은 옆이 좁으니 이웃 간판을 궁궐 위 하늘에 띄운다
-      if (C.aspect < 1.25) put(this.adSign, .5, tall ? .25 : .13, tall ? .64 : .42, .19, 10.6, 4.55, 0, 0);
     }
-    if (this.adSign && !(far && this.C.aspect < 1.25)) { this.adSign.quaternion.identity(); this.adSign.position.set(17.3, 8.9, 38.2); this.adSign.scale.setScalar(tall ? 1.5 : 1.4); }
     const sg = this.signG; if (sg) { sg.updateMatrixWorld(true); if (this.lit) this.neons.forEach(([o], i) => { this.lit[i].o.matrix.copy(o.matrixWorld); this.lit[i].o.visible = sg.visible; this.lit[i].o.matrixWorldNeedsUpdate = true; }); }
   }
   // 화면 모양에 맞춰 자리를 잡는다: 세로 화면은 앞 눈밭을 크게 쓴다
@@ -509,13 +506,13 @@ void main(){ vec3 b = position * uBox, w = vec3(.9 + aR.x * .5, -(1.5 + aR.y * 1
     if (!this.board) return; const tall = this.C.aspect < .9, camZ = 2 + 95 * Math.pow(Math.max(1, 1.35 / this.C.aspect * .3057 / Math.tan(this.C.fov * Math.PI / 360)), .8);
     const at = (o, x, y, z, s) => { o.position.set(x, y, z); o.scale.setScalar(s); };
     const sg = this.signG; if (sg) { sg.position.set(-17.3, 8.9, 38.2); sg.scale.setScalar(tall ? 1.5 : 1.6); this.signLamp.position.set(sg.position.x + 1.6, sg.position.y, sg.position.z + 1.6); }
-    if (this.adSign) at(this.adSign, 17.3, 8.9, 38.2, tall ? 1.5 : 1.4);
+    if (this.adSign) at(this.adSign, 16.9, 8.9, 39.9, tall ? 1.46 : 1.36);
     this.flags.forEach((q, i) => at(q.g, [3.8, 6.9, 10][i], 0, 65, .66));
     // 세로 화면은 장면을 조금 내려 위아래 가운데에 놓는다
-    const vw = this.cv.clientWidth, vh = this.cv.clientHeight; if (tall && vw && vh) this.C.setViewOffset(vw, vh, -.06 * vw, -.1 * vh, vw, vh); else if (vw && vh && this.C.aspect < 1.25) this.C.setViewOffset(vw, vh, -.035 * vw, 0, vw, vh); else this.C.clearViewOffset(); this.C.updateProjectionMatrix();
+    const vw = this.cv.clientWidth, vh = this.cv.clientHeight; if (tall && vw && vh) this.C.setViewOffset(vw, vh, 0, -.1 * vh, vw, vh); else this.C.clearViewOffset(); this.C.updateProjectionMatrix();
     this.kiteHome = tall ? [-2, 45, 14, 1.2] : [17, 27, 12, .95]; this.kite.scale.setScalar(this.kiteHome[3]);
     { // 처음 화면에서 보이는 자리를 기준으로 산 위(z = -420)에 세워 둔다
-      const t = Math.tan(this.C.fov * Math.PI / 360), m = Math.pow(Math.max(1, 1.35 / this.C.aspect * .3057 / t), tall ? .55 : .8), D = 2 + 95 * m + 420, H = 2 * D * t, W = H * this.C.aspect;
+      const t = Math.tan(this.C.fov * Math.PI / 360), m = Math.pow(Math.max(1, 1.35 / this.C.aspect * .3057 / t), .8), D = 2 + 95 * m + 420, H = 2 * D * t, W = H * this.C.aspect;
       const sx = tall ? .44 : this.C.aspect < 1.25 ? .745 : .785, sy = tall ? .095 : .22, s = Math.min((tall ? .74 : .4) * W / 17.6, .42 * H / 12.6);
       this.board.quaternion.identity(); this.board.scale.setScalar(s); this.board.position.set((sx - .5) * W, 9 + (.5 - sy) * H - 2.8 * s, -420);
     }
@@ -735,13 +732,13 @@ gl_FragColor.rgb = mix(gl_FragColor.rgb, ik, smoothstep(.3, 5., H));`);
     // 마당: 어도, 품계석
     at(0, 0, 0); box(0, .02, 34.5, 5, .22, 25, STONE2); box(0, .02, 34.5, 1.9, .34, 25, 0xe2dbc9); for (let i = 0; i < 9; i++) for (const s of [1, -1]) box(5 * s, 0, 25 + i * 2.4, .5, 1.1, .3, STONE2);
     // 수라간: 앞이 트인 부엌채
-    const KX = -17, KZ = 31; at(KX, 0, KZ); big = true; box(0, 0, 0, 18.4, .7, 9.4, STONE); box(0, .68, 0, 18.8, .14, 9.8, STONE2);
+    const KX = -17, KZ = 31; for (const HX of [KX, -KX]) { at(HX, 0, KZ); big = true; box(0, 0, 0, 18.4, .7, 9.4, STONE); box(0, .68, 0, 18.8, .14, 9.8, STONE2);
     body(8, 3.5, .8, 3.7, 5, 2, 0, 1); box(0, .8, -3.3, 16, 1.2, .35, 0x7c3326); box(0, 2, -3.3, 16, 2.5, .3, 0xe0d5bd); for (const q of [-1, 1]) { box(7.85 * q, .8, -1.7, .3, 1.2, 3.4, 0x7c3326); box(7.85 * q, 2, -1.7, .28, 2.5, 3.4, 0xe0d5bd); }
     roof({ y: 4.8, A: 9.9, B: 5.5, A1: 7.2, H: 3.7, g: .5, lift: 1, wall: [8, 3.5], wy: 4.9, plain: 1 });
-    big = false;
-    const pots = [], hearth = (x, z, n, ry) => { at(x, 0, z, ry); const y0 = x < 0 ? .8 : .02; box(0, y0, 0, n * 2.1 + .3, 1.05, 1.9, 0xa9977c); box(0, y0 + 1, 0, n * 2.1 + .5, .12, 2.1, 0xc2b092); for (let i = 0; i < n; i++) { const q = (i - (n - 1) / 2) * 2.1; box(q, y0, .96, .95, .72, .04, 0x1d1512); B = door; quad([q - .34, y0 + .02, 1], [q + .34, y0 + .02, 1], [q + .22, y0 + .5, 1], [q - .22, y0 + .5, 1], col(0xe07a28)); B = main; const c = Math.cos(ry), e = Math.sin(ry); pots.push([x + q * c, y0 + 1.1, z - q * e]); } };
-    hearth(KX, KZ - 1.4, 5, 0); hearth(13, 38.4, 3, 0);
-    at(25.5, 0, 31.5); box(0, 0, 0, 7.6, .45, 13.4, STONE); box(0, .43, 0, 7.9, .12, 13.7, STONE2); // 장독대
+    big = false; }
+    const pots = [], hearth = (x, z, n, ry) => { at(x, 0, z, ry); const y0 = .8; box(0, y0, 0, n * 2.1 + .3, 1.05, 1.9, 0xa9977c); box(0, y0 + 1, 0, n * 2.1 + .5, .12, 2.1, 0xc2b092); for (let i = 0; i < n; i++) { const q = (i - (n - 1) / 2) * 2.1; box(q, y0, .96, .95, .72, .04, 0x1d1512); B = door; quad([q - .34, y0 + .02, 1], [q + .34, y0 + .02, 1], [q + .22, y0 + .5, 1], [q - .22, y0 + .5, 1], col(0xe07a28)); B = main; const c = Math.cos(ry), e = Math.sin(ry); pots.push([x + q * c, y0 + 1.1, z - q * e]); } };
+    hearth(KX, KZ - 1.4, 5, 0); hearth(-KX, KZ - 1.4, 5, 0);
+    at(30.4, 0, 31.5); box(0, 0, 0, 5, .45, 8.6, STONE); box(0, .43, 0, 5.3, .12, 8.9, STONE2); // 장독대
     at(-30.4, 0, 31.5); box(0, 0, 0, 5, .45, 8.6, STONE); box(0, .43, 0, 5.3, .12, 8.9, STONE2);
     at(-9, 0, 41); for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; at(-9 + Math.cos(a) * 1.15, 0, 41 - Math.sin(a) * 1.15, a + Math.PI / 2); box(0, 0, 0, .98, 1, .3, i % 2 ? STONE : STONE2); } at(-9, 0, 41); cyl(0, .5, 0, 1.05, .02, 0x35504f, 0, 12); // 우물
     at(-24, 0, 40.5, .15); for (let j = 0; j < 4; j++) for (let i = 0; i < 8 - j; i++) band([[-1.5, .2 + j * .38, (i - (7 - j) / 2) * .42], [1.5, .2 + j * .38, (i - (7 - j) / 2) * .42]], .32, .28, [0x7a5638, 0x8c6644, 0x6b4a30][(i + j) % 3]); // 장작
@@ -892,21 +889,16 @@ gl_FragColor.rgb = mix(gl_FragColor.rgb, ik, smoothstep(.3, 5., H));`);
     const jar = geo(() => { const P = [[.24, 0], [.4, .18], [.5, .42], [.535, .62], [.5, .82], [.4, 1], [.3, 1.08], [.345, 1.14]]; for (let k = 0; k < 7; k++) cyl(0, P[k][1], 0, P[k][0], P[k + 1][1] - P[k][1], W, P[k + 1][0], 20); cyl(0, .84, 0, .505, .02, 0xb8b0a8, .5, 20); cyl(0, 1.13, 0, .4, .06, 0xd0c8c0, .34, 20); cyl(0, 1.19, 0, .34, .09, 0xd0c8c0, .07, 20); ball(0, 1.3, 0, .06, .05, 8, 5, 0xd0c8c0); });
     const pot = geo(() => { cyl(0, -.1, 0, .6, .3, 0x25282b, .74, 24); cyl(0, .2, 0, .84, .04, 0x3a3f42, .84, 24); cyl(0, .24, 0, .84, .005, 0x44494c, .7, 24); cyl(0, .12, 0, .66, .12, 0x1c1e20, .7, 24); }), lid = geo(() => { cyl(0, 0, 0, .74, .2, 0x2c3033, .2, 24); cyl(0, .2, 0, .2, .01, 0x3a3f42, 0, 24); cyl(0, .2, 0, .06, .1, 0x454b4e, .1, 10); });
     const soup = geo(() => { cyl(0, 0, 0, .68, .004, W, 0, 24); for (let i = 0; i < 26; i++) { const a = rnd() * 6.3, e = Math.sqrt(rnd()) * .58; box(Math.cos(a) * e, .004, Math.sin(a) * e, .05 + rnd() * .03, .018, .035, RB([0xfaf6e8, 0x7fae5a, 0xf2d9a0, 0xe8e2d0])); } }), bub = geo(() => ball(0, 0, 0, .05, .035, 8, 5, W)), flame = geo(() => { cyl(0, 0, 0, .1, .1, 0xffb347, .12, 7); cyl(0, .1, 0, .12, .34, 0xff7a1f, 0, 7); });
-    const jars = []; const rack = (cx, cz, nx, nz) => { for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) jars.push([cx + (i - (nx - 1) / 2) * 1.35 + (rnd() - .5) * .12, .55, cz + (j - (nz - 1) / 2) * 1.35 + (rnd() - .5) * .12, rnd() * 6, (.72 + .16 * (nz - j) / nz + rnd() * .22) * 1.05, ['#5b3a28', '#6b4530', '#4a3024', '#7a5238'][rnd() * 4 | 0], .9 + rnd() * .35]); }; rack(25.5, 31.5, 5, 9); rack(-30.4, 31.5, 3, 6);
-    const X3 = [9, 14.1, 19.2], TZ = [26, 32]; scatter(feast, cloth, X3.map((x) => [x, .02, TZ[0], 0, 1.25, '#ffffff']), true); scatter(prep, cloth, X3.map((x) => [x, .02, TZ[1], 0, 1.25, '#ffffff']), true);
+    const jars = []; const rack = (cx, cz, nx, nz) => { for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) jars.push([cx + (i - (nx - 1) / 2) * 1.35 + (rnd() - .5) * .12, .55, cz + (j - (nz - 1) / 2) * 1.35 + (rnd() - .5) * .12, rnd() * 6, (.72 + .16 * (nz - j) / nz + rnd() * .22) * 1.05, ['#5b3a28', '#6b4530', '#4a3024', '#7a5238'][rnd() * 4 | 0], .9 + rnd() * .35]); }; rack(30.4, 31.5, 3, 6); rack(-30.4, 31.5, 3, 6);
     scatter(jar, this.skin(new T.MeshStandardMaterial({ vertexColors: true, side: T.DoubleSide, roughness: .35 }), 7, true), jars, true);
-    const broth = new T.MeshStandardMaterial({ vertexColors: true, side: T.DoubleSide, roughness: .22 }), iron = this.skin(new T.MeshStandardMaterial({ vertexColors: true, side: T.DoubleSide, roughness: .5 }), 8, true, 0), shut = [1, 3, 6], open = pots.map((q, i) => i).filter((i) => !shut.includes(i));
-    scatter(pot, iron, pots.map((q) => [...q, 0, 1, '#ffffff']), true); const SOUP = ['#b5482a', '', '#e9dcb8', '', '#8a5a30', '#c4572f', '', '#e2cf9c']; scatter(soup, broth, open.map((i) => [pots[i][0], pots[i][1] + .16, pots[i][2], i, 1, SOUP[i]]), false);
+    const broth = new T.MeshStandardMaterial({ vertexColors: true, side: T.DoubleSide, roughness: .22 }), iron = this.skin(new T.MeshStandardMaterial({ vertexColors: true, side: T.DoubleSide, roughness: .5 }), 8, true, 0), shut = [1, 3, 6, 8], open = pots.map((q, i) => i).filter((i) => !shut.includes(i));
+    scatter(pot, iron, pots.map((q) => [...q, 0, 1, '#ffffff']), true); const SOUP = ['#b5482a', '', '#e9dcb8', '', '#8a5a30', '#c4572f', '', '#e2cf9c', '', '#8a5a30']; scatter(soup, broth, open.map((i) => [pots[i][0], pots[i][1] + .16, pots[i][2], i, 1, SOUP[i]]), false);
     const dyn = (g, m, n, cast) => { const o = new T.InstancedMesh(g, m, n); o.frustumCulled = false; o.receiveShadow = !cast; tint.set('#ffffff'); for (let i = 0; i < n; i++) o.setColorAt(i, tint); S.add(o); return o; };
     const lids = dyn(lid, this.skin(new T.MeshStandardMaterial({ vertexColors: true, side: T.DoubleSide }), 8, false, 0), shut.length), bubs = dyn(bub, broth, open.length * 7), fires = dyn(flame, new T.MeshBasicMaterial({ vertexColors: true, toneMapped: false, fog: false }), pots.length * 3);
     open.forEach((i, a) => { for (let k = 0; k < 7; k++) bubs.setColorAt(a * 7 + k, tint.set(SOUP[i]).convertSRGBToLinear().multiplyScalar(1.35)); });
     // 사람 목록: 역할마다 다른 몸짓
     const P = [], see = (x, z, tx, tz) => Math.atan2(-(tx - x), -(tz - z)), who = (kind, role, x, y, z, tx, tz, tool) => P.push({ kind, role, x, y, z, ry: see(x, z, tx, tz), k: 1.2 + rnd() * .08, ph: rnd() * 6.28, sp: .85 + rnd() * .3, tool });
-    X3.forEach((x, i) => { who('A', 'plate', x - .95, .02, TZ[0] + 1.55, x - .95, TZ[0], 'chop'); who('A', 'plate', x + 1, .02, TZ[0] + 1.55, x + 1, TZ[0], 'chop'); who(i % 2 ? 'C' : 'A', 'plate', x + .1, .02, TZ[0] - 1.55, x + .1, TZ[0], 'chop');
-      who(i % 2 ? 'A' : 'C', 'cut', x - 1.0, .02, TZ[1] + 1.5, x - 1.0, TZ[1], 'knife'); who(i % 2 ? 'C' : 'A', 'cut', x + .8, .02, TZ[1] + 1.5, x + .8, TZ[1], 'knife'); who('A', 'cut', x + .3, .02, TZ[1] - 1.55, x + .3, TZ[1], 'knife'); });
-    pots.forEach((q, i) => { if (!shut.includes(i)) who(i % 2 ? 'A' : 'C', 'stir', q[0] + .04, i < 5 ? .82 : .02, q[2] + 1.62, q[0] + .04, q[2], 'ladle'); }); who('A', 'fan', KX - 2.1, .82, KZ + .5, KX - 2.1, KZ - 1.4); who('C', 'plate', 15.1 - 2.1, .02, 40.35, 13, 38.4);
-    who('A', 'scoop', 21.1, .02, 29, 24, 29, 'ladle'); who('A', 'scoop', 21.1, .02, 34.4, 24, 34.4, 'ladle'); who('A', 'scoop', -27.3, .02, 33, -30, 33, 'ladle'); who('A', 'pull', -10.75, .02, 41, -9, 41); who('A', 'pull', -7.25, .02, 41, -9, 41); who('C', 'axe', -20.8, .02, 41.6, -22.2, 41.2, 'axe');
-    const fixed = P.length, WALK = 14; for (let i = 0; i < WALK; i++) P.push({ kind: i % 5 === 4 ? 'C' : 'A', role: 'walk', k: 1.24, ph: i * .9, sp: 1, u: i / WALK });
+    const fixed = P.length, WALK = 0; // 사람 없음 for (let i = 0; i < WALK; i++) P.push({ kind: i % 5 === 4 ? 'C' : 'A', role: 'walk', k: 1.24, ph: i * .9, sp: 1, u: i / WALK });
     // 수라상 나르는 길: 수라간 앞 → 어도 → 월대 계단 → 근정전 문 앞, 옆줄로 돌아온다
     const way = [[-7.2, .02, 37.5], [-3, .02, 40.6], [-.75, .36, 41.5], [-.75, .36, 22.4], [-.75, 2.32, 19.1], [-.75, 2.32, 16.3], [-.75, 4.62, 13.1], [-.75, 5.32, 6.6], [0, 5.32, 5.7], [.75, 5.32, 6.6], [.75, 4.62, 13.1], [.75, 2.32, 16.3], [.75, 2.32, 19.1], [.75, .36, 22.4], [.75, .36, 42.6], [-3, .02, 43], [-7.4, .02, 40.2], [-7.2, .02, 37.5]], cum = [0]; for (let i = 1; i < way.length; i++) cum.push(cum[i - 1] + Math.hypot(way[i][0] - way[i - 1][0], way[i][2] - way[i - 1][2]) + Math.abs(way[i][1] - way[i - 1][1]) * .4);
     this.way = way; this.spots = [...pots.map((q) => [q[0], q[2] + .9, 2.6]), ...P.filter((p) => p.role !== 'walk').map((p) => [p.x, p.z, 1.25]), [0, 5.7, 2.2], [-24, 40.5, 2.2]];
@@ -946,7 +938,7 @@ gl_FragColor.rgb = mix(gl_FragColor.rgb, ik, smoothstep(.3, 5., H));`);
       this.steam.forEach((o, i) => { const u = (t * .22 + i * .371) % 1, q = o.userData.q; o.position.set(q[0] + Math.sin(t * .8 + i) * .22 * u, q[1] + .35 + u * 3, q[2] + .15 * Math.sin(i * 2 + t * .5)); o.scale.set(.8 + u * 1.9, 1 + u * 2.1, 1); o.material.opacity = Math.sin(Math.min(1, u * 1.25) * 3.14) * .42; });
       this.lamps.forEach((o, i) => { o.intensity = this.lampK * (1 + .16 * Math.sin(t * 9 + i * 2) + .1 * Math.sin(t * 23)); });
     };
-    this.lamps = [[KX, 2.6, KZ + .2], [13, 1.6, 40]].map((q) => { const o = new T.PointLight(0xff9a48, 0, 22, 1.6); o.position.set(...q); S.add(o); return o; });
+    this.lamps = [[KX, 2.6, KZ + .2], [-KX, 2.6, KZ + .2]].map((q) => { const o = new T.PointLight(0xff9a48, 0, 22, 1.6); o.position.set(...q); S.add(o); return o; });
     this.count = { tree: near.reduce((a, L) => a + L.length, 1) + far.length, men: P.length, jar: jars.length, tile: tileCount };
     const put = (b, m, cast) => { const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(b.p, 3)); g.setAttribute('color', new T.Float32BufferAttribute(b.c, 3)); g.setAttribute('aM', new T.Float32BufferAttribute(b.m, 1)); g.setIndex(b.i); g.computeVertexNormals(); const o = new T.Mesh(g, m); o.castShadow = cast; o.receiveShadow = true; S.add(o); return o; };
     const base = { vertexColors: true, side: T.DoubleSide, roughness: .88, metalness: 0 };
