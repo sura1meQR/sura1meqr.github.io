@@ -57,6 +57,7 @@ aside .tools{margin:0 0 0 auto;flex-direction:row}aside .tools button{height:32p
 main{padding:14px 12px 32px}.nums{grid-template-columns:repeat(2,1fr)}.card .nums{grid-template-columns:repeat(4,1fr)}
 .line{grid-template-columns:58px minmax(0,1fr) 62px 14px}.line .x{display:none}
 }
+.nums.n3{grid-template-columns:repeat(3,1fr)}
 </style></head><body><div class="wrap">
 <div class="card form" id="login"><div class="brand">DB GUESTS</div><h2>본사 로그인</h2><input id="email" type="email" placeholder="이메일" autocomplete="email"><input id="pw" type="password" placeholder="본사 비밀번호" autocomplete="current-password"><button class="wide" id="in">로그인</button><button class="sub wide" id="first">처음 설정 · 비밀번호 다시 만들기</button></div>
 <div class="card form" id="setup" hidden><h2>본사 계정 만들기</h2><p class="small" style="margin:0">이메일은 <b>지메일(@gmail.com)</b>만 가능합니다.</p><input id="semail" type="email" placeholder="본사 지메일 주소" autocomplete="email"><button class="sub wide" id="ssend">인증 코드 받기</button><input id="sotp" type="text" inputmode="numeric" maxlength="6" placeholder="메일로 받은 6자리"><input id="sinv" type="text" placeholder="초대 번호 (DG-…)" autocapitalize="characters"><input id="spw" type="password" placeholder="새 비밀번호 (10자 이상)" autocomplete="new-password"><button class="wide" id="sdo">만들기</button><button class="sub wide" id="sback">돌아가기</button></div>
@@ -86,7 +87,6 @@ var SHOPS=[],find='';
 function draw(shops){SHOPS=shops;render();}
 function link(text,href,cls){var a=el('a',text,cls);a.href=href;return a;}
 function tiles(list){var n=el('div','','nums');list.forEach(function(x){var d=x[2]?link(x[0],x[2]):el('div',x[0]);d.appendChild(el('b',x[1]));n.appendChild(d);});return n;}
-function sum(k){return SHOPS.reduce(function(t,s){return t+(s[k]||0);},0);}
 function by(st){return SHOPS.filter(function(s){return s.status===st;});}
 function lines(list,none){var box=el('div','','list');if(!list.length){box.appendChild(el('div',none,'empty'));return box;}
  var h=el('div','','line head');[['상태'],['매장'],['손님'],['이달 룰렛','x'],['오늘 웨이팅','x'],['']].forEach(function(x,i){h.appendChild(el('span',x[0],x[1]));});box.appendChild(h);
@@ -117,7 +117,7 @@ function render(){var P=$('page'),h=location.hash.slice(1)||'home',code=h.indexO
  if(p==='off'){P.appendChild(el('h1','차단 매장'));P.appendChild(lines(by('stopped'),'꺼 둔 매장이 없습니다.'));return;}
  if(p==='guide'){P.appendChild(el('h1','가입 안내'));P.appendChild(guide());return;}
  P.appendChild(el('h1','현황'));
- P.appendChild(tiles([['이용 중 매장',by('active').length,'#shops'],['승인 대기',wait,'#pending'],['차단 매장',by('stopped').length,'#off'],['전체 손님',sum('members')],['이달 룰렛',sum('month')],['이달 쿠폰 사용',sum('used')],['오늘 웨이팅',sum('waiting')]]));
+ P.appendChild(tiles([['이용 중 매장',by('active').length,'#shops'],['승인 대기',wait,'#pending'],['차단 매장',by('stopped').length,'#off']])).classList.add('n3');
  P.appendChild(lines(SHOPS,'아직 매장이 없습니다.'));}
 window.addEventListener('hashchange',function(){if(!$('main').hidden){render();window.scrollTo(0,0);}});
 $('in').onclick=function(){rpc('dg_hq_login',{p_email:$('email').value,p_pw:$('pw').value}).then(function(j){if(!j.ok){toast(AERR[j.error]||'로그인하지 못했습니다.');return;}TOK=j.token;$('pw').value='';keep();hq('list');}).catch(net);};
