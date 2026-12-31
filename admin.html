@@ -46,6 +46,34 @@ nav button{background:none;color:#5d6b7b}nav button.on{color:#34557a;box-shadow:
 #home .warn,#mcount,#member>.small{background:rgba(255,255,255,.94);border-radius:12px;padding:8px 10px}#home .warn:empty,#mcount:empty{display:none}
 #qrs{text-align:center}#qrs img{display:block;width:200px;margin:8px auto;background:#fff;image-rendering:pixelated}#qrs a{display:block;word-break:break-all;font-size:14px;margin-bottom:18px}
 #join input,#login input,#sfields input,#mailcard input{width:100%;box-sizing:border-box}
+
+/* 공통 크기·간격 (본사 화면과 같은 규격) */
+.wrap{max-width:680px;padding:20px 16px 100px}
+header{gap:8px;margin-bottom:12px}header h1{margin:0;text-align:left}
+.card{border-radius:14px;padding:20px;margin:0 0 14px}.card h2{margin:0 0 10px;font-size:18px}
+input:not([type=checkbox]):not([type=file]){display:block;width:100%;height:46px;margin:6px 0;padding:0 14px;font-family:inherit;font-size:16px;color:#1f2b39;background:#fff;border:1px solid #c9d2de;border-radius:10px}
+button,button.sub,button.wide{min-height:46px;margin:0;padding:0 16px;font-size:15px;border-radius:10px}
+button.sub{border:1px solid #c9d2de}button.wide{width:100%;margin-top:8px;font-size:17px}
+header button.sub{min-height:40px;white-space:nowrap}
+input[type=checkbox]{flex:none;width:20px;height:20px;margin:0}
+#login,#join{max-width:440px;margin:24px auto}
+#login:not([hidden]),#join:not([hidden]),#jnew:not([hidden]){display:flex;flex-direction:column;gap:10px}
+#login input,#join input:not([type=checkbox]),#login button.wide,#join button.wide{margin:0}
+#login h2,#join h2{margin:0}
+#login .acts{margin:0}
+label.chk{display:flex;gap:10px;align-items:flex-start;margin:4px 0;font-size:14px;line-height:1.5}label.chk span{flex:1;min-width:0}
+.sbar input:not([type=checkbox]){flex:1;min-width:0;margin:0}.sbar button{flex:none}
+#prizes td input:not([type=checkbox]){height:40px;margin:0;padding:0 8px!important}
+#set table{table-layout:fixed}#set .card h2+.small,#set .card table+.small{margin-top:6px}#set #video{margin-bottom:0}#set table~h2{margin-top:20px}
+#backup,#restore{width:calc(50% - 4px)}
+.selbar button{padding:0 8px}
+#preview{display:block;margin-bottom:8px}
+nav{justify-content:center}nav button{max-width:130px;min-height:52px;border-radius:0;padding:0 2px}
+.toast button{min-height:34px}
+@media (min-width:700px){.grid{grid-template-columns:repeat(4,1fr)}body::after{display:none}#preview{height:520px!important}}
+@media (max-width:520px){.card{padding:16px}header h1{font-size:22px}}
+#join input[type=checkbox]{width:20px;flex:0 0 20px;margin-top:1px}
+#lw,#lg,#lt{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:0 14px;margin:0 2px;border-radius:10px;background:#eef2f7;color:#1f2b39;font-weight:700;font-size:14px;text-decoration:none}
 </style></head>
 <body><div class="wrap">
 <header><h1 id="title">DB GUESTS 매장 관리</h1><button class="sub" id="out" hidden>로그아웃</button></header>
