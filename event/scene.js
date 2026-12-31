@@ -430,7 +430,7 @@ void main(){ vec3 b = position * uBox, w = vec3(.9 + aR.x * .5, -(1.5 + aR.y * 1
     bd.traverse((o) => { if (o.isMesh) { o.renderOrder = 10; o.material.depthTest = false; o.material.depthWrite = false; o.frustumCulled = false; } });
     S.add(bd); this.board = bd; this.face = face;
     // 2. 깃발
-    this.flags = SG().sign.flags.map((word, i) => {
+    this.flags = [].map((word, i) => { // 깃발 없음
       const g = new T.Group(), f = sheet(2.1, 6, 210, 600), k = f.g, bg = ['#a32b20', '#1f4a5c', '#1f4a5c', '#a32b20'][i];
       k.fillStyle = '#e8c46a'; k.fillRect(0, 0, 210, 600); k.fillStyle = bg; k.fillRect(12, 12, 186, 576);
       f.word = () => { k.fillStyle = bg; k.fillRect(12, 12, 186, 576); k.fillStyle = '#fff6e0'; k.textAlign = 'center'; k.textBaseline = 'middle'; const n = word.length, per = Math.ceil(n / 2), gap = 150 * Math.min(1, 3 / per), step = 540 / n, size = Math.min(140, step * .86); k.font = `700 ${size}px 'Gowun Batang','Noto Serif KR',serif`; if (n > 4) { k.font = `700 ${Math.min(90, gap * .7)}px 'Gowun Batang','Noto Serif KR',serif`; [word.slice(0, per), word.slice(per)].forEach((w, c) => [...w].forEach((q, j) => k.fillText(q, 59 + c * 92, 150 + gap * j))); } else [...word].forEach((q, j) => k.fillText(q, 105, 34 + step * (j + .5))); f.t.needsUpdate = true; };
