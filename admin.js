@@ -1,17 +1,17 @@
-var SH='',SNAME='',SIGN=null,TOK='',ROLE='',D=null,tab='',timer,tt,waitN=0,seatN=0;
+var SH='',SNAME='',TOK='',ROLE='',D=null,tab='',timer,tt,waitN=0,seatN=0;
 var ERR={closed:'지금은 이용할 수 없는 매장입니다.',short:'8자 이상으로 정해 주세요.',pw:'비밀번호가 틀렸습니다.',nopw:'사장 비밀번호가 없습니다.',locked:'여러 번 틀려 10분간 잠겼습니다.',pin:'직원 번호가 틀렸습니다.',nopin:'직원 번호가 아직 없습니다. 사장 로그인 후 설정에서 정해 주세요.',closed2:'',pending:'가입 승인을 기다리는 중입니다.',stopped:'이용이 중지된 매장입니다.',sign:'글씨를 확인해 주세요. 빈칸 없이 적어 주세요.',
  sum:'확률 합계가 100이어야 합니다.',prizes:'상품 이름과 숫자를 확인해 주세요.',pinformat:'숫자 4~8자리로 정해 주세요.',nomember:'등록되지 않은 번호입니다.',invalid:'이미 썼거나 기간이 지난 쿠폰입니다.',sameday:'오늘 받은 쿠폰은 다음 방문부터 쓸 수 있습니다.',oneperday:'이 손님은 오늘 이미 1장을 썼습니다.'};
-var TABS=[['home','현황',1],['wait','웨이팅',0],['coupon','쿠폰',0],['member','손님',1],['sign','광고판',1],['set','설정',1]];
+var TABS=[['home','현황',1],['wait','웨이팅',0],['coupon','쿠폰',0],['member','손님',1],['set','설정',1]];
 function toast(t){var e=$('toast');e.textContent=t;e.hidden=false;clearTimeout(tt);tt=setTimeout(function(){e.hidden=true;},3500);}
 function net(){toast('연결이 안 됩니다.');return {};}
 function keep(){try{sessionStorage.removeItem('sm');sessionStorage.removeItem('smhq');localStorage.removeItem('smstaff');if(TOK){if(ROLE==='staff')localStorage.setItem('smstaff',JSON.stringify([SH,TOK]));else sessionStorage.setItem('sm',JSON.stringify([ROLE,TOK,SH]));}}catch(e){}}
-function logout(msg){TOK='';ROLE='';D=null;SIGN=null;$('preview').removeAttribute('src');$('qrs').textContent='';$('title').textContent='DB GUESTS 매장 관리';keep();clearInterval(timer);$('nav').hidden=true;$('out').hidden=true;$('login').hidden=false;
+function logout(msg){TOK='';ROLE='';D=null;$('qrs').textContent='';$('title').textContent='DB GUESTS 매장 관리';keep();clearInterval(timer);$('nav').hidden=true;$('out').hidden=true;$('login').hidden=false;
  TABS.forEach(function(t){$(t[0]).hidden=true;});['wlist','mlist','cbox','stats'].forEach(function(i){$(i).textContent='';});if(msg)toast(msg);}
 function admin(action,data){return rpc('ev_admin',{p_token:TOK,p_action:action,p_data:data||{}}).then(function(j){
  if(j.error==='login')logout('다시 로그인해 주세요.');else if(!j.ok)toast(ERR[j.error]||'처리하지 못했습니다.');return j;}).catch(net);}
 function show(id){tab=id;TABS.forEach(function(t){$(t[0]).hidden=t[0]!==id;});
  Array.prototype.forEach.call($('nav').children,function(b){b.className=b.dataset.t===id?'on':'';});window.scrollTo(0,0);
- if(ROLE==='owner'&&(id==='home'||id==='member'))load();if(id==='wait')waiting();if(id==='sign')signTab();}
+ if(ROLE==='owner'&&(id==='home'||id==='member'))load();if(id==='wait')waiting();if(id==='set')qrs();}
 function enter(){$('login').hidden=true;$('out').hidden=false;var n=$('nav');n.hidden=false;n.textContent='';
  TABS.forEach(function(t){if(t[2]&&ROLE!=='owner')return;var b=el('button',t[1]);b.dataset.t=t[0];b.onclick=function(){show(t[0]);};n.appendChild(b);});
  clearInterval(timer);seen=null;timer=setInterval(function(){waiting();},5000);
@@ -51,7 +51,7 @@ function stats(){if(!D)return;var s=D.stats,g=$('stats');g.textContent='';
  var l=lastBackup(),todo=[];if(!l||Date.now()-new Date(l)>7*864e5)todo.push('⚠ 백업한 지 일주일이 넘었거나 아직 없습니다 (설정 → 백업).');if(!D.has_pin)todo.push('⚠ 직원 번호를 정해 주세요.');
  $('todo').textContent=todo.join(' ');$('lastbk').textContent='이 기기의 마지막 백업: '+(l?new Date(l).toLocaleDateString('ko-KR'):'없음');}
 function render(j,fill){D=j;stats();members();name(j.shop.name);$('mailnow').textContent=j.shop.email?'연결된 이메일: '+j.shop.email:'아직 없습니다. 연결하면 비밀번호를 잊어도 찾을 수 있습니다.';
- if(!SIGN){SIGN=j.shop;signFields();if(tab==='sign')signTab();}
+ 
  if(!fill&&tab==='set')return;$('video').value=j.video_url;var p=$('prizes');p.textContent='';
  j.prizes.forEach(function(x){var tr=el('tr');[['text',x.name],['number',x.pct],['number',x.cap||0]].forEach(function(f){var td=el('td'),i=el('input');i.type=f[0];i.value=f[1];if(f[0]==='number'){i.step='any';i.min='0';}i.style.cssText='font-size:15px;padding:6px';td.appendChild(i);tr.appendChild(td);});p.appendChild(tr);});}
 function members(){if(!D)return;var q=$('q').value.trim(),n=digits(q),only=$('only').checked,reg=$('reg').checked,l=$('mlist');l.textContent='';
@@ -109,26 +109,19 @@ $('inStaff').onclick=function(){var v=sid(),p=$('pw').value;if(!v)return;rpc('ev
  TOK=p;SH=v;ROLE='staff';$('pw').value='';keep();links();name(j.shop);enter();}).catch(net);};
 
 /* 가입·비밀번호 찾기 */
+var jregion=regionPick($('jsido'),$('jsigun'));opts($('jcat'),CATS,'업종 선택');
 var mode='register';
 function acct(m){mode=m;$('login').hidden=!!m;$('join').hidden=!m;if(!m)return;var r=m==='register';$('jtitle').textContent=r?'새 매장 가입':'비밀번호 찾기';$('jnew').hidden=$('jagree').hidden=!r;$('jdo').textContent=r?'가입 신청':'비밀번호 바꾸기';}
 $('goJoin').onclick=function(){acct('register');};$('goReset').onclick=function(){acct('reset');};$('jback').onclick=function(){acct('');$('login').hidden=false;};
 function code(btn,email,purpose){btn.disabled=true;sendCode(email,purpose).then(function(j){btn.disabled=false;toast(j.ok?'메일을 확인해 주세요. 안 보이면 스팸함도 봐 주세요.':AERR[j.error]||'보내지 못했습니다.');}).catch(function(){btn.disabled=false;net();});}
 $('jsend').onclick=function(){code(this,$('jemail').value,mode);};
 $('jdo').onclick=function(){if(mode==='register'&&!$('jok').checked){toast('동의에 체크해 주세요.');return;}
- var r=mode==='register',a={p_email:$('jemail').value,p_otp:$('jotp').value,p_pw:$('jpw').value};if(r){a.p_code=$('jcode').value;a.p_name=$('jname').value;a.p_phone=$('jphone').value;}
+ var r=mode==='register',a={p_email:$('jemail').value,p_otp:$('jotp').value,p_pw:$('jpw').value};if(r){a.p_code=$('jcode').value;a.p_name=$('jname').value;a.p_phone=$('jphone').value;a.p_region=jregion();a.p_category=$('jcat').value;}
  rpc(r?'dg_register':'dg_reset',a).then(function(j){if(!j.ok){toast(AERR[j.error]||'처리하지 못했습니다.');return;}
   $('sid').value=r?j.code:$('jemail').value;$('jpw').value=$('jotp').value='';acct('');$('login').hidden=false;toast(r?'가입 신청했습니다. 본사 승인 후 로그인할 수 있습니다.':'비밀번호를 바꿨습니다.');}).catch(net);};
 $('csend').onclick=function(){code(this,$('cemail').value,'claim');};
 $('cdo').onclick=function(){rpc('dg_claim',{p_token:TOK,p_email:$('cemail').value,p_otp:$('cotp').value}).then(function(j){if(!j.ok){toast(AERR[j.error]||'처리하지 못했습니다.');return;}$('cotp').value='';toast('이메일을 연결했습니다.');load();}).catch(net);};
 
-/* 광고판 (우리 가게 3D 세상) */
-var F=[['name','간판 가게 이름',12],['ribbon','간판 작은 글씨 (예: 국밥 전문점)',24],['f0','깃발 1',8],['f1','깃발 2',8],['f2','깃발 3',8]];
-function signFields(){var box=$('sfields');box.textContent='';$('snote').textContent=SH==='sura1me'?'수라일미 전용 네온 간판은 이름과 작은 글씨를 처음 그대로 두면 유지되고, 바꾸면 일반 간판으로 바뀝니다.':'';F.forEach(function(f){var k=f[0],l=el('label',f[1]),i=el('input');i.id='s_'+k;i.maxLength=f[2];i.value=k==='name'?SIGN.name:k.charAt(0)==='f'&&k.length===2?SIGN.sign.flags[k.charAt(1)]:SIGN.sign[k];l.appendChild(i);box.appendChild(l);});}
-function draft(){function v(k){return $('s_'+k).value.trim();}return{code:SH,name:v('name'),sign:{line1:SIGN.sign.line1,line2:SIGN.sign.line2,line3:SIGN.sign.line3,button:SIGN.sign.button,ribbon:v('ribbon'),flags:[v('f0'),v('f1'),v('f2')]}};}
-function preview(){if(!SIGN)return;var f=$('preview'),n=f.cloneNode(false);n.src='event/'+(q()||'?s=sura1me')+'#draft='+encodeURIComponent(JSON.stringify(draft()));f.parentNode.replaceChild(n,f);}
-function signTab(){if(!SIGN)return;if(!$('preview').getAttribute('src'))preview();qrs();}
-$('seeit').onclick=preview;
-$('ssave').onclick=function(){var d=draft();admin('sign',{name:d.name,sign:d.sign}).then(function(j){if(j.ok){SIGN=j.shop;render(j);preview();toast('저장했습니다. 손님 화면에 바로 적용됩니다.');}});};
 function qrs(){var box=$('qrs');if(box.firstChild)return;var base=location.href.replace(/[^\/]*([?#].*)?$/,'');
  [['웨이팅 접수 QR',base+q()],['3D 광고판·룰렛 QR',base+'event/'+q()]].forEach(function(x){var c=qrcode(0,'M');c.addData(x[1]);c.make();var im=el('img');im.src=c.createDataURL(8,32);im.alt=x[0];var a=el('a',x[1]);a.href=x[1];box.appendChild(el('b',x[0]));box.appendChild(im);box.appendChild(a);});
  box.appendChild(el('p','QR 그림을 길게 눌러 저장한 뒤 인쇄하세요.','small'));}

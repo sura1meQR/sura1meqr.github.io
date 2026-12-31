@@ -498,7 +498,10 @@ void main(){ vec3 b = position * uBox, w = vec3(.9 + aR.x * .5, -(1.5 + aR.y * 1
       const R = new T.Vector3(e[0], e[1], e[2]), U = new T.Vector3(e[4], e[5], e[6]), F = new T.Vector3(-e[8], -e[9], -e[10]);
       // sx, sy: 화면에서의 가운데 자리(0~1), wide: 화면 폭에서 차지하는 비율, tallest: 화면 높이에서의 한도
       const put = (o, sx, sy, wide, tallest, ow, oh, cx, cy) => { if (!o) return; const s = Math.min(wide * W / ow, tallest * H / oh); o.quaternion.copy(C.quaternion); o.scale.setScalar(s); o.position.copy(C.position).addScaledVector(F, D).addScaledVector(R, (sx - .5) * W - cx * s).addScaledVector(U, (.5 - sy) * H - cy * s); };
+      // 세로 화면은 옆이 좁으니 이웃 간판을 궁궐 위 하늘에 띄운다
+      if (C.aspect < 1.25) put(this.adSign, .5, tall ? .25 : .13, tall ? .64 : .42, .19, 10.6, 4.55, 0, 0);
     }
+    if (this.adSign && !(far && this.C.aspect < 1.25)) { this.adSign.quaternion.identity(); this.adSign.position.set(17.3, 8.9, 38.2); this.adSign.scale.setScalar(tall ? 1.5 : 1.4); }
     const sg = this.signG; if (sg) { sg.updateMatrixWorld(true); if (this.lit) this.neons.forEach(([o], i) => { this.lit[i].o.matrix.copy(o.matrixWorld); this.lit[i].o.visible = sg.visible; this.lit[i].o.matrixWorldNeedsUpdate = true; }); }
   }
   // 화면 모양에 맞춰 자리를 잡는다: 세로 화면은 앞 눈밭을 크게 쓴다
@@ -506,6 +509,7 @@ void main(){ vec3 b = position * uBox, w = vec3(.9 + aR.x * .5, -(1.5 + aR.y * 1
     if (!this.board) return; const tall = this.C.aspect < .9, camZ = 2 + 95 * Math.pow(Math.max(1, 1.35 / this.C.aspect * .3057 / Math.tan(this.C.fov * Math.PI / 360)), .8);
     const at = (o, x, y, z, s) => { o.position.set(x, y, z); o.scale.setScalar(s); };
     const sg = this.signG; if (sg) { sg.position.set(-17.3, 8.9, 38.2); sg.scale.setScalar(tall ? 1.5 : 1.6); this.signLamp.position.set(sg.position.x + 1.6, sg.position.y, sg.position.z + 1.6); }
+    if (this.adSign) at(this.adSign, 17.3, 8.9, 38.2, tall ? 1.5 : 1.4);
     this.flags.forEach((q, i) => at(q.g, [3.8, 6.9, 10][i], 0, 65, .66));
     // 세로 화면은 장면을 조금 내려 위아래 가운데에 놓는다
     const vw = this.cv.clientWidth, vh = this.cv.clientHeight; if (tall && vw && vh) this.C.setViewOffset(vw, vh, -.06 * vw, -.1 * vh, vw, vh); else if (vw && vh && this.C.aspect < 1.25) this.C.setViewOffset(vw, vh, -.035 * vw, 0, vw, vh); else this.C.clearViewOffset(); this.C.updateProjectionMatrix();
@@ -530,6 +534,16 @@ void main(){ vec3 b = position * uBox, w = vec3(.9 + aR.x * .5, -(1.5 + aR.y * 1
     const cl = (v, m) => Math.max(0, Math.min(m, v)), xs = P.map((p) => cl((p.x + 1) / 2 * w, w)), ys = P.map((p) => cl((1 - p.y) / 2 * h, h)), l = Math.min(...xs), top = Math.min(...ys), W = Math.max(...xs) - l, H = Math.max(...ys) - top;
     const front = b.visible && P.every((p) => p.z < 1) && W > 4 && H > 4 && Math.max(...P.map((p) => p.x)) - Math.min(...P.map((p) => p.x)) < 2.4;
     Object.assign(a.style, { display: front ? 'block' : 'none', left: l + 'px', top: top + 'px', width: W + 'px', height: H + 'px' });
+  }
+  // 오늘의 이웃 가게: 같은 시·군의 다른 업종 매장 (본사 간판 반대편)
+  neighbor(T) {
+    const ad = window.SIGN && window.SIGN.ad; if (!ad || !ad.name) return;
+    const c = document.createElement('canvas'); c.width = 1024; c.height = 440; const t = new T.CanvasTexture(c); t.encoding = T.sRGBEncoding; t.anisotropy = 8;
+    const draw = () => { const k = c.getContext('2d'); k.textAlign = 'center'; k.textBaseline = 'middle'; k.fillStyle = '#e8c46a'; k.fillRect(0, 0, 1024, 440); k.fillStyle = '#1f4a5c'; k.fillRect(16, 16, 992, 408);
+      const line = (s, y, size, col) => { let n = size; do { k.font = `700 ${n}px 'Gowun Batang','Noto Serif KR',serif`; n -= 4; } while (n > 20 && k.measureText(s).width > 930); k.fillStyle = col; k.fillText(s, 512, y); };
+      line('오늘의 이웃 가게', 92, 76, '#ffd84a'); line(ad.name, 236, 190, '#ffffff'); line(ad.small || ad.category, 372, 66, '#e6f0ff'); t.needsUpdate = true; };
+    draw(); if (document.fonts) document.fonts.load("700 40px 'Gowun Batang'", '오늘의 이웃 가게' + ad.name + (ad.small || ad.category)).then(() => { if (!this.dead) { draw(); this.paint(); } }).catch(() => {});
+    const o = new T.Mesh(new T.PlaneGeometry(10.6, 4.55), new T.MeshBasicMaterial({ map: t, toneMapped: false, fog: false, side: T.DoubleSide })); o.raycast = () => {}; this.S.add(o); this.adSign = o;
   }
   // 가게 간판: 사진에서 딴 글씨 윤곽을 입체 네온으로 세운다
   // 다른 매장: 가게 이름을 네온 글씨로
@@ -945,7 +959,7 @@ gl_FragColor.rgb = mix(gl_FragColor.rgb, ik, smoothstep(.3, 5., H));`);
     // 현판 (오른쪽에서 왼쪽으로 읽는 옛 가로쓰기)
     const sign = (txt, x, y, z, w, h) => { const c = document.createElement('canvas'); c.width = 460; c.height = 190; const k = c.getContext('2d'); k.fillStyle = '#16181a'; k.fillRect(0, 0, 460, 190); k.fillStyle = '#e0b95c'; k.font = "700 132px 'Gowun Batang','Noto Serif KR','Noto Serif CJK KR',serif"; k.textAlign = 'center'; k.textBaseline = 'middle'; [...txt].forEach((q, i) => k.fillText(q, 84 + i * 146, 102)); const t = new T.CanvasTexture(c); t.encoding = T.sRGBEncoding; t.anisotropy = 8; const o = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshStandardMaterial({ map: t, roughness: .7, emissiveMap: t, emissive: 0xffffff, emissiveIntensity: .3 })); o.position.set(x, y, z); S.add(o); };
     sign('殿政勤', 0, 18, 6.48, 4.4, 1.82);
-    this.neon(T, KX, 5.55, KZ + 5.95);
+    this.neon(T, KX, 5.55, KZ + 5.95); this.neighbor(T);
     if (SG().code === 'sura1me') this.sacks(T); this.promo(T);
     // 산자락 안개
     const mc = document.createElement('canvas'); mc.width = 256; mc.height = 128; const q = mc.getContext('2d'); q.scale(1, .5); const rg = q.createRadialGradient(128, 128, 0, 128, 128, 128); rg.addColorStop(0, 'rgba(255,255,255,.85)'); rg.addColorStop(.5, 'rgba(255,255,255,.38)'); rg.addColorStop(1, 'rgba(255,255,255,0)'); q.fillStyle = rg; q.fillRect(0, 0, 256, 256);
