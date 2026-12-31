@@ -23,14 +23,17 @@ header button{height:40px;font-size:14px}
 .nums{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center;font-size:12px;color:#5b6777;margin:14px 0}
 .nums div{background:#f2f5f9;border-radius:10px;padding:8px 2px}
 .nums b{display:block;font-size:22px;line-height:1.3;color:#1f2b39}
-.fields{display:grid;grid-template-columns:190px 1fr;gap:8px}
-.fields label{display:block;min-width:0;font-size:13px;color:#5b6777}
-.fields input{margin-top:4px}
+.switch,button.switch{display:flex;align-items:center;gap:12px;width:100%;height:54px;margin:0 0 8px;background:#fdeeea;border:1px solid #e3a99c;color:#a3321a;font-size:16px}
+.switch i{position:relative;width:52px;height:30px;border-radius:15px;background:#b7bfca;flex:none}
+.switch i::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff}
+button.switch.on{background:#eaf5ec;border-color:#a8cfb0;color:#1f6b35}.switch.on i{background:#2f7d4f}.switch.on i::after{left:25px}
+.memo{display:flex;gap:8px}.memo input{flex:1;min-width:0}.memo button{flex:none}
+.card.off{border:3px solid #c0492f}
 .acts{display:grid;grid-template-columns:2fr 1fr;gap:8px;margin-top:10px}
 .links{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px;padding-top:14px;border-top:1px solid #e6ebf2}
 .links a{display:flex;align-items:center;justify-content:center;height:42px;border-radius:10px;background:#eef2f7;color:#1f2b39;font-size:14px;font-weight:700;text-decoration:none;white-space:nowrap}
 .toast{position:fixed;left:16px;right:16px;bottom:20px;margin:auto;max-width:600px;background:#2b1d12;color:#fff;border-radius:12px;padding:12px;text-align:center}
-@media (max-width:520px){.fields{grid-template-columns:1fr}.card{padding:16px}header h1{font-size:19px}}
+@media (max-width:520px){.card{padding:16px}header h1{font-size:19px}}
 </style></head><body><div class="wrap">
 <header><h1>DB GUESTS 본사</h1><div class="tools"><button class="sub" id="reload" hidden>새로고침</button><button class="sub" id="out" hidden>로그아웃</button></div></header>
 <div class="card form" id="login"><h2>본사 로그인</h2><input id="email" type="email" placeholder="이메일" autocomplete="email"><input id="pw" type="password" placeholder="본사 비밀번호" autocomplete="current-password"><button class="wide" id="in">로그인</button><button class="sub wide" id="first">처음 설정 · 비밀번호 다시 만들기</button></div>
@@ -40,7 +43,7 @@ header button{height:40px;font-size:14px}
 <script src="event/common.js?v=3"></script>
 <script src="skin/account.js"></script>
 <script>
-var TOK='',tt,NAMES={pending:'승인 대기',active:'이용 중',stopped:'중지'};
+var TOK='',tt,NAMES={pending:'승인 대기',active:'이용 중',stopped:'꺼짐'};
 try{TOK=sessionStorage.getItem('dghq')||'';}catch(e){}
 function toast(m){var t=$('toast');t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(function(){t.hidden=true;},4000);}
 function net(){toast('연결이 안 됩니다. 잠시 후 다시 해 주세요.');}
@@ -59,11 +62,12 @@ function draw(shops){var L=$('list');L.textContent='';var p=shops.filter(functio
   c.appendChild(el('p','매장 코드 '+s.code+' · 가입 '+s.joined,'info'));c.appendChild(el('p',(s.email||'이메일 미연결')+(s.phone?' · '+s.phone:''),'info'));
   var n=el('div','','nums');[['손님',s.members],['이달 룰렛',s.month],['이달 사용',s.used],['오늘 웨이팅',s.waiting]].forEach(function(x){var d=el('div',x[0]);d.appendChild(el('b',x[1]));n.appendChild(d);});c.appendChild(n);
   if(s.status==='pending'){var a=el('div','','acts');btn(a,'승인','',function(){if(confirm(s.name+' 가입을 승인할까요?'))hq('approve',s.code);});btn(a,'거절','sub',function(){if(confirm(s.name+' 신청을 지울까요?'))hq('reject',s.code);});c.appendChild(a);}
-  else{var f=el('div','','fields'),l1=el('label','이용 만료일'),l2=el('label','메모'),d=el('input');d.type='date';d.value=s.paid_until||'';var m=el('input');m.value=s.memo||'';m.maxLength=300;m.placeholder='메모 (계약 내용 등)';l1.appendChild(d);l2.appendChild(m);f.appendChild(l1);f.appendChild(l2);c.appendChild(f);
-   var b=el('div','','acts');btn(b,'메모·날짜 저장','',function(){hq('memo',s.code,{memo:m.value,paid_until:d.value}).then(function(j){if(j&&j.ok)toast('저장했습니다.');});});
-   btn(b,s.status==='active'?'이용 중지':'다시 사용','sub',function(){var on=s.status!=='active';if(confirm(s.name+(on?' 이용을 다시 열까요?':' 이용을 중지할까요? 손님 화면도 닫힙니다.')))hq(on?'approve':'stop',s.code);});c.appendChild(b);
+  else{var on=s.status==='active';if(!on)c.className+=' off';
+   var sw=el('button','','switch'+(on?' on':''));sw.setAttribute('role','switch');sw.setAttribute('aria-checked',on);sw.appendChild(el('i'));sw.appendChild(el('span',on?'서비스 켜짐':'서비스 꺼짐 (차단 중)'));
+   sw.onclick=function(){if(confirm(s.name+(on?' 서비스를 끌까요?\n손님 QR·룰렛·쿠폰·웨이팅·TV와 매장 로그인이 모두 막힙니다.':' 서비스를 다시 켤까요?')))hq(on?'stop':'approve',s.code);};c.appendChild(sw);
+   var f=el('div','','memo'),m=el('input');m.value=s.memo||'';m.maxLength=300;m.placeholder='메모 (계약·입금 내용 등)';f.appendChild(m);btn(f,'메모 저장','sub',function(){hq('memo',s.code,{memo:m.value}).then(function(j){if(j&&j.ok)toast('저장했습니다.');});});c.appendChild(f);
    var q=s.code==='sura1me'?'':'?s='+s.code,l=el('div','','links');
-   if(s.status==='active'){var go=el('button','이 매장 관리 · 손님·쿠폰','go');go.onclick=function(){enter(s.code,go);};c.insertBefore(go,c.querySelector('.fields'));}[['웨이팅','./'],['3D·룰렛','event/'],['TV','tv.html']].forEach(function(x){var k=el('a',x[0]);k.href=x[1]+q;k.target='_blank';l.appendChild(k);});c.appendChild(l);}
+   if(s.status==='active'){var go=el('button','이 매장 관리 · 손님·쿠폰','go');go.onclick=function(){enter(s.code,go);};c.insertBefore(go,c.querySelector('.switch'));}[['웨이팅','./'],['3D·룰렛','event/'],['TV','tv.html']].forEach(function(x){var k=el('a',x[0]);k.href=x[1]+q;k.target='_blank';l.appendChild(k);});c.appendChild(l);}
   L.appendChild(c);});}
 $('in').onclick=function(){rpc('dg_hq_login',{p_email:$('email').value,p_pw:$('pw').value}).then(function(j){if(!j.ok){toast(AERR[j.error]||'로그인하지 못했습니다.');return;}TOK=j.token;$('pw').value='';keep();hq('list');}).catch(net);};
 $('first').onclick=function(){view('setup');};$('sback').onclick=function(){view('login');};
