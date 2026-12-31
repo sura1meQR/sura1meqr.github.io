@@ -546,16 +546,39 @@ void main(){ vec3 b = position * uBox, w = vec3(.9 + aR.x * .5, -(1.5 + aR.y * 1
     const tag = new T.Mesh(new T.PlaneGeometry(5.6, 1.05), new T.MeshBasicMaterial({ map: t, toneMapped: false, fog: false, side: T.DoubleSide })); tag.position.set(0, 2.05, .2); tag.raycast = () => {}; this.adSign.add(tag);
   }
   // 가게 간판: 사진에서 딴 글씨 윤곽을 입체 네온으로 세운다
-  // 다른 매장: 가게 이름을 네온 글씨로
-  textSign(T, g, x, y, z, q) {
-    const plane = (w, h, cw, ch, blur, pz, op, add) => { const c = document.createElement('canvas'); c.width = cw; c.height = ch; const t = new T.CanvasTexture(c); t.encoding = T.sRGBEncoding; t.anisotropy = 8;
-      const draw = () => { const k = c.getContext('2d'), name = q.name, sm = q.ribbon, h = add ? ch * .6 : ch, y0 = (ch - h) / 2; let n = h * .58; k.clearRect(0, 0, cw, ch); k.textAlign = 'center'; k.textBaseline = 'middle';
-        const fit = (t, size) => { n = size; do { k.font = `700 ${n}px 'Gowun Batang','Noto Serif KR',serif`; n -= 2; } while (n > 12 && k.measureText(t).width > cw * (add ? .76 : .92)); };
-        if (blur) { k.shadowColor = '#ffb300'; k.shadowBlur = blur; } const both = () => { fit(sm, h * .2); k.fillStyle = '#e6f0ff'; k.fillText(sm, cw / 2, y0 + h * .2); fit(name, h * .58); k.fillStyle = '#ffdf1c'; k.fillText(name, cw / 2, y0 + h * .66); }; both(); if (blur) { both(); both(); } t.needsUpdate = true; };
-      draw(); if (document.fonts) document.fonts.load("700 40px 'Gowun Batang'", q.name + q.ribbon).then(() => { if (!this.dead) { draw(); this.paint(); } }).catch(() => {});
-      const o = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ map: t, transparent: true, blending: add ? T.AdditiveBlending : T.NormalBlending, depthWrite: false, toneMapped: false, fog: false, opacity: op, side: T.DoubleSide })); o.position.z = pz; o.userData.op = op; o.raycast = () => {}; g.add(o); return o; };
-    plane(10.6, 2.65, 1024, 256, 0, .12, 1, false);
-    this.halos = [plane(13.2, 4.4, 1536, 512, 40, .03, 1, true), plane(13.2, 4.4, 1536, 512, 24, .2, .14, true)]; this.neons = [];
+  // 다른 매장 간판: 수라일미 간판과 같은 구성 — 왼쪽 흰 작은 글씨, 지붕 선 아래 노란 손글씨 네온, 빨간 도장
+  textSign(T, g, x, y, z, sh, roof) {
+    const W = 1536, H = 512, U = W / 13.2, X = (v) => W / 2 + v * U, Y = (v) => H / 2 - v * U;
+    const canvas = (w, h) => { const c = document.createElement('canvas'); c.width = w || W; c.height = h || H; return c; };
+    const face = canvas(), k = face.getContext('2d'), name = (sh.name || '').trim(), small = (sh.ribbon || '').replace(name, '').trim();
+    const PEN = "'DGPen','DGPenEn','Nanum Pen Script',cursive", SER = "'Gowun Batang','Noto Serif KR',serif";
+    // 글자가 실제로 차지하는 크기를 재서 칸(가운데 cx, cy, 폭 w, 높이 h)에 꽉 맞춘다
+    const put = (text, font, cx, cy, w, h, col, edge, sx) => { k.textAlign = 'left'; k.textBaseline = 'alphabetic'; k.lineJoin = k.lineCap = 'round'; k.font = font(200);
+      const m = k.measureText(text), tw = m.actualBoundingBoxLeft + m.actualBoundingBoxRight, th = m.actualBoundingBoxAscent + m.actualBoundingBoxDescent, s = Math.min(w * U / tw, h * U / th), stretch = Math.min(sx, w * U / (tw * s));
+      k.save(); k.translate(X(cx), Y(cy)); k.scale(stretch, 1); k.font = font(200 * s); const n = k.measureText(text), dx = (n.actualBoundingBoxLeft - n.actualBoundingBoxRight) / 2, dy = (n.actualBoundingBoxAscent - n.actualBoundingBoxDescent) / 2;
+      k.fillStyle = col; k.fillText(text, dx, dy); if (edge) { k.strokeStyle = col; k.lineWidth = edge; k.strokeText(text, dx, dy); } k.restore(); };
+    const R = .3, sealx = 4.5, sealy = -.44, ch = Array.from(name.replace(/\s/g, '')).slice(0, 4), x0 = X(sealx - R), y0 = Y(sealy + R), d = 2 * R * U;
+    const draw = () => {
+      k.clearRect(0, 0, W, H);
+      if (small) put(small, (n) => `700 ${n}px ${SER}`, -3.15, -.42, 3.6, .62, '#ffffff', 1, 1);
+      put(name, (n) => `400 ${n}px ${PEN}`, 1.9, -.42, 4.2, 1.5, '#ffdf1c', 3, 1.35);
+      k.save(); k.translate(W / 2, H / 2); k.scale(U, -U); k.fillStyle = k.strokeStyle = '#ffdf1c'; k.lineWidth = .025; const line = new Path2D(roof); k.fill(line, 'nonzero'); k.stroke(line); k.restore();
+      // 도장: 이름 앞 네 글자
+      const r = .07 * U; k.fillStyle = '#e8202e'; k.beginPath(); k.moveTo(x0 + r, y0); k.arcTo(x0 + d, y0, x0 + d, y0 + d, r); k.arcTo(x0 + d, y0 + d, x0, y0 + d, r); k.arcTo(x0, y0 + d, x0, y0, r); k.arcTo(x0, y0, x0 + d, y0, r); k.fill();
+      k.fillStyle = '#ffffff'; k.textAlign = 'center'; k.textBaseline = 'middle'; k.font = `700 ${d * .42}px ${SER}`; ch.forEach((t, i) => k.fillText(t, x0 + d * (ch.length < 3 ? .5 : .28 + .44 * (i % 2)), y0 + d * (ch.length < 3 ? .3 + .42 * i : .29 + .44 * (i >> 1))));
+    };
+    // 번지는 빛: 노랑은 주황빛, 흰 글씨는 푸른빛, 도장은 붉은빛
+    const glow = canvas(), gq = glow.getContext('2d'), tint = canvas(), tq = tint.getContext('2d');
+    const light = () => { tq.globalCompositeOperation = 'source-over'; tq.clearRect(0, 0, W, H); tq.drawImage(face, 0, 0); tq.globalCompositeOperation = 'source-atop'; tq.fillStyle = '#ffb300'; tq.fillRect(X(-1.2), 0, W, H); tq.fillStyle = '#8fbcff'; tq.fillRect(0, 0, X(-1.2), H); tq.fillStyle = '#ff2030'; tq.fillRect(x0, y0, d, d);
+      gq.clearRect(0, 0, W, H); gq.globalCompositeOperation = 'lighter'; gq.imageSmoothingQuality = 'high'; for (const [n, a] of [[4, .7], [8, .8], [18, .8]]) { const sm = canvas(W / n | 0, H / n | 0); sm.getContext('2d').drawImage(tint, 0, 0, sm.width, sm.height); gq.globalAlpha = a; gq.drawImage(sm, 0, 0, W, H); } gq.globalAlpha = 1; };
+    draw(); light();
+    const tex = (c) => { const t = new T.CanvasTexture(c); t.encoding = T.sRGBEncoding; t.anisotropy = 8; return t; }, ft = tex(face), gt = tex(glow);
+    if (document.fonts) document.fonts.load("700 40px 'Gowun Batang'", name + small).then(() => { if (!this.dead) { draw(); light(); ft.needsUpdate = gt.needsUpdate = true; this.paint(); } }).catch(() => {});
+    const plane = (pz, m, order) => { const o = new T.Mesh(new T.PlaneGeometry(13.2, 4.4), m); o.position.z = pz; o.renderOrder = order; o.raycast = () => {}; g.add(o); return o; };
+    const flatm = (col) => new T.MeshBasicMaterial({ map: ft, color: col, transparent: true, depthWrite: false, toneMapped: false, fog: false });
+    [.03, .06, .09].forEach((pz, i) => plane(pz, flatm(0x9a7430), i + 1)); plane(.13, flatm(0xffffff), 4);
+    const halo = plane(.17, new T.MeshBasicMaterial({ map: gt, transparent: true, blending: T.AdditiveBlending, depthWrite: false, toneMapped: false, fog: false, opacity: 0 }), 5); halo.userData.op = .8; halo.userData.full = true;
+    this.halos = [halo]; this.neons = [];
     g.position.set(x, y, z); g.rotation.x = .05; this.S.add(g); this.signG = g;
     const lamp = new T.PointLight(0xffc040, 0, 16, 1.5); lamp.position.set(x + 1.6, y, z + 1.6); this.S.add(lamp); this.signLamp = lamp;
   }
@@ -589,7 +612,7 @@ void main(){ vec3 b = position * uBox, w = vec3(.9 + aR.x * .5, -(1.5 + aR.y * 1
     bx(10.9, 2.86, .1, 0, 0, -.12, wood); const n = 52, bars = new T.InstancedMesh(new T.BoxGeometry(.11, 2.8, .07), slat, n), M = new T.Matrix4(); for (let i = 0; i < n; i++) bars.setMatrixAt(i, M.makeTranslation(-5.35 + 10.7 * i / (n - 1), 0, -.04)); bars.receiveShadow = true; g.add(bars);
     for (const q of [1.4, -1.4]) bx(11, .12, .22, 0, q, -.06, wood); for (const q of [-5.45, 5.45]) bx(.12, 2.92, .22, q, 0, -.06, wood); for (const q of [-4.2, 0, 4.2]) { const o = bx(.1, .1, 2.1, q, .55, -1.1, wood); o.rotation.x = -.12; }
     if (sh.img) { this.letters(T, g, sh.img); g.position.set(x, y, z); g.rotation.x = .05; this.S.add(g); this.signG = g; const l = new T.PointLight(0xffc040, 0, 16, 1.5); l.position.set(x + 1.6, y, z + 1.6); this.S.add(l); this.signLamp = l; return; }
-    if (sh.code !== 'sura1me' || sh.name !== DEF.name || sh.ribbon !== DEF.sign.ribbon) { this.textSign(T, g, x, y, z, sh); return; }
+    if (sh.code !== 'sura1me' || sh.name !== DEF.name || sh.ribbon !== DEF.sign.ribbon) { this.textSign(T, g, x, y, z, sh, 'M' + D.ye.split('M').filter(Boolean)[11]); return; }
     const yeM = word(D.ye, 0xffdf1c, 0xd98a00, .05, .13), whM = word(D.wh, 0xffffff, 0xa9c8e8, .05, .11);
     const rx = 4.4423, ry = -0.4167, R = .26, k = .07, sq = new T.Shape(); sq.moveTo(rx - R + k, ry - R); sq.lineTo(rx + R - k, ry - R); sq.quadraticCurveTo(rx + R, ry - R, rx + R, ry - R + k); sq.lineTo(rx + R, ry + R - k); sq.quadraticCurveTo(rx + R, ry + R, rx + R - k, ry + R); sq.lineTo(rx - R + k, ry + R); sq.quadraticCurveTo(rx - R, ry + R, rx - R, ry + R - k); sq.lineTo(rx - R, ry - R + k); sq.quadraticCurveTo(rx - R, ry - R, rx - R + k, ry - R);
     const st = new T.Mesh(new T.ExtrudeGeometry(sq, { depth: .1, bevelEnabled: false }), [lit(0xe8202e), lit(0x8c0f18)]); st.position.z = .05; g.add(st); word(D.st, 0xffffff, 0xffc9c9, .152, .015);
