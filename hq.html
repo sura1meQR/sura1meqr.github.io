@@ -164,7 +164,7 @@ function render(){var P=$('page'),h=location.hash.slice(1)||'home',code=h.indexO
  var wait=by('pending').length;$('bp').hidden=!wait;$('bp').textContent=wait;
  Array.prototype.forEach.call(document.querySelectorAll('aside a'),function(a){a.className=a.dataset.p===p?'on':'';});
  P.textContent='';
- if(code){var s=SHOPS.filter(function(x){return x.code===code;})[0];P.appendChild(link('← 매장 목록','#shops','back'));if(!s){P.appendChild(el('div','없는 매장입니다.','card'));return;}P.appendChild(detail(s));P.appendChild(bizcard(s));if(s.status!=='pending'){P.appendChild(info(s));P.appendChild(pictures(s));P.appendChild(board(s));}return;}
+ if(code){var s=SHOPS.filter(function(x){return x.code===code;})[0];P.appendChild(link('← 매장 목록','#shops','back'));if(!s){P.appendChild(el('div','없는 매장입니다.','card'));return;}P.appendChild(detail(s));P.appendChild(bizcard(s));if(s.status!=='pending'){P.appendChild(info(s));P.appendChild(pictures(s));}return;}
  if(p==='shops'){P.appendChild(el('h1','매장 목록 '+SHOPS.length+'곳'));var q=el('input');q.id='q';q.type='search';q.placeholder='매장 이름·코드·지역·업종 검색';q.value=find;P.appendChild(q);var box=el('div');P.appendChild(box);
   var show=function(){box.textContent='';var v=find.trim().toLowerCase();box.appendChild(lines(SHOPS.filter(function(s){return !v||(s.name+' '+s.code+' '+s.region+' '+s.category+' '+((s.biz||{}).bizno||'')+' '+((s.biz||{}).addr||'')).toLowerCase().indexOf(v)>=0;}),'찾는 매장이 없습니다.'));};q.oninput=function(){find=q.value;show();};show();return;}
  if(p==='pending'){P.appendChild(el('h1','가입 승인'));P.appendChild(lines(by('pending'),'승인을 기다리는 업체가 없습니다.'));return;}
