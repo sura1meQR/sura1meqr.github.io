@@ -114,7 +114,7 @@ class Component extends DCLogic {
   }
   go(name) { this.setState({ view: name }); if (this.R) this.flyTo(this.V[name], 1400); }
   plant(o) { this.setState(o); requestAnimationFrame(() => { if (this.sprout && !this.dead) { this.sprout(); this.R.shadowMap.needsUpdate = true; this.coverOk = false; if (this.state.snow) { this.coverMap(window.THREE); } this.paint(); } }); }
-  zoom(f) { if (!this.R) return; this.fly = (this.fly || 0) + 1; this.cam.r = Math.max(this.props && this.props.guest ? 62 : 2.4, Math.min(this.props && this.props.guest ? 95 : this.C.aspect < .9 ? 95 : 240, this.cam.r * f)); this.paint(); }
+  zoom(f) { if (!this.R) return; this.fly = (this.fly || 0) + 1; this.cam.r = Math.max(this.props && this.props.guest ? 55 : 2.4, Math.min(this.props && this.props.guest ? 130 : this.C.aspect < .9 ? 95 : 240, this.cam.r * f)); this.paint(); }
   input(cv) {
     const P = new Map(), guest = this.props && this.props.guest; let gap = 0, mid = null, moved = 0, t0 = 0;
     const home = () => { clearTimeout(this.homeT); if (guest) this.homeT = setTimeout(() => { if (!this.dead && !P.size) this.flyTo(this.V['전체'], 1200); }, 5000); };
@@ -125,7 +125,7 @@ class Component extends DCLogic {
     cv.addEventListener('pointerdown', (e) => { clearTimeout(this.homeT); if (e.isPrimary) P.clear(); if (!P.size) { moved = 0; t0 = performance.now(); } else moved = 99; P.set(e.pointerId, [e.clientX, e.clientY]); try { cv.setPointerCapture(e.pointerId); } catch (x) {} gap = 0; mid = null; this.held = true; this.fly = (this.fly || 0) + 1; cv.style.cursor = 'grabbing'; });
     cv.addEventListener('pointermove', (e) => {
       const o = P.get(e.pointerId); if (!o) return; const dx = e.clientX - o[0], dy = e.clientY - o[1]; moved += Math.abs(dx) + Math.abs(dy); P.set(e.pointerId, [e.clientX, e.clientY]);
-      if (P.size === 1) { if (e.buttons === 2 || e.shiftKey) this.slide(dx, dy); else { this.cam.a -= dx * .006; this.cam.p = Math.max(guest ? 1.25 : .12, Math.min(guest ? Math.PI / 2 : 1.56, this.cam.p - dy * .004)); if (guest) this.cam.a = Math.max(-.5, Math.min(.5, this.cam.a)); this.paint(); } }
+      if (P.size === 1) { if (e.buttons === 2 || e.shiftKey) this.slide(dx, dy); else if (!guest) { this.cam.a -= dx * .006; this.cam.p = Math.max(guest ? 1.25 : .12, Math.min(guest ? Math.PI / 2 : 1.56, this.cam.p - dy * .004)); this.paint(); } } // 손님 화면은 정면 고정: 확대·축소만
       else if (P.size === 2) { const [a, b] = [...P.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]), m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; if (gap && d > 20) { this.zoom(Math.max(.85, Math.min(1.18, gap / d))); this.slide(m[0] - mid[0], m[1] - mid[1]); } gap = d; mid = m; }
     });
     const up = (e) => { const one = P.size === 1; P.delete(e.pointerId); gap = 0; mid = null; if (!P.size) this.held = false; cv.style.cursor = 'grab'; home(); if (!guest && one && e.type === 'pointerup' && e.button !== 2 && moved < 8 && performance.now() - t0 < 450) this.tap(e.clientX, e.clientY); };
@@ -982,7 +982,7 @@ gl_FragColor.rgb = mix(gl_FragColor.rgb, ik, smoothstep(.3, 5., H));`);
 
 var DEF = { code: 'sura1me', name: '수라일미', sign: { line1: '수라일미 보리밥 · 솥밥', line2: '꽝 없는 행운 룰렛', line3: '2인 식사권에 도전!', button: '눌러서 룰렛 돌리기 ▶', flags: ['된장', '청국장', '묵은지청국장'], ribbon: '보리밥 전문점 수라일미' } };
 function SG() { var s = window.SIGN; return s && s.sign && s.sign.flags ? s : DEF; }
-(function () { var k = new Component({}), $ = function (i) { return document.getElementById(i); };
+(function () { var k = new Component({ guest: true }), $ = function (i) { return document.getElementById(i); };
   if (!window.THREE) { $('fail').hidden = false; return; }
   function start() { k.veilRef($('veil')); try { k.canvasRef($('scene')); } catch (e) { console.error(e); $('fail').hidden = false; }
     requestAnimationFrame(function () { requestAnimationFrame(function () { $('wait').hidden = true; }); }); }
