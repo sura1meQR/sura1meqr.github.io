@@ -51,6 +51,7 @@ window.signReady=new Promise(function(done){var t=setTimeout(done,SHOP==='sura1m
 </script>
 <script defer src="../skin/full.js"></script>
 <script defer src="three.min.js"></script>
-<script defer src="scene.js?v=dg20"></script>
+<script>if(/[?&]theme=japan/.test(location.search)){document.getElementById("stage").style.backgroundImage="none";document.write('<script defer src="japan.js?v=1"><\/script>');}</script>
+<script defer src="scene.js?v=dg21"></script>
 <script>['gesturestart','dblclick'].forEach(function(n){document.addEventListener(n,function(e){e.preventDefault();},{passive:false});});</script>
 </body></html>
