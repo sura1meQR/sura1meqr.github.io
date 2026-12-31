@@ -4,7 +4,7 @@ var ERR={closed:'지금은 이용할 수 없는 매장입니다.',short:'8자 �
 var TABS=[['home','현황',1],['wait','웨이팅',0],['coupon','쿠폰',0],['member','손님',1],['sign','광고판',1],['set','설정',1]];
 function toast(t){var e=$('toast');e.textContent=t;e.hidden=false;clearTimeout(tt);tt=setTimeout(function(){e.hidden=true;},3500);}
 function net(){toast('연결이 안 됩니다.');return {};}
-function keep(){try{sessionStorage.removeItem('sm');localStorage.removeItem('smstaff');if(TOK){if(ROLE==='staff')localStorage.setItem('smstaff',JSON.stringify([SH,TOK]));else sessionStorage.setItem('sm',JSON.stringify([ROLE,TOK,SH]));}}catch(e){}}
+function keep(){try{sessionStorage.removeItem('sm');sessionStorage.removeItem('smhq');localStorage.removeItem('smstaff');if(TOK){if(ROLE==='staff')localStorage.setItem('smstaff',JSON.stringify([SH,TOK]));else sessionStorage.setItem('sm',JSON.stringify([ROLE,TOK,SH]));}}catch(e){}}
 function logout(msg){TOK='';ROLE='';D=null;SIGN=null;$('preview').removeAttribute('src');$('qrs').textContent='';$('title').textContent='DB GUESTS 매장 관리';keep();clearInterval(timer);$('nav').hidden=true;$('out').hidden=true;$('login').hidden=false;
  TABS.forEach(function(t){$(t[0]).hidden=true;});['wlist','mlist','cbox','stats'].forEach(function(i){$(i).textContent='';});if(msg)toast(msg);}
 function admin(action,data){return rpc('ev_admin',{p_token:TOK,p_action:action,p_data:data||{}}).then(function(j){
@@ -132,7 +132,8 @@ $('ssave').onclick=function(){var d=draft();admin('sign',{name:d.name,sign:d.sig
 function qrs(){var box=$('qrs');if(box.firstChild)return;var base=location.href.replace(/[^\/]*([?#].*)?$/,'');
  [['웨이팅 접수 QR',base+q()],['3D 광고판·룰렛 QR',base+'event/'+q()]].forEach(function(x){var c=qrcode(0,'M');c.addData(x[1]);c.make();var im=el('img');im.src=c.createDataURL(8,32);im.alt=x[0];var a=el('a',x[1]);a.href=x[1];box.appendChild(el('b',x[0]));box.appendChild(im);box.appendChild(a);});
  box.appendChild(el('p','QR 그림을 길게 눌러 저장한 뒤 인쇄하세요.','small'));}
-$('out').onclick=function(){logout();};
+var HQ=false;
+$('out').onclick=function(){var back=HQ;HQ=false;logout();if(back)location.href='hq.html';};
 $('find').onclick=function(){coupon(null);};$('cphone').oninput=function(){$('cbox').hidden=true;};
 $('q').oninput=members;$('sform').onsubmit=function(e){e.preventDefault();members();document.activeElement.blur();toast('검색 결과 '+$('mcount').textContent.split(' · ')[0]);};$('only').onchange=members;$('reg').onchange=members;$('sort').onchange=members;
 $('copy').onclick=function(){var l=ads();if(!l)return;navigator.clipboard.writeText(l.join(',')).then(function(){toast(l.length+'명 번호를 복사했습니다.');}).catch(function(){toast('복사하지 못했습니다.');});};
@@ -175,4 +176,4 @@ try{var s=JSON.parse(sessionStorage.getItem('sm')),p=localStorage.getItem('smsta
  $('sid').value=(/[?&]s=([a-z0-9-]{3,20})/.exec(location.search)||[])[1]||localStorage.getItem('smshop')||'';
  if(p){p=p.charAt(0)==='['?JSON.parse(p):p==='staff'?null:['sura1me',p];}
  if(s&&s[1]==='staff')s=null;
- if(s){ROLE=s[0];TOK=s[1];SH=s[2]||'sura1me';links();enter();}else if(p){ROLE='staff';SH=p[0];TOK=p[1];links();enter();}}catch(e){}
+ if(s){ROLE=s[0];TOK=s[1];SH=s[2]||'sura1me';if(sessionStorage.getItem('smhq')){HQ=true;$('out').textContent='← 본사';}links();enter();}else if(p){ROLE='staff';SH=p[0];TOK=p[1];links();enter();}}catch(e){}
