@@ -492,7 +492,7 @@ void main(){ vec3 b = position * uBox, w = vec3(.9 + aR.x * .5, -(1.5 + aR.y * 1
   pin() {
     if (!this.board) return; const tall = this.C.aspect < .9, far = this.cam.r >= 60, parts = [this.board, this.signG, ...this.flags.map((q) => q.g)];
     // 오른쪽 간판은 화면에서 지붕 한가운데에 보이게 놓는다 (간판이 지붕보다 앞이라 원근만큼 안쪽으로)
-    if (this.adSign) { const C = this.C.position; this.adSign.position.x = C.x + (14.5 - C.x) * (C.z - 39.4) / (C.z - 31); this.adSign.updateMatrixWorld(true); }
+    if (this.adSign) { const C = this.C.position; this.adSign.position.x = C.x + (17 - C.x) * (C.z - 39.4) / (C.z - 31); this.adSign.updateMatrixWorld(true); }
     this.kite.visible = this.board.visible = false; parts.slice(1).forEach((o) => { if (o) o.visible = true; });
     this.flags.forEach((q) => q.g.quaternion.identity()); if (this.signG) this.signG.rotation.set(.05, 0, 0);
     if (far) {
@@ -508,7 +508,7 @@ void main(){ vec3 b = position * uBox, w = vec3(.9 + aR.x * .5, -(1.5 + aR.y * 1
     if (!this.board) return; const tall = this.C.aspect < .9, camZ = 2 + 95 * Math.pow(Math.max(1, 1.35 / this.C.aspect * .3057 / Math.tan(this.C.fov * Math.PI / 360)), .8);
     const at = (o, x, y, z, s) => { o.position.set(x, y, z); o.scale.setScalar(s); };
     const sg = this.signG; if (sg) { sg.position.set(-17.3, 8.9, 38.2); sg.scale.setScalar(tall ? 1.5 : 1.6); if (this.signLamp) this.signLamp.position.set(sg.position.x + 1.6, sg.position.y, sg.position.z + 1.6); }
-    if (this.adSign) { this.adSign.position.set(14.5, 8.9, 39.4); this.adSign.scale.setScalar(tall ? 1.5 : 1.6); if (this.adLamp) this.adLamp.position.set(16.1, 8.9, 41); }
+    if (this.adSign) { this.adSign.position.set(17.3, 8.9, 39.4); this.adSign.scale.setScalar(tall ? 1.5 : 1.6); if (this.adLamp) this.adLamp.position.set(18.9, 8.9, 41); }
     this.flags.forEach((q, i) => at(q.g, [3.8, 6.9, 10][i], 0, 65, .66));
     // 세로 화면은 장면을 조금 내려 위아래 가운데에 놓는다
     const vw = this.cv.clientWidth, vh = this.cv.clientHeight; if (tall && vw && vh) this.C.setViewOffset(vw, vh, 0, -.1 * vh, vw, vh); else this.C.clearViewOffset(); this.C.updateProjectionMatrix();
@@ -624,8 +624,8 @@ gl_FragColor.rgb = mix(gl_FragColor.rgb, ik, smoothstep(.3, 5., H));`);
     const S = this.S, cc = {}, kind = this.kinds(), col = (h) => { if (!cc[h]) { cc[h] = new T.Color(h).convertSRGBToLinear(); cc[h].m = kind[h] || 0; } return cc[h]; };
     const mk = () => ({ p: [], c: [], i: [], m: [] });
     const main = mk(), door = mk(), hill = mk(), ribs = mk();
-    let B = main, ox = 0, oy = 0, oz = 0, ca = 1, sa = 0, big = false;
-    const bx = (x) => big ? -17 + (x + 17) * 1.2 : x, bz = (z) => big ? 31 + (z - 31) * 1.2 : z, by = (y) => big && y > .82 ? .82 + (y - .82) * 1.45 : y;
+    let B = main, ox = 0, oy = 0, oz = 0, ca = 1, sa = 0, big = false, bigX = -17;
+    const bx = (x) => big ? bigX + (x - bigX) * 1.2 : x, bz = (z) => big ? 31 + (z - 31) * 1.2 : z, by = (y) => big && y > .82 ? .82 + (y - .82) * 1.45 : y;
     const at = (x, y, z, r = 0) => { ox = x; oy = y; oz = z; ca = Math.cos(r); sa = Math.sin(r); };
     const v = (x, y, z, c) => { B.p.push(bx(ox + x * ca + z * sa), by(oy + y), bz(oz - x * sa + z * ca)); B.c.push(c.r, c.g, c.b); B.m.push(c.m || 0); return B.p.length / 3 - 1; };
     const quad = (a, b, c, d, k) => { const n = [a, b, c, d].map((q) => v(q[0], q[1], q[2], k)); B.i.push(n[0], n[1], n[2], n[0], n[2], n[3]); };
@@ -745,13 +745,13 @@ gl_FragColor.rgb = mix(gl_FragColor.rgb, ik, smoothstep(.3, 5., H));`);
     // 마당: 어도, 품계석
     at(0, 0, 0); box(0, .02, 34.5, 5, .22, 25, STONE2); box(0, .02, 34.5, 1.9, .34, 25, 0xe2dbc9); for (let i = 0; i < 9; i++) for (const s of [1, -1]) box(5 * s, 0, 25 + i * 2.4, .5, 1.1, .3, STONE2);
     // 수라간: 앞이 트인 부엌채
-    const KX = -17, KR = 14.5, KZ = 31; for (const HX of [KX, KR]) { at(HX, 0, KZ); big = true; box(0, 0, 0, 18.4, .7, 9.4, STONE); box(0, .68, 0, 18.8, .14, 9.8, STONE2);
+    const KX = -17, KR = 17, KZ = 31; for (const HX of [KX, KR]) { at(HX, 0, KZ); bigX = HX; big = true; box(0, 0, 0, 18.4, .7, 9.4, STONE); box(0, .68, 0, 18.8, .14, 9.8, STONE2);
     body(8, 3.5, .8, 3.7, 5, 2, 0, 1); box(0, .8, -3.3, 16, 1.2, .35, 0x7c3326); box(0, 2, -3.3, 16, 2.5, .3, 0xe0d5bd); for (const q of [-1, 1]) { box(7.85 * q, .8, -1.7, .3, 1.2, 3.4, 0x7c3326); box(7.85 * q, 2, -1.7, .28, 2.5, 3.4, 0xe0d5bd); }
     roof({ y: 4.8, A: 9.9, B: 5.5, A1: 7.2, H: 3.7, g: .5, lift: 1, wall: [8, 3.5], wy: 4.9, plain: 1 });
     big = false; }
     const pots = [], hearth = (x, z, n, ry) => { at(x, 0, z, ry); const y0 = .8; box(0, y0, 0, n * 2.1 + .3, 1.05, 1.9, 0xa9977c); box(0, y0 + 1, 0, n * 2.1 + .5, .12, 2.1, 0xc2b092); for (let i = 0; i < n; i++) { const q = (i - (n - 1) / 2) * 2.1; box(q, y0, .96, .95, .72, .04, 0x1d1512); B = door; quad([q - .34, y0 + .02, 1], [q + .34, y0 + .02, 1], [q + .22, y0 + .5, 1], [q - .22, y0 + .5, 1], col(0xe07a28)); B = main; const c = Math.cos(ry), e = Math.sin(ry); pots.push([x + q * c, y0 + 1.1, z - q * e]); } };
     hearth(KX, KZ - 1.4, 5, 0); hearth(KR, KZ - 1.4, 5, 0);
-    at(27.9, 0, 31.5); box(0, 0, 0, 5, .45, 8.6, STONE); box(0, .43, 0, 5.3, .12, 8.9, STONE2); // 장독대
+    at(30.4, 0, 31.5); box(0, 0, 0, 5, .45, 8.6, STONE); box(0, .43, 0, 5.3, .12, 8.9, STONE2); // 장독대
     at(-30.4, 0, 31.5); box(0, 0, 0, 5, .45, 8.6, STONE); box(0, .43, 0, 5.3, .12, 8.9, STONE2);
     at(-9, 0, 41); for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; at(-9 + Math.cos(a) * 1.15, 0, 41 - Math.sin(a) * 1.15, a + Math.PI / 2); box(0, 0, 0, .98, 1, .3, i % 2 ? STONE : STONE2); } at(-9, 0, 41); cyl(0, .5, 0, 1.05, .02, 0x35504f, 0, 12); // 우물
     at(-24, 0, 40.5, .15); for (let j = 0; j < 4; j++) for (let i = 0; i < 8 - j; i++) band([[-1.5, .2 + j * .38, (i - (7 - j) / 2) * .42], [1.5, .2 + j * .38, (i - (7 - j) / 2) * .42]], .32, .28, [0x7a5638, 0x8c6644, 0x6b4a30][(i + j) % 3]); // 장작
@@ -902,7 +902,7 @@ gl_FragColor.rgb = mix(gl_FragColor.rgb, ik, smoothstep(.3, 5., H));`);
     const jar = geo(() => { const P = [[.24, 0], [.4, .18], [.5, .42], [.535, .62], [.5, .82], [.4, 1], [.3, 1.08], [.345, 1.14]]; for (let k = 0; k < 7; k++) cyl(0, P[k][1], 0, P[k][0], P[k + 1][1] - P[k][1], W, P[k + 1][0], 20); cyl(0, .84, 0, .505, .02, 0xb8b0a8, .5, 20); cyl(0, 1.13, 0, .4, .06, 0xd0c8c0, .34, 20); cyl(0, 1.19, 0, .34, .09, 0xd0c8c0, .07, 20); ball(0, 1.3, 0, .06, .05, 8, 5, 0xd0c8c0); });
     const pot = geo(() => { cyl(0, -.1, 0, .6, .3, 0x25282b, .74, 24); cyl(0, .2, 0, .84, .04, 0x3a3f42, .84, 24); cyl(0, .24, 0, .84, .005, 0x44494c, .7, 24); cyl(0, .12, 0, .66, .12, 0x1c1e20, .7, 24); }), lid = geo(() => { cyl(0, 0, 0, .74, .2, 0x2c3033, .2, 24); cyl(0, .2, 0, .2, .01, 0x3a3f42, 0, 24); cyl(0, .2, 0, .06, .1, 0x454b4e, .1, 10); });
     const soup = geo(() => { cyl(0, 0, 0, .68, .004, W, 0, 24); for (let i = 0; i < 26; i++) { const a = rnd() * 6.3, e = Math.sqrt(rnd()) * .58; box(Math.cos(a) * e, .004, Math.sin(a) * e, .05 + rnd() * .03, .018, .035, RB([0xfaf6e8, 0x7fae5a, 0xf2d9a0, 0xe8e2d0])); } }), bub = geo(() => ball(0, 0, 0, .05, .035, 8, 5, W)), flame = geo(() => { cyl(0, 0, 0, .1, .1, 0xffb347, .12, 7); cyl(0, .1, 0, .12, .34, 0xff7a1f, 0, 7); });
-    const jars = []; const rack = (cx, cz, nx, nz) => { for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) jars.push([cx + (i - (nx - 1) / 2) * 1.35 + (rnd() - .5) * .12, .55, cz + (j - (nz - 1) / 2) * 1.35 + (rnd() - .5) * .12, rnd() * 6, (.72 + .16 * (nz - j) / nz + rnd() * .22) * 1.05, ['#5b3a28', '#6b4530', '#4a3024', '#7a5238'][rnd() * 4 | 0], .9 + rnd() * .35]); }; rack(27.9, 31.5, 3, 6); rack(-30.4, 31.5, 3, 6);
+    const jars = []; const rack = (cx, cz, nx, nz) => { for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) jars.push([cx + (i - (nx - 1) / 2) * 1.35 + (rnd() - .5) * .12, .55, cz + (j - (nz - 1) / 2) * 1.35 + (rnd() - .5) * .12, rnd() * 6, (.72 + .16 * (nz - j) / nz + rnd() * .22) * 1.05, ['#5b3a28', '#6b4530', '#4a3024', '#7a5238'][rnd() * 4 | 0], .9 + rnd() * .35]); }; rack(30.4, 31.5, 3, 6); rack(-30.4, 31.5, 3, 6);
     scatter(jar, this.skin(new T.MeshStandardMaterial({ vertexColors: true, side: T.DoubleSide, roughness: .35 }), 7, true), jars, true);
     const broth = new T.MeshStandardMaterial({ vertexColors: true, side: T.DoubleSide, roughness: .22 }), iron = this.skin(new T.MeshStandardMaterial({ vertexColors: true, side: T.DoubleSide, roughness: .5 }), 8, true, 0), shut = [1, 3, 6, 8], open = pots.map((q, i) => i).filter((i) => !shut.includes(i));
     scatter(pot, iron, pots.map((q) => [...q, 0, 1, '#ffffff']), true); const SOUP = ['#b5482a', '', '#e9dcb8', '', '#8a5a30', '#c4572f', '', '#e2cf9c', '', '#8a5a30']; scatter(soup, broth, open.map((i) => [pots[i][0], pots[i][1] + .16, pots[i][2], i, 1, SOUP[i]]), false);
