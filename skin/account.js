@@ -8,7 +8,3 @@ function readDoc(f){return new Promise(function(ok,no){var bad=function(){no(new
  if(f.type==='application/pdf')return f.size>3000000?bad():read(f,f.type);
  var u=URL.createObjectURL(f),im=new Image();im.onerror=function(){URL.revokeObjectURL(u);bad();};
  im.onload=function(){var k=Math.min(1,2000/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);var g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(function(b){b?read(b,'image/jpeg'):bad();},'image/jpeg',.82);};im.src=u;});}
-// 간판 사진: 어떤 사진이든 1520x400 칸에 비율 그대로 맞춰 넣는다 (항상 같은 크기)
-function signImage(f){return new Promise(function(ok,no){var u=URL.createObjectURL(f),im=new Image();im.onerror=function(){URL.revokeObjectURL(u);no(new Error('img'));};
- im.onload=function(){var W=1520,H=400,c=document.createElement('canvas');c.width=W;c.height=H;var g=c.getContext('2d');g.fillStyle='#1a1512';g.fillRect(0,0,W,H);
-  var k=Math.min(W/im.width,H/im.height),w=im.width*k,h=im.height*k;g.drawImage(im,(W-w)/2,(H-h)/2,w,h);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',.85).split(',')[1]);};im.src=u;});}
