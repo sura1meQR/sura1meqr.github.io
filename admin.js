@@ -47,7 +47,7 @@ function waiting(id,status,w){if(!TOK||(id&&busy))return;if(id)busy=true;var seq
 function load(fill){admin('load').then(function(j){if(!j.ok)return;render(j,fill);});}
 function lastBackup(){try{return localStorage.getItem('smbk')||'';}catch(e){return '';}}
 function stats(){if(!D)return;var s=D.stats,g=$('stats');g.textContent='';
- [['지금 대기',waitN+'팀'],['오늘 룰렛',s.today+'명'],['전체 손님',s.members+'명'],['광고 동의',s.marketing+'명'],['단골(3회 이상)',s.regulars+'명'],['오늘 착석',seatN+'팀'],['발급 쿠폰',s.issued+'장'],['사용 쿠폰',s.used+'장']].forEach(function(x){var d=el('div',x[0]);d.appendChild(el('b',x[1]));g.appendChild(d);});
+ [['지금 대기',waitN+'팀'],['오늘 룰렛',s.today+'명'],['광고 동의',s.marketing+'명'],['단골(3회 이상)',s.regulars+'명'],['오늘 착석',seatN+'팀'],['발급 쿠폰',s.issued+'장'],['사용 쿠폰',s.used+'장']].forEach(function(x){var d=el('div',x[0]);d.appendChild(el('b',x[1]));g.appendChild(d);});
  var l=lastBackup(),todo=[];if(!l||Date.now()-new Date(l)>7*864e5)todo.push('⚠ 백업한 지 일주일이 넘었거나 아직 없습니다 (설정 → 백업).');if(!D.has_pin)todo.push('⚠ 직원 번호를 정해 주세요.');
  $('todo').textContent=todo.join(' ');$('lastbk').textContent='이 기기의 마지막 백업: '+(l?new Date(l).toLocaleDateString('ko-KR'):'없음');}
 function render(j,fill){D=j;stats();members();name(j.shop.name);$('mailnow').textContent=j.shop.email?'연결된 이메일: '+j.shop.email:'아직 없습니다. 연결하면 비밀번호를 잊어도 찾을 수 있습니다.';
