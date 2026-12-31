@@ -53,7 +53,13 @@ function stats(){if(!D)return;var s=D.stats,g=$('stats');g.textContent='';
 function render(j,fill){D=j;stats();members();name(j.shop.name);$('mailnow').textContent=j.shop.email?'연결된 이메일: '+j.shop.email:'아직 없습니다. 연결하면 비밀번호를 잊어도 찾을 수 있습니다.';
  
  if(!fill&&tab==='set')return;$('video').value=j.video_url;var p=$('prizes');p.textContent='';
- j.prizes.forEach(function(x){var tr=el('tr');[['text',x.name],['number',x.pct],['number',x.cap||0]].forEach(function(f){var td=el('td'),i=el('input');i.type=f[0];i.value=f[1];if(f[0]==='number'){i.step='any';i.min='0';}i.style.cssText='font-size:15px;padding:6px';td.appendChild(i);tr.appendChild(td);});p.appendChild(tr);});}
+ j.prizes.forEach(function(x){var tr=el('tr');[['text',x.name],['number',x.pct],['number',x.cap||0]].forEach(function(f){var td=el('td'),i=el('input');i.type=f[0];i.value=f[1];if(f[0]==='number'){i.step='any';i.min='0';}i.style.cssText='font-size:15px;padding:6px';td.appendChild(i);tr.appendChild(td);});p.appendChild(tr);});
+ var n0=$('nspin'),r0=j.prizes[0];if(!n0.value){var sv=0;try{sv=+localStorage.getItem('nspin_'+SH);}catch(e){}n0.value=sv>0?sv:(r0&&r0.cap>0&&r0.pct>0?Math.round(r0.cap/r0.pct*100):1000);}
+ psum();}
+function rowsIn(){return Array.prototype.map.call($('prizes').rows,function(r){return r.querySelectorAll('input');});}
+function psum(){var s=0;rowsIn().forEach(function(a){s+=Number(a[1].value)||0;});s=Math.round(s*100)/100;var e=$('psum');e.textContent='확률 합계 '+s+'% '+(s===100?'✓':'(100이 되어야 저장됩니다)');}
+function recalc(){var N=Number($('nspin').value);if(!(N>0))return;try{localStorage.setItem('nspin_'+SH,N);}catch(e){}var rs=rowsIn(),sum=0;rs.forEach(function(a,i){var c=Math.floor(Number(a[2].value))||0;if(c>0){a[1].value=Math.round(c/N*10000)/100;}if(i<rs.length-1)sum+=Number(a[1].value)||0;});var L=rs[rs.length-1];if(L&&!(Math.floor(Number(L[2].value))>0)){L[1].value=Math.max(0,Math.round((100-sum)*100)/100);}psum();}
+
 function members(){if(!D)return;var q=$('q').value.trim(),n=digits(q),only=$('only').checked,reg=$('reg').checked,l=$('mlist');l.textContent='';
  var f=D.members.filter(function(x){return(!only||x.marketing)&&(!reg||x.spins>=3)&&(!q||(x.name||'').indexOf(q)>=0||(n&&x.phone.indexOf(n)>=0));});
  if($('sort').checked)f.sort(function(a,b){return b.spins-a.spins;});
@@ -159,6 +165,7 @@ $('sms').onclick=function(){var l=ads();if(!l)return;var h=Number(new Date().toL
  if(l.length>1&&!confirm(l.length+'명에게 문자 화면을 엽니다. 단체대화방이 되면 손님끼리 번호가 보이니, 문자앱이 \'개별 전송\'인지 확인한 뒤 보내세요.'))return;
  var body=encodeURIComponent('(광고)['+SNAME+']\n\n\n무료수신거부 080-');
  location.href=/iP(hone|ad|od)/.test(navigator.userAgent)?'sms:/open?addresses='+l.join(',')+'&body='+body:'sms:'+l.join(',')+'?body='+body;};
+$('prizes').addEventListener('input',function(e){var t=e.target,a=t.closest('tr').querySelectorAll('input');if(t===a[2])recalc();else psum();});$('nspin').addEventListener('input',recalc);
 $('save').onclick=function(){var pz=Array.prototype.map.call($('prizes').rows,function(r,i){var a=r.querySelectorAll('input');return{rank:i+1,name:a[0].value.trim(),pct:Number(a[1].value),cap:Math.floor(Number(a[2].value))};});
  admin('save',{prizes:pz,video_url:$('video').value.trim()}).then(function(j){if(j.ok){render(j,true);toast('저장했습니다.');}});};
 $('savepin').onclick=function(){admin('pin',{pin:$('pin').value}).then(function(j){if(j.ok){$('pin').value='';render(j);toast('직원 번호를 바꿨습니다.');}});};
