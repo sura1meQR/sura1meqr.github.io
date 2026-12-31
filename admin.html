@@ -97,9 +97,15 @@ select{display:block;width:100%;height:46px;padding:0 10px;font-family:inherit;f
   <input id="jname" type="text" maxlength="12" placeholder="가게 이름">
   <div class="pick"><select id="jsido" aria-label="시·도"></select><select id="jsigun" aria-label="시·군"></select></div>
   <select id="jcat" aria-label="업종"></select>
-  <input id="jphone" type="tel" placeholder="사장님 연락처"></div>
+  <input id="jphone" type="tel" placeholder="사장님 연락처">
+  <p class="small" style="margin:4px 0 0"><b>세금계산서 발행 정보</b></p>
+  <input id="jbizno" type="text" inputmode="numeric" maxlength="12" placeholder="사업자등록번호 10자리">
+  <input id="jceo" type="text" maxlength="20" placeholder="대표자 이름">
+  <input id="jaddr" type="text" maxlength="120" placeholder="사업장 주소" autocomplete="street-address">
+  <div class="pick"><input id="jtype" type="text" maxlength="40" placeholder="업태 (예: 음식점업)"><input id="jitem" type="text" maxlength="60" placeholder="종목 (예: 한식)"></div>
+  <label class="small" for="jdoc">사업자등록증 첨부 (사진 또는 PDF)</label><input id="jdoc" type="file" accept="image/jpeg,image/png,application/pdf"></div>
   <input id="jpw" type="password" placeholder="새 비밀번호 (8자 이상)" autocomplete="new-password">
-  <label class="chk" id="jagree"><input type="checkbox" id="jok"><span class="small">가게 이름·이메일·연락처를 DB GUESTS가 가입과 계약 관리에 쓰는 것에 동의합니다. 손님 정보는 우리 매장 것만 볼 수 있습니다.</span></label>
+  <label class="chk" id="jagree"><input type="checkbox" id="jok"><span class="small">가게 이름·이메일·연락처·사업자 정보(등록번호·대표자·주소·업태·종목)와 사업자등록증을 DB GUESTS가 가입·계약 관리와 세금계산서 발행에 쓰는 것에 동의합니다. 손님 정보는 우리 매장 것만 볼 수 있습니다.</span></label>
   <button class="wide" id="jdo">가입 신청</button><button class="sub wide" id="jback">돌아가기</button></div>
 
 <section id="home" hidden><div class="grid" id="stats"></div><p class="warn" id="todo"></p></section>
@@ -132,7 +138,7 @@ select{display:block;width:100%;height:46px;padding:0 10px;font-family:inherit;f
 </div>
 <nav id="nav" hidden></nav>
 <script src="event/common.js?v=3"></script>
-<script src="skin/account.js?v=2"></script>
+<script src="skin/account.js?v=3"></script>
 <script src="skin/region.js"></script>
 <script src="skin/qrcode.js"></script>
-<script src="admin.js?v=20"></script></body></html>
+<script src="admin.js?v=21"></script></body></html>

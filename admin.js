@@ -116,9 +116,11 @@ $('goJoin').onclick=function(){acct('register');};$('goReset').onclick=function(
 function code(btn,email,purpose){btn.disabled=true;sendCode(email,purpose).then(function(j){btn.disabled=false;toast(j.ok?'메일을 확인해 주세요. 안 보이면 스팸함도 봐 주세요.':AERR[j.error]||'보내지 못했습니다.');}).catch(function(){btn.disabled=false;net();});}
 $('jsend').onclick=function(){code(this,$('jemail').value,mode);};
 $('jdo').onclick=function(){if(mode==='register'&&!$('jok').checked){toast('동의에 체크해 주세요.');return;}
- var r=mode==='register',a={p_email:$('jemail').value,p_otp:$('jotp').value,p_pw:$('jpw').value};if(r){a.p_code=$('jcode').value;a.p_name=$('jname').value;a.p_phone=$('jphone').value;a.p_region=jregion();a.p_category=$('jcat').value;}
- rpc(r?'dg_register':'dg_reset',a).then(function(j){if(!j.ok){toast(AERR[j.error]||'처리하지 못했습니다.');return;}
-  $('sid').value=r?j.code:$('jemail').value;$('jpw').value=$('jotp').value='';acct('');$('login').hidden=false;toast(r?'가입 신청했습니다. 본사 승인 후 로그인할 수 있습니다.':'비밀번호를 바꿨습니다.');}).catch(net);};
+ var r=mode==='register',f=$('jdoc').files[0],btn=this,a={p_email:$('jemail').value,p_otp:$('jotp').value,p_pw:$('jpw').value};if(r){a.p_code=$('jcode').value;a.p_name=$('jname').value;a.p_phone=$('jphone').value;a.p_region=jregion();a.p_category=$('jcat').value;}
+ if(r&&!f){toast(AERR.doc);return;}
+ btn.disabled=true;(r?readDoc(f):Promise.resolve(null)).then(function(d){if(d){a.p_biz={bizno:$('jbizno').value,ceo:$('jceo').value,addr:$('jaddr').value,biztype:$('jtype').value,bizitem:$('jitem').value,fname:d.name,mime:d.mime,doc:d.data};}
+ return rpc(r?'dg_register':'dg_reset',a);}).then(function(j){btn.disabled=false;if(!j.ok){toast(AERR[j.error]||'처리하지 못했습니다.');return;}
+  $('sid').value=r?j.code:$('jemail').value;$('jpw').value=$('jotp').value='';acct('');$('login').hidden=false;if(r)$('jdoc').value='';toast(r?'가입 신청했습니다. 본사 승인 후 로그인할 수 있습니다.':'비밀번호를 바꿨습니다.');}).catch(function(e){btn.disabled=false;e&&AERR[e.message]?toast(AERR[e.message]):net();});};
 $('csend').onclick=function(){code(this,$('cemail').value,'claim');};
 $('cdo').onclick=function(){rpc('dg_claim',{p_token:TOK,p_email:$('cemail').value,p_otp:$('cotp').value}).then(function(j){if(!j.ok){toast(AERR[j.error]||'처리하지 못했습니다.');return;}$('cotp').value='';toast('이메일을 연결했습니다.');load();}).catch(net);};
 

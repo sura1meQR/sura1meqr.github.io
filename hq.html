@@ -62,6 +62,8 @@ select{width:100%;height:40px;padding:0 8px;font:inherit;font-size:16px;color:#1
 .f{display:block;min-width:0;font-size:12px;color:#5b6777}.f input,.f select{margin-top:3px}
 .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
 button.wide{width:100%}
+.grid2.one{grid-template-columns:1fr}input[type=file]{display:block;width:100%;margin-top:4px;font-size:14px}
+.docview img{display:block;width:100%;border:1px solid #dde3ec;border-radius:8px;margin-top:8px}.docview a{display:inline-block;margin-top:8px;font-weight:700;color:#34557a}
 iframe{display:block;width:100%;height:460px;border:0;border-radius:10px;margin-top:10px;background:#e4e8e2}
 </style></head><body><div class="wrap">
 <div class="card form" id="login"><div class="brand">DB GUESTS</div><h2>본사 로그인</h2><input id="email" type="email" placeholder="이메일" autocomplete="email"><input id="pw" type="password" placeholder="본사 비밀번호" autocomplete="current-password"><button class="wide" id="in">로그인</button><button class="sub wide" id="first">처음 설정 · 비밀번호 다시 만들기</button></div>
@@ -73,7 +75,7 @@ iframe{display:block;width:100%;height:460px;border:0;border-radius:10px;margin-
 <main id="page"></main></div>
 <div class="toast" id="toast" hidden></div></div>
 <script src="event/common.js?v=3"></script>
-<script src="skin/account.js?v=2"></script>
+<script src="skin/account.js?v=3"></script>
 <script src="skin/region.js"></script>
 <script>
 var TOK='',tt,NAMES={pending:'승인 대기',active:'이용 중',stopped:'꺼짐'};
@@ -111,6 +113,23 @@ function detail(s){var c=el('div','','card');
  var q=s.code==='sura1me'?'':'?s='+s.code,l=el('div','','links');[['웨이팅','./'],['3D·룰렛','event/'],['TV','tv.html']].forEach(function(x){var k=link(x[0],x[1]+q);k.target='_blank';l.appendChild(k);});c.appendChild(l);return c;}
 function save(action,code,data){hq(action,code,data).then(function(j){if(!j)return;toast(j.ok?'저장했습니다.':AERR[j.error]||'저장하지 못했습니다.');});}
 function field(label,node){var l=el('label',label,'f');l.appendChild(node);return l;}
+/* 세금계산서 발행 정보와 사업자등록증 */
+function bizcard(s){var c=el('div','','card'),b=s.biz||{},v={};c.appendChild(el('h2','세금계산서 정보'));
+ function inp(k,label,box){var i=el('input');i.value=b[k]||'';v[k]=i;box.appendChild(field(label,i));}
+ var g=el('div','','grid2');inp('bizno','사업자등록번호',g);inp('ceo','대표자',g);c.appendChild(g);var a=el('div','','grid2 one');inp('addr','사업장 주소',a);c.appendChild(a);
+ var g2=el('div','','grid2');inp('biztype','업태',g2);inp('bizitem','종목',g2);c.appendChild(g2);
+ var file=el('input');file.type='file';file.accept='image/jpeg,image/png,application/pdf';var fl=el('div','','grid2 one');fl.appendChild(field(b.doc?'사업자등록증 첨부됨 · 바꾸려면 새 파일 선택':'사업자등록증 첨부 (아직 없음)',file));c.appendChild(fl);
+ var view=el('div','','docview'),row=el('div','','grid2');
+ btn(row,'저장','',function(){var f=file.files[0],d={};for(var k in v)d[k]=v[k].value;
+  (f?readDoc(f):Promise.resolve(null)).then(function(x){if(x){d.fname=x.name;d.mime=x.mime;d.doc=x.data;}save('biz',s.code,d);}).catch(function(){toast(AERR.doc);});});
+ btn(row,'계산서 정보 복사','sub',function(){var t=['상호: '+s.name,'사업자등록번호: '+v.bizno.value,'대표자: '+v.ceo.value,'사업장 주소: '+v.addr.value,'업태: '+v.biztype.value,'종목: '+v.bizitem.value,'이메일: '+(s.email||'')].join('\n');
+  navigator.clipboard.writeText(t).then(function(){toast('복사했습니다.');}).catch(function(){toast('복사하지 못했습니다.');});});
+ c.appendChild(row);
+ if(b.doc){var see=el('button','등록증 보기','sub wide');see.style.marginTop='8px';see.onclick=function(){hq('doc',s.code).then(function(j){if(!j||!j.ok){toast(AERR.nodoc);return;}
+   var bin=atob(j.data),u8=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);var u=URL.createObjectURL(new Blob([u8],{type:j.mime}));view.textContent='';
+   if(j.mime!=='application/pdf'){var im=el('img');im.src=u;im.alt='사업자등록증';view.appendChild(im);}
+   var d=link('파일 저장',u);d.download=j.name||(j.mime==='application/pdf'?'사업자등록증.pdf':'사업자등록증.jpg');view.appendChild(d);});};c.appendChild(see);}
+ c.appendChild(view);return c;}
 /* 지역·업종 */
 function info(s){var c=el('div','','card');c.appendChild(el('h2','지역·업종'));var a=el('select'),b=el('select'),k=el('select'),get=regionPick(a,b,s.region);opts(k,CATS,'업종 선택',s.category);
  var g=el('div','','grid3');g.appendChild(field('시·도',a));g.appendChild(field('시·군',b));g.appendChild(field('업종',k));c.appendChild(g);
@@ -136,9 +155,9 @@ function render(){var P=$('page'),h=location.hash.slice(1)||'home',code=h.indexO
  var wait=by('pending').length;$('bp').hidden=!wait;$('bp').textContent=wait;
  Array.prototype.forEach.call(document.querySelectorAll('aside a'),function(a){a.className=a.dataset.p===p?'on':'';});
  P.textContent='';
- if(code){var s=SHOPS.filter(function(x){return x.code===code;})[0];P.appendChild(link('← 매장 목록','#shops','back'));if(!s){P.appendChild(el('div','없는 매장입니다.','card'));return;}P.appendChild(detail(s));if(s.status!=='pending'){P.appendChild(info(s));P.appendChild(board(s));}return;}
+ if(code){var s=SHOPS.filter(function(x){return x.code===code;})[0];P.appendChild(link('← 매장 목록','#shops','back'));if(!s){P.appendChild(el('div','없는 매장입니다.','card'));return;}P.appendChild(detail(s));P.appendChild(bizcard(s));if(s.status!=='pending'){P.appendChild(info(s));P.appendChild(board(s));}return;}
  if(p==='shops'){P.appendChild(el('h1','매장 목록 '+SHOPS.length+'곳'));var q=el('input');q.id='q';q.type='search';q.placeholder='매장 이름·코드·지역·업종 검색';q.value=find;P.appendChild(q);var box=el('div');P.appendChild(box);
-  var show=function(){box.textContent='';var v=find.trim().toLowerCase();box.appendChild(lines(SHOPS.filter(function(s){return !v||(s.name+' '+s.code+' '+s.region+' '+s.category).toLowerCase().indexOf(v)>=0;}),'찾는 매장이 없습니다.'));};q.oninput=function(){find=q.value;show();};show();return;}
+  var show=function(){box.textContent='';var v=find.trim().toLowerCase();box.appendChild(lines(SHOPS.filter(function(s){return !v||(s.name+' '+s.code+' '+s.region+' '+s.category+' '+((s.biz||{}).bizno||'')+' '+((s.biz||{}).addr||'')).toLowerCase().indexOf(v)>=0;}),'찾는 매장이 없습니다.'));};q.oninput=function(){find=q.value;show();};show();return;}
  if(p==='pending'){P.appendChild(el('h1','가입 승인'));P.appendChild(lines(by('pending'),'승인을 기다리는 업체가 없습니다.'));return;}
  if(p==='off'){P.appendChild(el('h1','차단 매장'));P.appendChild(lines(by('stopped'),'꺼 둔 매장이 없습니다.'));return;}
  if(p==='guide'){P.appendChild(el('h1','가입 안내'));P.appendChild(guide());return;}
