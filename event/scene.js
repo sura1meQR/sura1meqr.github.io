@@ -532,7 +532,7 @@ void main(){ vec3 b = position * uBox, w = vec3(.9 + aR.x * .5, -(1.5 + aR.y * 1
     const front = b.visible && P.every((p) => p.z < 1) && W > 4 && H > 4 && Math.max(...P.map((p) => p.x)) - Math.min(...P.map((p) => p.x)) < 2.4;
     Object.assign(a.style, { display: front ? 'block' : 'none', left: l + 'px', top: top + 'px', width: W + 'px', height: H + 'px' });
   }
-  // 오늘의 이웃 가게: 같은 시·군의 다른 업종 매장 (본사 간판 반대편)
+  // 오늘의 이웃 가게: 같은 시·군의 다른 매장 (본사 간판 반대편)
   neighbor(T) {
     const ad = window.SIGN && window.SIGN.ad; if (!ad || !ad.name) return;
     const c = document.createElement('canvas'); c.width = 1024; c.height = 440; const t = new T.CanvasTexture(c); t.encoding = T.sRGBEncoding; t.anisotropy = 8;

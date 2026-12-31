@@ -135,7 +135,7 @@ function info(s){var c=el('div','','card');c.appendChild(el('h2','지역·업종
  var g=el('div','','grid3');g.appendChild(field('시·도',a));g.appendChild(field('시·군',b));g.appendChild(field('업종',k));c.appendChild(g);
  btn(c,'지역·업종 저장','wide',function(){save('info',s.code,{region:get(),category:k.value});});
  var p=el('p','오늘의 이웃 간판: 확인 중…','info');c.appendChild(p);
- rpc('dg_shop_public',{p_shop:s.code}).then(function(j){p.textContent='오늘 이 매장 화면에 뜨는 이웃: '+(j.ad?j.ad.name+' ('+j.ad.category+')':'없음 (같은 시·군에 다른 업종 매장이 없습니다)');}).catch(function(){p.textContent='';});
+ rpc('dg_shop_public',{p_shop:s.code}).then(function(j){p.textContent='오늘 이 매장 화면에 뜨는 이웃: '+(j.ad?j.ad.name+' ('+j.ad.category+')':'없음 (같은 시·군에 다른 매장이 없습니다)');}).catch(function(){p.textContent='';});
  return c;}
 /* 간판 (본사 전용) */
 function board(s){var c=el('div','','card'),sg=s.sign||{},fl=sg.flags||['대표메뉴','인기메뉴','추천메뉴'];c.appendChild(el('h2','간판 글씨'));
