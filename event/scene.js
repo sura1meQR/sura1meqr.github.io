@@ -491,8 +491,6 @@ void main(){ vec3 b = position * uBox, w = vec3(.9 + aR.x * .5, -(1.5 + aR.y * 1
   }
   pin() {
     if (!this.board) return; const tall = this.C.aspect < .9, far = this.cam.r >= 60, parts = [this.board, this.signG, ...this.flags.map((q) => q.g)];
-    // 오른쪽 간판은 화면에서 지붕 한가운데에 보이게 놓는다 (간판이 지붕보다 앞이라 원근만큼 안쪽으로)
-    if (this.adSign) { const C = this.C.position; this.adSign.position.x = C.x + (18.4 - C.x) * (C.z - 39.4) / (C.z - 31); this.adSign.updateMatrixWorld(true); }
     this.kite.visible = this.board.visible = false; parts.slice(1).forEach((o) => { if (o) o.visible = true; });
     this.flags.forEach((q) => q.g.quaternion.identity()); if (this.signG) this.signG.rotation.set(.05, 0, 0);
     if (far) {
@@ -508,7 +506,7 @@ void main(){ vec3 b = position * uBox, w = vec3(.9 + aR.x * .5, -(1.5 + aR.y * 1
     if (!this.board) return; const tall = this.C.aspect < .9, camZ = 2 + 95 * Math.pow(Math.max(1, 1.35 / this.C.aspect * .3057 / Math.tan(this.C.fov * Math.PI / 360)), .8);
     const at = (o, x, y, z, s) => { o.position.set(x, y, z); o.scale.setScalar(s); };
     const sg = this.signG; if (sg) { sg.position.set(-17.3, 8.9, 38.2); sg.scale.setScalar(tall ? 1.5 : 1.6); if (this.signLamp) this.signLamp.position.set(sg.position.x + 1.6, sg.position.y, sg.position.z + 1.6); }
-    if (this.adSign) { this.adSign.position.set(17.3, 8.9, 39.4); this.adSign.scale.setScalar(tall ? 1.5 : 1.6); if (this.adLamp) this.adLamp.position.set(18.9, 8.9, 41); }
+    if (this.adSign) { this.adSign.position.set(17.3, 8.9, 38.2); this.adSign.scale.setScalar(tall ? 1.5 : 1.6); if (this.adLamp) this.adLamp.position.set(18.9, 8.9, 39.8); }
     this.flags.forEach((q, i) => at(q.g, [3.8, 6.9, 10][i], 0, 65, .66));
     // 세로 화면은 장면을 조금 내려 위아래 가운데에 놓는다
     const vw = this.cv.clientWidth, vh = this.cv.clientHeight; if (tall && vw && vh) this.C.setViewOffset(vw, vh, 0, -.1 * vh, vw, vh); else this.C.clearViewOffset(); this.C.updateProjectionMatrix();
