@@ -591,14 +591,14 @@ void main(){ vec3 b = position * uBox, w = vec3(.9 + aR.x * .5, -(1.5 + aR.y * 1
   // 올린 간판에서 따낸 글씨(검은 바탕)를 나무판 위에 입체 네온으로 세운다
   letters(T, g, im) {
     const W = im.width, H = im.height, cut = document.createElement('canvas'); cut.width = W; cut.height = H; const k = cut.getContext('2d'); k.drawImage(im, 0, 0);
-    const d = k.getImageData(0, 0, W, H), D = d.data; for (let i = 0; i < D.length; i += 4) { const m = Math.max(D[i], D[i + 1], D[i + 2]); D[i + 3] = Math.max(0, Math.min(255, (m - 40) * 2.4)); if (m > 40 && D[i + 3] < 255) { const u = Math.min(255 / m, 1.6); D[i] *= u; D[i + 1] *= u; D[i + 2] *= u; } } k.putImageData(d, 0, 0);
+    if (!im.isPng) { const d = k.getImageData(0, 0, W, H), D = d.data; for (let i = 0; i < D.length; i += 4) { const m = Math.max(D[i], D[i + 1], D[i + 2]); D[i + 3] = Math.max(0, Math.min(255, (m - 40) * 2.4)); if (m > 40 && D[i + 3] < 255) { const u = Math.min(255 / m, 1.6); D[i] *= u; D[i + 1] *= u; D[i + 2] *= u; } } k.putImageData(d, 0, 0); }
     const tex = (c) => { const t = new T.CanvasTexture(c); t.encoding = T.sRGBEncoding; t.anisotropy = 8; return t; }, face = tex(cut);
     const plane = (w, h, pz, m) => { const o = new T.Mesh(new T.PlaneGeometry(w, h), m); o.position.z = pz; o.raycast = () => {}; g.add(o); return o; };
     const flatm = (t, col) => new T.MeshBasicMaterial({ map: t, color: col, transparent: true, depthWrite: false, toneMapped: false, fog: false });
     const w = 10.6, h = w * H / W; [.02, .05, .08].forEach((z, i) => { plane(w, h, z, flatm(face, 0x6a5030)).renderOrder = i + 1; }); plane(w, h, .12, flatm(face, 0xffffff)).renderOrder = 4;
     const gl = document.createElement('canvas'); gl.width = 1536; gl.height = 512; const q = gl.getContext('2d'), iw = 1536 * w / 13.2, ih = iw * H / W; q.globalCompositeOperation = 'lighter'; q.imageSmoothingQuality = 'high';
     for (const [n, a] of [[6, .6], [14, .5], [30, .5]]) { const s = document.createElement('canvas'); s.width = 1536 / n | 0; s.height = 512 / n | 0; s.getContext('2d').drawImage(cut, (1536 - iw) / 2 / n, (512 - ih) / 2 / n, iw / n, ih / n); q.globalAlpha = a; q.drawImage(s, 0, 0, 1536, 512); }
-    const halo = plane(13.2, 4.4, .16, new T.MeshBasicMaterial({ map: tex(gl), transparent: true, blending: T.AdditiveBlending, depthWrite: false, toneMapped: false, fog: false, opacity: 0 })); halo.userData.op = .42; halo.userData.full = true; halo.renderOrder = 5;
+    const halo = plane(13.2, 4.4, .16, new T.MeshBasicMaterial({ map: tex(gl), transparent: true, blending: T.AdditiveBlending, depthWrite: false, toneMapped: false, fog: false, opacity: 0 })); halo.userData.op = im.isPng ? .6 : .42; halo.userData.full = true; halo.renderOrder = 5;
     this.halos = [halo]; this.neons = [];
   }
   neon(T, x, y, z, sh) {

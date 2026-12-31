@@ -36,7 +36,7 @@ if(SHOP!=='sura1me'){Array.prototype.forEach.call(go,function(a){a.href=a.getAtt
 var d=/^#draft=(.+)$/.exec(location.hash);
 function set(j){window.SIGN=j;document.title=j.name+' 룰렛 이벤트';$('scene').setAttribute('aria-label',j.name+' 3D 장면');}
 /* 사진 간판: 왼쪽은 우리 가게, 오른쪽은 오늘의 이웃 가게의 왼쪽 간판 */
-function load(d){return new Promise(function(ok){if(!d)return ok(null);var i=new Image();i.onload=function(){ok(i);};i.onerror=function(){ok(null);};i.src='data:image/jpeg;base64,'+d;});}
+function load(d){return new Promise(function(ok){if(!d)return ok(null);var i=new Image();i.isPng=d.slice(0,5)==='iVBOR';i.onload=function(){ok(i);};i.onerror=function(){ok(null);};i.src='data:image/'+(i.isPng?'png':'jpeg')+';base64,'+d;});}
 function pics(){return rpc('dg_shop_signs',{p_shop:SHOP}).then(function(k){var j=window.SIGN;if(!k.ok||!j)return;return Promise.all([load(k.left),load(j.ad&&k.right)]).then(function(a){if(a[0])j.img=a[0];if(a[1])j.ad.img=a[1];});}).catch(function(){});}
 if(d){try{var dr=JSON.parse(decodeURIComponent(d[1]));set(dr);$('go').hidden=true;window.signReady=rpc('dg_shop_public',{p_shop:SHOP}).then(function(j){dr.ad=j.ad;return Promise.all([pics(),pen]);}).catch(function(){});return;}catch(e){}}
 /* 간판 손글씨 글꼴을 먼저 읽는다 */
@@ -47,6 +47,6 @@ window.signReady=new Promise(function(done){var t=setTimeout(done,SHOP==='sura1m
 </script>
 <script defer src="../skin/full.js"></script>
 <script defer src="three.min.js"></script>
-<script defer src="scene.js?v=dg15"></script>
+<script defer src="scene.js?v=dg16"></script>
 <script>['gesturestart','dblclick'].forEach(function(n){document.addEventListener(n,function(e){e.preventDefault();},{passive:false});});</script>
 </body></html>
