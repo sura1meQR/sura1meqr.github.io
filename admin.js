@@ -52,7 +52,7 @@ function stats(){if(!D)return;var s=D.stats,g=$('stats');g.textContent='';
  $('todo').textContent=todo.join(' ');$('lastbk').textContent='이 기기의 마지막 백업: '+(l?new Date(l).toLocaleDateString('ko-KR'):'없음');}
 function render(j,fill){D=j;stats();members();name(j.shop.name);$('mailnow').textContent=j.shop.email?'연결된 이메일: '+j.shop.email:'아직 없습니다. 연결하면 비밀번호를 잊어도 찾을 수 있습니다.';
  
- if(!fill&&tab==='set')return;$('video').value=j.video_url;var p=$('prizes');p.textContent='';
+ if(!fill&&tab==='set')return;var p=$('prizes');p.textContent='';
  j.prizes.forEach(function(x){var tr=el('tr');[['text',x.name],['number',x.pct],['number',x.cap||0]].forEach(function(f){var td=el('td'),i=el('input');i.type=f[0];i.value=f[1];if(f[0]==='number'){i.step='any';i.min='0';}i.style.cssText='font-size:15px;padding:6px';td.appendChild(i);tr.appendChild(td);});p.appendChild(tr);});
  var n0=$('nspin'),r0=j.prizes[0];if(!n0.value){var sv=0;try{sv=+localStorage.getItem('nspin_'+SH);}catch(e){}n0.value=sv>0?sv:(r0&&r0.cap>0&&r0.pct>0?Math.round(r0.cap/r0.pct*100):1000);}
  psum();}
@@ -168,7 +168,7 @@ $('sms').onclick=function(){var l=ads();if(!l)return;var h=Number(new Date().toL
  location.href=/iP(hone|ad|od)/.test(navigator.userAgent)?'sms:/open?addresses='+l.join(',')+'&body='+body:'sms:'+l.join(',')+'?body='+body;};
 $('prizes').addEventListener('input',function(e){var t=e.target,a=t.closest('tr').querySelectorAll('input');if(t===a[2])recalc();else if(t===a[1])fromPct(a);else psum();});$('nspin').addEventListener('input',recalc);
 $('save').onclick=function(){var pz=Array.prototype.map.call($('prizes').rows,function(r,i){var a=r.querySelectorAll('input');return{rank:i+1,name:a[0].value.trim(),pct:Number(a[1].value),cap:Math.floor(Number(a[2].value))};});
- admin('save',{prizes:pz,video_url:$('video').value.trim()}).then(function(j){if(j.ok){render(j,true);toast('저장했습니다.');}});};
+ admin('save',{prizes:pz,video_url:(D&&D.video_url)||''}).then(function(j){if(j.ok){render(j,true);toast('저장했습니다.');}});};
 $('savepin').onclick=function(){admin('pin',{pin:$('pin').value}).then(function(j){if(j.ok){$('pin').value='';render(j);toast('직원 번호를 바꿨습니다.');}});};
 $('backup').onclick=function(){admin('backup').then(function(j){if(!j.ok)return;var a=el('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(j)],{type:'application/json'}));a.download=SH+'-'+j.at.slice(0,10)+'.json';a.click();
  try{localStorage.setItem('smbk',new Date().toISOString());}catch(e){}stats();toast('손님 '+j.members.length+'명을 백업했습니다.');});};
