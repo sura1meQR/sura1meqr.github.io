@@ -1,44 +1,70 @@
 <!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex"><title>DB GUESTS 본사 관리</title><link rel="stylesheet" href="event/style.css">
 <style>
-body{background:#0f1726;color:#1f2b39}
-.wrap{max-width:720px;padding:20px 16px 40px}
-header{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px}
-header h1{margin:0;font-size:22px;color:#fff;text-align:left;white-space:nowrap}
-.tools{display:flex;gap:8px}
-input[type=email],input[type=text],input[type=password],input[type=date],input:not([type]){display:block;width:100%;height:46px;margin:0;padding:0 14px;font:inherit;font-size:16px;color:#1f2b39;background:#fff;border:1px solid #c9d2de;border-radius:10px}
-button,button.sub,button.wide{height:46px;width:auto;margin:0;padding:0 16px;font-size:15px;border-radius:10px;border:1px solid #34557a;background:#34557a;color:#fff;white-space:nowrap}
+body{background:#eef1f6;color:#1f2b39;font-size:14px}
+input[type=email],input[type=text],input[type=password],input[type=search],input:not([type]){display:block;width:100%;height:40px;margin:0;padding:0 12px;font:inherit;font-size:16px;color:#1f2b39;background:#fff;border:1px solid #c9d2de;border-radius:8px}
+button,button.sub,button.wide{height:40px;width:auto;margin:0;padding:0 14px;font-size:14px;border-radius:8px;border:1px solid #34557a;background:#34557a;color:#fff;white-space:nowrap}
 button.sub{background:#fff;color:#1f2b39;border-color:#c9d2de}
-button.go{display:block;width:100%;height:50px;margin:0 0 14px;font-size:17px}
-header button{height:40px;font-size:14px}
-.card{border:0;border-radius:14px;padding:20px;margin:0 0 14px}
-.form{max-width:420px;margin:32px auto}
-.form:not([hidden]){display:flex;flex-direction:column;gap:10px}
-.form h2{margin:0 0 4px;font-size:19px}
-.pend{border:3px solid #d98a00}
-.count{color:#fff;font-weight:700;margin:0 0 8px}
-.top{display:flex;align-items:center;gap:8px}.top h2{margin:0;font-size:20px}
-.st{font-size:13px;font-weight:700;border-radius:7px;padding:2px 9px;background:#dfeee2}.st.pending{background:#ffe7a8}.st.stopped{background:#f3d3cc}
-.info{margin:2px 0;font-size:14px;color:#5b6777;word-break:break-all}
-.nums{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center;font-size:12px;color:#5b6777;margin:14px 0}
-.nums div{background:#f2f5f9;border-radius:10px;padding:8px 2px}
-.nums b{display:block;font-size:22px;line-height:1.3;color:#1f2b39}
-.switch,button.switch{display:flex;align-items:center;gap:12px;width:100%;height:54px;margin:0 0 8px;background:#fdeeea;border:1px solid #e3a99c;color:#a3321a;font-size:16px}
-.switch i{position:relative;width:52px;height:30px;border-radius:15px;background:#b7bfca;flex:none}
-.switch i::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff}
-button.switch.on{background:#eaf5ec;border-color:#a8cfb0;color:#1f6b35}.switch.on i{background:#2f7d4f}.switch.on i::after{left:25px}
+.wrap{max-width:none;margin:0;padding:0}
+.card{background:#fff;border:1px solid #dde3ec;border-radius:12px;padding:16px;margin:0 0 12px}
+.card h2{margin:0;font-size:17px}
+.form{max-width:380px;margin:48px auto}
+.form:not([hidden]){display:flex;flex-direction:column;gap:8px}
+.brand{font-weight:800;font-size:17px}
+#main:not([hidden]){display:flex;min-height:100vh}
+aside{width:200px;flex:none;background:#0f1726;color:#fff;padding:18px 10px;display:flex;flex-direction:column;gap:2px;position:sticky;top:0;height:100vh}
+aside .brand{padding:0 10px 14px}
+aside a{display:flex;justify-content:space-between;align-items:center;padding:9px 10px;border-radius:8px;color:#c6cfdd;text-decoration:none;font-weight:700}
+aside a.on{background:#26344d;color:#fff}
+aside a b{background:#d98a00;color:#fff;border-radius:9px;padding:0 7px;font-size:12px}
+aside .tools{margin-top:auto;display:flex;flex-direction:column;gap:6px}
+aside .tools button{background:transparent;color:#c6cfdd;border-color:#33415c;height:36px}
+main{flex:1;min-width:0;max-width:860px;padding:20px 24px 40px}
+main h1{margin:0 0 14px;font-size:19px;text-align:left}
+.nums{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0 0 12px}
+.nums div,.nums a{background:#fff;border:1px solid #dde3ec;border-radius:10px;padding:10px 12px;color:#5b6777;font-size:12px;text-decoration:none}
+.nums b{display:block;font-size:20px;color:#1f2b39}
+.card .nums div{background:#f2f5f9;border:0}
+.list{background:#fff;border:1px solid #dde3ec;border-radius:12px;overflow:hidden}
+.line{display:grid;grid-template-columns:62px minmax(0,1.4fr) repeat(3,minmax(0,.7fr)) 14px;gap:8px;align-items:center;height:44px;padding:0 12px;border-bottom:1px solid #eef1f6;color:#1f2b39;text-decoration:none;white-space:nowrap}
+.line:last-child{border:0}a.line:hover{background:#f6f8fb}
+.line span{overflow:hidden;text-overflow:ellipsis;color:#5b6777;font-size:13px}
+.line .nm{font-size:14px;color:#1f2b39;font-weight:700}.line .nm small{font-weight:400;color:#8a94a3;margin-left:6px}
+.line.head{height:34px;background:#f6f8fb;font-size:12px}
+.st{justify-self:start;font-style:normal;font-size:12px;font-weight:700;border-radius:6px;padding:1px 7px;background:#dfeee2}.st.pending{background:#ffe7a8}.st.stopped{background:#f3d3cc}
+#q{margin:0 0 10px}
+.empty{padding:28px;text-align:center;color:#8a94a3}
+.back{display:inline-block;margin:0 0 10px;color:#34557a;font-weight:700;text-decoration:none}
+.top{display:flex;align-items:center;gap:8px}
+.info{margin:2px 0;color:#5b6777;word-break:break-all}
+.card .nums{margin:12px 0}
+button.go{display:block;width:100%;margin:0 0 8px}
+.switch,button.switch{display:flex;align-items:center;gap:10px;width:100%;height:44px;margin:0 0 8px;background:#fdeeea;border:1px solid #e3a99c;color:#a3321a}
+.switch i{position:relative;width:42px;height:24px;border-radius:12px;background:#b7bfca;flex:none}
+.switch i::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff}
+button.switch.on{background:#eaf5ec;border-color:#a8cfb0;color:#1f6b35}.switch.on i{background:#2f7d4f}.switch.on i::after{left:21px}
 .memo{display:flex;gap:8px}.memo input{flex:1;min-width:0}.memo button{flex:none}
-.card.off{border:3px solid #c0492f}
-.acts{display:grid;grid-template-columns:2fr 1fr;gap:8px;margin-top:10px}
-.links{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px;padding-top:14px;border-top:1px solid #e6ebf2}
-.links a{display:flex;align-items:center;justify-content:center;height:42px;border-radius:10px;background:#eef2f7;color:#1f2b39;font-size:14px;font-weight:700;text-decoration:none;white-space:nowrap}
-.toast{position:fixed;left:16px;right:16px;bottom:20px;margin:auto;max-width:600px;background:#2b1d12;color:#fff;border-radius:12px;padding:12px;text-align:center}
-@media (max-width:520px){.card{padding:16px}header h1{font-size:19px}}
+.acts{display:grid;grid-template-columns:2fr 1fr;gap:8px}
+.links{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px;padding-top:12px;border-top:1px solid #e6ebf2}
+.links a{display:flex;align-items:center;justify-content:center;height:36px;border-radius:8px;background:#eef2f7;color:#1f2b39;font-weight:700;text-decoration:none}
+.guide li{margin:4px 0}.guide .url{word-break:break-all}.guide button{margin-top:6px}
+.toast{position:fixed;left:16px;right:16px;bottom:20px;margin:auto;max-width:480px;background:#2b1d12;color:#fff;border-radius:10px;padding:10px;text-align:center}
+@media (max-width:700px){
+#main:not([hidden]){display:block}
+aside{position:sticky;top:0;z-index:5;width:auto;height:auto;flex-direction:row;flex-wrap:wrap;gap:2px;padding:8px}
+aside .brand{display:none}aside a{flex:none;gap:5px;padding:7px 9px;font-size:13px}
+aside .tools{margin:0 0 0 auto;flex-direction:row}aside .tools button{height:32px;font-size:12px;padding:0 9px}
+main{padding:14px 12px 32px}.nums{grid-template-columns:repeat(2,1fr)}.card .nums{grid-template-columns:repeat(4,1fr)}
+.line{grid-template-columns:58px minmax(0,1fr) 62px 14px}.line .x{display:none}
+}
 </style></head><body><div class="wrap">
-<header><h1>DB GUESTS 본사</h1><div class="tools"><button class="sub" id="reload" hidden>새로고침</button><button class="sub" id="out" hidden>로그아웃</button></div></header>
-<div class="card form" id="login"><h2>본사 로그인</h2><input id="email" type="email" placeholder="이메일" autocomplete="email"><input id="pw" type="password" placeholder="본사 비밀번호" autocomplete="current-password"><button class="wide" id="in">로그인</button><button class="sub wide" id="first">처음 설정 · 비밀번호 다시 만들기</button></div>
+<div class="card form" id="login"><div class="brand">DB GUESTS</div><h2>본사 로그인</h2><input id="email" type="email" placeholder="이메일" autocomplete="email"><input id="pw" type="password" placeholder="본사 비밀번호" autocomplete="current-password"><button class="wide" id="in">로그인</button><button class="sub wide" id="first">처음 설정 · 비밀번호 다시 만들기</button></div>
 <div class="card form" id="setup" hidden><h2>본사 계정 만들기</h2><p class="small" style="margin:0">이메일은 <b>지메일(@gmail.com)</b>만 가능합니다.</p><input id="semail" type="email" placeholder="본사 지메일 주소" autocomplete="email"><button class="sub wide" id="ssend">인증 코드 받기</button><input id="sotp" type="text" inputmode="numeric" maxlength="6" placeholder="메일로 받은 6자리"><input id="sinv" type="text" placeholder="초대 번호 (DG-…)" autocapitalize="characters"><input id="spw" type="password" placeholder="새 비밀번호 (10자 이상)" autocomplete="new-password"><button class="wide" id="sdo">만들기</button><button class="sub wide" id="sback">돌아가기</button></div>
-<section id="main" hidden><div id="list"></div></section>
+<div id="main" hidden>
+<aside><div class="brand">DB GUESTS 본사</div>
+<a href="#home" data-p="home">현황</a><a href="#shops" data-p="shops">매장 목록</a><a href="#pending" data-p="pending">가입 승인<b id="bp" hidden></b></a><a href="#off" data-p="off">차단 매장</a><a href="#guide" data-p="guide">가입 안내</a>
+<div class="tools"><button id="reload">새로고침</button><button id="out">로그아웃</button></div></aside>
+<main id="page"></main></div>
 <div class="toast" id="toast" hidden></div></div>
 <script src="event/common.js?v=3"></script>
 <script src="skin/account.js"></script>
@@ -47,7 +73,7 @@ var TOK='',tt,NAMES={pending:'승인 대기',active:'이용 중',stopped:'꺼짐
 try{TOK=sessionStorage.getItem('dghq')||'';}catch(e){}
 function toast(m){var t=$('toast');t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(function(){t.hidden=true;},4000);}
 function net(){toast('연결이 안 됩니다. 잠시 후 다시 해 주세요.');}
-function view(v){$('login').hidden=v!=='login';$('setup').hidden=v!=='setup';$('main').hidden=$('out').hidden=$('reload').hidden=v!=='main';}
+function view(v){$('login').hidden=v!=='login';$('setup').hidden=v!=='setup';$('main').hidden=v!=='main';}
 function keep(){try{TOK?sessionStorage.setItem('dghq',TOK):sessionStorage.removeItem('dghq');}catch(e){}}
 function hq(action,code,data){return rpc('dg_hq',{p_token:TOK,p_action:action,p_code:code||null,p_data:data||{}}).then(function(j){
  if(j.error==='login'){TOK='';keep();view('login');toast(AERR.login);}else if(j.ok&&j.shops){view('main');draw(j.shops);}else if(!j.ok)toast('처리하지 못했습니다.');return j;}).catch(net);}
@@ -56,19 +82,44 @@ function enter(code,b){b.disabled=true;hq('enter',code).then(function(j){b.disab
  try{sessionStorage.setItem('sm',JSON.stringify(['owner',j.token,j.shop]));sessionStorage.setItem('smhq','1');}catch(e){toast('이 브라우저에서는 열 수 없습니다.');return;}
  location.href='admin.html?s='+j.shop;});}
 function btn(box,text,cls,fn){var b=el('button',text,cls);b.onclick=fn;box.appendChild(b);}
-function draw(shops){var L=$('list');L.textContent='';var p=shops.filter(function(s){return s.status==='pending';}).length;L.appendChild(el('p','매장 '+shops.length+'곳'+(p?' · 승인 대기 '+p+'곳':''),'count'));
- shops.forEach(function(s){var c=el('div','','card'+(s.status==='pending'?' pend':''));
-  var h=el('div','','top');h.appendChild(el('h2',s.name));h.appendChild(el('span',NAMES[s.status],'st '+s.status));c.appendChild(h);
-  c.appendChild(el('p','매장 코드 '+s.code+' · 가입 '+s.joined,'info'));c.appendChild(el('p',(s.email||'이메일 미연결')+(s.phone?' · '+s.phone:''),'info'));
-  var n=el('div','','nums');[['손님',s.members],['이달 룰렛',s.month],['이달 사용',s.used],['오늘 웨이팅',s.waiting]].forEach(function(x){var d=el('div',x[0]);d.appendChild(el('b',x[1]));n.appendChild(d);});c.appendChild(n);
-  if(s.status==='pending'){var a=el('div','','acts');btn(a,'승인','',function(){if(confirm(s.name+' 가입을 승인할까요?'))hq('approve',s.code);});btn(a,'거절','sub',function(){if(confirm(s.name+' 신청을 지울까요?'))hq('reject',s.code);});c.appendChild(a);}
-  else{var on=s.status==='active';if(!on)c.className+=' off';
-   var sw=el('button','','switch'+(on?' on':''));sw.setAttribute('role','switch');sw.setAttribute('aria-checked',on);sw.appendChild(el('i'));sw.appendChild(el('span',on?'서비스 켜짐':'서비스 꺼짐 (차단 중)'));
-   sw.onclick=function(){if(confirm(s.name+(on?' 서비스를 끌까요?\n손님 QR·룰렛·쿠폰·웨이팅·TV와 매장 로그인이 모두 막힙니다.':' 서비스를 다시 켤까요?')))hq(on?'stop':'approve',s.code);};c.appendChild(sw);
-   var f=el('div','','memo'),m=el('input');m.value=s.memo||'';m.maxLength=300;m.placeholder='메모 (계약·입금 내용 등)';f.appendChild(m);btn(f,'메모 저장','sub',function(){hq('memo',s.code,{memo:m.value}).then(function(j){if(j&&j.ok)toast('저장했습니다.');});});c.appendChild(f);
-   var q=s.code==='sura1me'?'':'?s='+s.code,l=el('div','','links');
-   if(s.status==='active'){var go=el('button','이 매장 관리 · 손님·쿠폰','go');go.onclick=function(){enter(s.code,go);};c.insertBefore(go,c.querySelector('.switch'));}[['웨이팅','./'],['3D·룰렛','event/'],['TV','tv.html']].forEach(function(x){var k=el('a',x[0]);k.href=x[1]+q;k.target='_blank';l.appendChild(k);});c.appendChild(l);}
-  L.appendChild(c);});}
+var SHOPS=[],find='';
+function draw(shops){SHOPS=shops;render();}
+function link(text,href,cls){var a=el('a',text,cls);a.href=href;return a;}
+function tiles(list){var n=el('div','','nums');list.forEach(function(x){var d=x[2]?link(x[0],x[2]):el('div',x[0]);d.appendChild(el('b',x[1]));n.appendChild(d);});return n;}
+function sum(k){return SHOPS.reduce(function(t,s){return t+(s[k]||0);},0);}
+function by(st){return SHOPS.filter(function(s){return s.status===st;});}
+function lines(list,none){var box=el('div','','list');if(!list.length){box.appendChild(el('div',none,'empty'));return box;}
+ var h=el('div','','line head');[['상태'],['매장'],['손님'],['이달 룰렛','x'],['오늘 웨이팅','x'],['']].forEach(function(x,i){h.appendChild(el('span',x[0],x[1]));});box.appendChild(h);
+ list.forEach(function(s){var a=link('', '#shop/'+s.code,'line');a.appendChild(el('em',NAMES[s.status],'st '+s.status));var n=el('span',s.name,'nm');n.appendChild(el('small',s.code));a.appendChild(n);
+  a.appendChild(el('span',s.members+'명'));a.appendChild(el('span',s.month+'회','x'));a.appendChild(el('span',s.waiting+'팀','x'));a.appendChild(el('span','›'));box.appendChild(a);});return box;}
+function detail(s){var c=el('div','','card');
+ var h=el('div','','top');h.appendChild(el('h2',s.name));h.appendChild(el('em',NAMES[s.status],'st '+s.status));c.appendChild(h);
+ c.appendChild(el('p','매장 코드 '+s.code+' · 가입 '+s.joined,'info'));c.appendChild(el('p',(s.email||'이메일 미연결')+(s.phone?' · '+s.phone:''),'info'));
+ c.appendChild(tiles([['손님',s.members],['이달 룰렛',s.month],['이달 사용',s.used],['오늘 웨이팅',s.waiting]]));
+ if(s.status==='pending'){var a=el('div','','acts');btn(a,'승인','',function(){if(confirm(s.name+' 가입을 승인할까요?'))hq('approve',s.code);});btn(a,'거절','sub',function(){if(confirm(s.name+' 신청을 지울까요?'))hq('reject',s.code).then(function(){location.hash='pending';});});c.appendChild(a);return c;}
+ var on=s.status==='active';
+ if(on){var go=el('button','이 매장 관리 · 손님·쿠폰','go');go.onclick=function(){enter(s.code,go);};c.appendChild(go);}
+ var sw=el('button','','switch'+(on?' on':''));sw.setAttribute('role','switch');sw.setAttribute('aria-checked',on);sw.appendChild(el('i'));sw.appendChild(el('span',on?'서비스 켜짐':'서비스 꺼짐 (차단 중)'));
+ sw.onclick=function(){if(confirm(s.name+(on?' 서비스를 끌까요?\n손님 QR·룰렛·쿠폰·웨이팅·TV와 매장 로그인이 모두 막힙니다.':' 서비스를 다시 켤까요?')))hq(on?'stop':'approve',s.code);};c.appendChild(sw);
+ var f=el('div','','memo'),m=el('input');m.value=s.memo||'';m.maxLength=300;m.placeholder='메모 (계약·입금 내용 등)';f.appendChild(m);btn(f,'메모 저장','sub',function(){hq('memo',s.code,{memo:m.value}).then(function(j){if(j&&j.ok)toast('저장했습니다.');});});c.appendChild(f);
+ var q=s.code==='sura1me'?'':'?s='+s.code,l=el('div','','links');[['웨이팅','./'],['3D·룰렛','event/'],['TV','tv.html']].forEach(function(x){var k=link(x[0],x[1]+q);k.target='_blank';l.appendChild(k);});c.appendChild(l);return c;}
+function guide(){var c=el('div','','card guide'),u=location.href.replace(/[^\/]*([?#].*)?$/,'')+'admin.html';
+ c.appendChild(el('h2','업체에 보내는 가입 방법'));var o=el('ol');['아래 주소를 열고 [새 매장 가입]을 누릅니다.','지메일 주소로 인증 코드를 받습니다.','매장 코드를 직접 정합니다 (영어 소문자·숫자·-, 3~20자). 나중에 바꿀 수 없습니다.','가게 이름·연락처·비밀번호를 넣고 [가입 신청]을 누릅니다.','본사에서 [가입 승인]을 하면 로그인할 수 있습니다.'].forEach(function(t){o.appendChild(el('li',t));});c.appendChild(o);
+ c.appendChild(el('p',u,'url'));btn(c,'주소 복사','sub',function(){navigator.clipboard.writeText(u).then(function(){toast('복사했습니다.');}).catch(function(){toast('복사하지 못했습니다.');});});return c;}
+function render(){var P=$('page'),h=location.hash.slice(1)||'home',code=h.indexOf('shop/')===0?h.slice(5):'',p=code?'shops':h;
+ var wait=by('pending').length;$('bp').hidden=!wait;$('bp').textContent=wait;
+ Array.prototype.forEach.call(document.querySelectorAll('aside a'),function(a){a.className=a.dataset.p===p?'on':'';});
+ P.textContent='';
+ if(code){var s=SHOPS.filter(function(x){return x.code===code;})[0];P.appendChild(link('← 매장 목록','#shops','back'));P.appendChild(s?detail(s):el('div','없는 매장입니다.','card'));return;}
+ if(p==='shops'){P.appendChild(el('h1','매장 목록 '+SHOPS.length+'곳'));var q=el('input');q.id='q';q.type='search';q.placeholder='매장 이름·코드 검색';q.value=find;P.appendChild(q);var box=el('div');P.appendChild(box);
+  var show=function(){box.textContent='';var v=find.trim().toLowerCase();box.appendChild(lines(SHOPS.filter(function(s){return !v||(s.name+' '+s.code).toLowerCase().indexOf(v)>=0;}),'찾는 매장이 없습니다.'));};q.oninput=function(){find=q.value;show();};show();return;}
+ if(p==='pending'){P.appendChild(el('h1','가입 승인'));P.appendChild(lines(by('pending'),'승인을 기다리는 업체가 없습니다.'));return;}
+ if(p==='off'){P.appendChild(el('h1','차단 매장'));P.appendChild(lines(by('stopped'),'꺼 둔 매장이 없습니다.'));return;}
+ if(p==='guide'){P.appendChild(el('h1','가입 안내'));P.appendChild(guide());return;}
+ P.appendChild(el('h1','현황'));
+ P.appendChild(tiles([['이용 중 매장',by('active').length,'#shops'],['승인 대기',wait,'#pending'],['차단 매장',by('stopped').length,'#off'],['전체 손님',sum('members')],['이달 룰렛',sum('month')],['이달 쿠폰 사용',sum('used')],['오늘 웨이팅',sum('waiting')]]));
+ P.appendChild(lines(SHOPS,'아직 매장이 없습니다.'));}
+window.addEventListener('hashchange',function(){if(!$('main').hidden){render();window.scrollTo(0,0);}});
 $('in').onclick=function(){rpc('dg_hq_login',{p_email:$('email').value,p_pw:$('pw').value}).then(function(j){if(!j.ok){toast(AERR[j.error]||'로그인하지 못했습니다.');return;}TOK=j.token;$('pw').value='';keep();hq('list');}).catch(net);};
 $('first').onclick=function(){view('setup');};$('sback').onclick=function(){view('login');};
 $('ssend').onclick=function(){var b=this;b.disabled=true;sendCode($('semail').value,'hq').then(function(j){b.disabled=false;toast(j.ok?'메일을 확인해 주세요. 안 보이면 스팸함도 봐 주세요.':AERR[j.error]||'보내지 못했습니다.');}).catch(function(){b.disabled=false;net();});};
