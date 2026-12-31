@@ -491,6 +491,8 @@ void main(){ vec3 b = position * uBox, w = vec3(.9 + aR.x * .5, -(1.5 + aR.y * 1
   }
   pin() {
     if (!this.board) return; const tall = this.C.aspect < .9, far = this.cam.r >= 60, parts = [this.board, this.signG, ...this.flags.map((q) => q.g)];
+    // 오른쪽 간판은 화면에서 지붕 한가운데에 보이게 놓는다 (간판이 지붕보다 앞이라 원근만큼 안쪽으로)
+    if (this.adSign) { const C = this.C.position; this.adSign.position.x = C.x + (17 - C.x) * (C.z - 39.4) / (C.z - 31); this.adSign.updateMatrixWorld(true); }
     this.kite.visible = this.board.visible = false; parts.slice(1).forEach((o) => { if (o) o.visible = true; });
     this.flags.forEach((q) => q.g.quaternion.identity()); if (this.signG) this.signG.rotation.set(.05, 0, 0);
     if (far) {
