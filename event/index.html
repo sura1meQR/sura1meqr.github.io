@@ -35,13 +35,15 @@ var go=document.querySelectorAll('a[href^="spin.html"]');
 if(SHOP!=='sura1me'){Array.prototype.forEach.call(go,function(a){a.href=a.getAttribute('href')+'&s='+SHOP;});$('stage').style.backgroundImage='none';}
 var d=/^#draft=(.+)$/.exec(location.hash);
 function set(j){window.SIGN=j;document.title=j.name+' 룰렛 이벤트';$('scene').setAttribute('aria-label',j.name+' 3D 장면');}
-if(d){try{set(JSON.parse(decodeURIComponent(d[1])));$('go').hidden=true;return;}catch(e){}}
+/* 사진 간판: 왼쪽은 우리 가게, 오른쪽은 오늘의 이웃 가게 */
+function pics(){return rpc('dg_shop_signs',{p_shop:SHOP}).then(function(k){var j=window.SIGN;if(!k.ok||!j)return;if(k.left)j.img=k.left;if(k.right&&j.ad)j.ad.img=k.right;}).catch(function(){});}
+if(d){try{var dr=JSON.parse(decodeURIComponent(d[1]));set(dr);$('go').hidden=true;window.signReady=rpc('dg_shop_public',{p_shop:SHOP}).then(function(j){dr.ad=j.ad;return pics();}).catch(function(){});return;}catch(e){}}
 window.signReady=new Promise(function(done){var t=setTimeout(done,SHOP==='sura1me'?2500:8000);
- rpc('dg_shop_public',{p_shop:SHOP}).then(function(j){clearTimeout(t);if(j.ok){set(j);done();}else{$('stage').hidden=true;$('wait').hidden=true;$('fail').hidden=false;$('fail').textContent='지금은 이용할 수 없는 매장입니다.';}}).catch(function(){clearTimeout(t);done();});});
+ rpc('dg_shop_public',{p_shop:SHOP}).then(function(j){clearTimeout(t);if(j.ok){set(j);var w=setTimeout(done,4000);pics().then(function(){clearTimeout(w);done();});}else{$('stage').hidden=true;$('wait').hidden=true;$('fail').hidden=false;$('fail').textContent='지금은 이용할 수 없는 매장입니다.';}}).catch(function(){clearTimeout(t);done();});});
 })();
 </script>
 <script defer src="../skin/full.js"></script>
 <script defer src="three.min.js"></script>
-<script defer src="scene.js?v=dg6"></script>
+<script defer src="scene.js?v=dg7"></script>
 <script>['gesturestart','dblclick'].forEach(function(n){document.addEventListener(n,function(e){e.preventDefault();},{passive:false});});</script>
 </body></html>
