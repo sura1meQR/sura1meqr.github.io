@@ -137,13 +137,12 @@ function info(s){var c=el('div','','card');c.appendChild(el('h2','지역·업종
  var p=el('p','오늘의 이웃 간판: 확인 중…','info');c.appendChild(p);
  rpc('dg_shop_public',{p_shop:s.code}).then(function(j){p.textContent='오늘 이 매장 화면에 뜨는 이웃: '+(j.ad?j.ad.name+' ('+j.ad.category+')':'없음 (같은 시·군에 다른 매장이 없습니다)');}).catch(function(){p.textContent='';});
  return c;}
-/* 간판 사진: 왼쪽·오른쪽 (본사 전용) */
-function pictures(s){var c=el('div','','card');c.appendChild(el('h2','간판 사진'));c.appendChild(el('p','사진을 고르면 바로 저장됩니다. 간판만 나오게 잘라서 올려 주세요. 크기는 자동으로 같게 맞춥니다.','info'));
- var box={};[['left','왼쪽 간판 · 우리 가게 화면'],['right','오른쪽 간판 · 다른 가게 화면에 소개될 때 (없으면 왼쪽 사진)']].forEach(function(x){
-  var f=el('input');f.type='file';f.accept='image/*';var l=field(x[1],f);l.style.marginTop='12px';c.appendChild(l);var v=el('div','','docview');c.appendChild(v);box[x[0]]=v;
-  f.onchange=function(){var file=f.files[0];if(!file)return;signImage(file).then(function(d){save('img',s.code,{side:x[0],data:d});}).catch(function(){toast(AERR.img);});};});
- hq('imgs',s.code).then(function(j){if(!j||!j.ok)return;['left','right'].forEach(function(k){if(!j[k])return;var im=el('img');im.src='data:image/jpeg;base64,'+j[k];im.alt='간판 사진';box[k].appendChild(im);
-  btn(box[k],'사진 지우기','sub',function(){if(confirm('이 간판 사진을 지울까요?'))save('img',s.code,{side:k,data:''});});});});
+/* 간판 사진 (본사 전용) */
+function pictures(s){var c=el('div','','card');c.appendChild(el('h2','간판 사진'));c.appendChild(el('p','사진을 고르면 바로 저장됩니다. 간판만 가로로 길게 잘라서 올려 주세요. 다른 가게 화면에 이웃으로 소개될 때도 이 간판이 그대로 보입니다.','info'));
+ var f=el('input');f.type='file';f.accept='image/*';c.appendChild(field('간판 사진 파일',f));var v=el('div','','docview');c.appendChild(v);
+ f.onchange=function(){var file=f.files[0];if(!file)return;signImage(file).then(function(d){save('img',s.code,{side:'left',data:d});}).catch(function(){toast(AERR.img);});};
+ hq('imgs',s.code).then(function(j){if(!j||!j.ok||!j.left)return;var im=el('img');im.src='data:image/jpeg;base64,'+j.left;im.alt='간판 사진';v.appendChild(im);
+  btn(v,'사진 지우기','sub',function(){if(confirm('이 간판 사진을 지울까요?'))save('img',s.code,{side:'left',data:''});});});
  return c;}
 /* 간판 (본사 전용) */
 function board(s){var c=el('div','','card'),sg=s.sign||{},fl=sg.flags||['대표메뉴','인기메뉴','추천메뉴'];c.appendChild(el('h2','간판 글씨'));
