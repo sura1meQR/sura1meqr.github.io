@@ -76,7 +76,7 @@ iframe{display:block;width:100%;height:460px;border:0;border-radius:10px;margin-
 <div class="toast" id="toast" hidden></div></div>
 <script src="event/common.js?v=3"></script>
 <script src="skin/account.js?v=5"></script>
-<script src="skin/region.js"></script><script src="skin/signfix.js?v=2"></script>
+<script src="skin/region.js"></script><script src="skin/signfix.js?v=4"></script>
 <script>
 var TOK='',tt,NAMES={pending:'승인 대기',active:'이용 중',stopped:'꺼짐'};
 try{TOK=sessionStorage.getItem('dghq')||'';}catch(e){}
@@ -138,7 +138,7 @@ function info(s){var c=el('div','','card');c.appendChild(el('h2','지역·업종
  rpc('dg_shop_public',{p_shop:s.code}).then(function(j){p.textContent='오늘 이 매장 화면에 뜨는 이웃: '+(j.ad?j.ad.name+' ('+j.ad.category+')':'없음 (같은 시·군에 다른 매장이 없습니다)');}).catch(function(){p.textContent='';});
  return c;}
 /* 간판 사진 (본사 전용) */
-function pictures(s){var c=el('div','','card');c.appendChild(el('h2','간판 사진'));c.appendChild(el('p','사진을 고르고 간판 네 귀퉁이를 맞추면 같은 크기의 반듯한 간판이 됩니다. 다른 가게 화면에 이웃으로 소개될 때도 이 간판이 보입니다.','info'));
+function pictures(s){var c=el('div','','card');c.appendChild(el('h2','간판 사진'));c.appendChild(el('p','사진을 고르고 간판 네 귀퉁이를 맞추면 글씨를 따서 수라일미처럼 네온 간판을 만듭니다. 다른 가게 화면에 이웃으로 소개될 때도 이 간판이 보입니다.','info'));
  var f=el('input');f.type='file';f.accept='image/*';c.appendChild(field('간판 사진 파일',f));var v=el('div','','docview');c.appendChild(v);
  var ed=el('div','');c.appendChild(ed);
  f.onchange=function(){var file=f.files[0];if(!file)return;v.hidden=true;signEditor(file,ed,function(d){save('img',s.code,{side:'left',data:d});},function(bad){ed.textContent='';f.value='';v.hidden=false;if(bad)toast(AERR.img);});};
