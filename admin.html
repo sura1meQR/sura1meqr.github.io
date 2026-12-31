@@ -127,7 +127,7 @@ select{display:block;width:100%;height:46px;padding:0 10px;font-family:inherit;f
 
 <section id="set" hidden>
   <div class="card"><h2>룰렛 상품·확률</h2><table><thead><tr><th>상품</th><th style="width:70px">확률%</th><th style="width:70px">월한도</th></tr></thead><tbody id="prizes"></tbody></table>
-    <p class="small">월한도에 원하는 당첨 개수를 넣으면 확률%가 자동 계산됩니다. 월한도 0은 제한 없음, 마지막 줄은 남은 확률로 자동 채워집니다.</p><p class="small"><label>한 달 예상 룰렛 횟수 <input id="nspin" type="number" min="1" step="1" style="width:90px;font-size:15px;padding:6px"> 회</label></p><p class="small" id="psum"></p><h2>홍보 영상</h2><input id="video" type="text" placeholder="유튜브 주소"><button class="wide" id="save">저장</button></div>
+    <p class="small">월한도(개수)와 확률%는 서로 자동으로 계산됩니다. 월한도 0은 제한 없음, 마지막 줄은 남은 확률로 자동 채워집니다.</p><p class="small"><label>한 달 예상 룰렛 횟수 <input id="nspin" type="number" min="1" step="1" style="width:90px;font-size:15px;padding:6px"> 회</label></p><p class="small" id="psum"></p><h2>홍보 영상</h2><input id="video" type="text" placeholder="유튜브 주소"><button class="wide" id="save">저장</button></div>
   <div class="card"><h2>손님용 QR</h2><div id="qrs"></div></div>
   <div class="card"><h2>직원 번호</h2><input id="pin" type="password" inputmode="numeric" placeholder="새 번호 4~8자리" autocomplete="new-password"><button class="wide" id="savepin">번호 바꾸기</button></div>
   <div class="card"><h2>백업·복원</h2><p class="small" id="lastbk"></p><button class="sub" id="backup">백업 파일 받기</button> <button class="sub" id="restore">백업에서 복원</button><input type="file" id="file" accept=".json" hidden>
@@ -141,4 +141,4 @@ select{display:block;width:100%;height:46px;padding:0 10px;font-family:inherit;f
 <script src="skin/account.js?v=3"></script>
 <script src="skin/region.js"></script>
 <script src="skin/qrcode.js"></script>
-<script src="admin.js?v=22"></script></body></html>
+<script src="admin.js?v=23"></script></body></html>

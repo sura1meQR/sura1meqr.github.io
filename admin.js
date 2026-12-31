@@ -58,6 +58,7 @@ function render(j,fill){D=j;stats();members();name(j.shop.name);$('mailnow').tex
  psum();}
 function rowsIn(){return Array.prototype.map.call($('prizes').rows,function(r){return r.querySelectorAll('input');});}
 function psum(){var s=0;rowsIn().forEach(function(a){s+=Number(a[1].value)||0;});s=Math.round(s*100)/100;var e=$('psum');e.textContent='확률 합계 '+s+'% '+(s===100?'✓':'(100이 되어야 저장됩니다)');}
+function fromPct(a){var N=Number($('nspin').value);if(N>0&&(Math.floor(Number(a[2].value))||0)>0){a[2].value=Math.max(1,Math.round((Number(a[1].value)||0)*N/100));}var rs=rowsIn(),sum=0;rs.forEach(function(b,i){if(i<rs.length-1)sum+=Number(b[1].value)||0;});var L=rs[rs.length-1];if(L&&L!==a&&!(Math.floor(Number(L[2].value))>0)){L[1].value=Math.max(0,Math.round((100-sum)*100)/100);}psum();}
 function recalc(){var N=Number($('nspin').value);if(!(N>0))return;try{localStorage.setItem('nspin_'+SH,N);}catch(e){}var rs=rowsIn(),sum=0;rs.forEach(function(a,i){var c=Math.floor(Number(a[2].value))||0;if(c>0){a[1].value=Math.round(c/N*10000)/100;}if(i<rs.length-1)sum+=Number(a[1].value)||0;});var L=rs[rs.length-1];if(L&&!(Math.floor(Number(L[2].value))>0)){L[1].value=Math.max(0,Math.round((100-sum)*100)/100);}psum();}
 
 function members(){if(!D)return;var q=$('q').value.trim(),n=digits(q),only=$('only').checked,reg=$('reg').checked,l=$('mlist');l.textContent='';
@@ -165,7 +166,7 @@ $('sms').onclick=function(){var l=ads();if(!l)return;var h=Number(new Date().toL
  if(l.length>1&&!confirm(l.length+'명에게 문자 화면을 엽니다. 단체대화방이 되면 손님끼리 번호가 보이니, 문자앱이 \'개별 전송\'인지 확인한 뒤 보내세요.'))return;
  var body=encodeURIComponent('(광고)['+SNAME+']\n\n\n무료수신거부 080-');
  location.href=/iP(hone|ad|od)/.test(navigator.userAgent)?'sms:/open?addresses='+l.join(',')+'&body='+body:'sms:'+l.join(',')+'?body='+body;};
-$('prizes').addEventListener('input',function(e){var t=e.target,a=t.closest('tr').querySelectorAll('input');if(t===a[2])recalc();else psum();});$('nspin').addEventListener('input',recalc);
+$('prizes').addEventListener('input',function(e){var t=e.target,a=t.closest('tr').querySelectorAll('input');if(t===a[2])recalc();else if(t===a[1])fromPct(a);else psum();});$('nspin').addEventListener('input',recalc);
 $('save').onclick=function(){var pz=Array.prototype.map.call($('prizes').rows,function(r,i){var a=r.querySelectorAll('input');return{rank:i+1,name:a[0].value.trim(),pct:Number(a[1].value),cap:Math.floor(Number(a[2].value))};});
  admin('save',{prizes:pz,video_url:$('video').value.trim()}).then(function(j){if(j.ok){render(j,true);toast('저장했습니다.');}});};
 $('savepin').onclick=function(){admin('pin',{pin:$('pin').value}).then(function(j){if(j.ok){$('pin').value='';render(j);toast('직원 번호를 바꿨습니다.');}});};
