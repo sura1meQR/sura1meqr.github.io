@@ -48,7 +48,7 @@ class Component extends DCLogic {
   size() {
     const w = this.cv.clientWidth, h = this.cv.clientHeight; if (!w || !h) return;
     this.R.setPixelRatio(Math.min(this.moving ? [2, 1.25, 1, .8][this.low || 0] : [2, 2, 1.25][PHONE_TIER], window.devicePixelRatio || 1)); this.R.setSize(w, h, false);
-    this.C.aspect = w / h; this.C.fov = w / h >= 1.2 ? 34 : Math.min(58, 34 + (1.2 - w / h) * 35); this.C.updateProjectionMatrix(); this.layout(); this.paint();
+    this.C.aspect = w / h; { const a = w / h; let f = a >= 1.2 ? 34 : Math.min(58, 34 + (1.2 - a) * 35); if (a >= .9 && a < 1.5) f = Math.max(f, 2 * Math.atan(.4586 / a) * 180 / Math.PI); this.C.fov = f; } // 폴드처럼 정사각형에 가까운 화면도 양옆 간판이 잘리지 않게 가로 시야를 지킨다 this.C.updateProjectionMatrix(); this.layout(); this.paint();
   }
   // 낮, 노을, 밤이 20초마다 돌아간다. 바뀌기 직전 화면을 덮어 두고 서서히 걷어 낸다
   days() {
@@ -509,7 +509,7 @@ void main(){ vec3 b = position * uBox, w = vec3(.9 + aR.x * .5, -(1.5 + aR.y * 1
   orbPos() {
     const m = this.TM && this.TM[this.state.time]; if (!m || !this.disc) return; let x = m.dp[0], y = m.dp[1];
     if (window.THEME && window.THEME.world) { const a = this.C.aspect; if (a < 1.75) { const k = Math.max(0, Math.min(1, (a - .5) / 1.25)); x = -120 + (x + 120) * k; if (a < .95) y = Math.max(y, 235); } }
-    this.disc.position.set(x, y, m.dp[2]);
+    this.disc.position.set(x, y, m.dp[2]); if (this.moonGlow) this.moonGlow.position.copy(this.disc.position);
   }
   layout() {
     this.orbPos(); if (!this.board) return; const tall = this.C.aspect < .9, camZ = 2 + 95 * Math.pow(Math.max(1, 1.35 / this.C.aspect * .3057 / Math.tan(this.C.fov * Math.PI / 360)), .8);
