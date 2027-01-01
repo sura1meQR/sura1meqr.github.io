@@ -51,7 +51,6 @@
     props(X) {
       const P = KR.props(X, this), { T, S } = X;
       P.ground((g, N) => P.paving(g, N, 158, [8, 4, -10]));
-      P.mountains([[-360, 110, [0x4a6a44, 0x5a7a4a, 0x6a8a5a], 1], [-520, 170, [0x5a6e70, 0x6a7a80, 0x7a8894], 2]], 30);
       P.grove('pine', 34);
       { const [px, z0, z1] = this.pond, wm = new T.MeshStandardMaterial({ color: P.lin(0x3a5a5c), roughness: .04, metalness: .35, transparent: true, opacity: .92 }), o = new T.Mesh(new T.PlaneGeometry(px * 2, z1 - z0), wm); o.rotation.x = -Math.PI / 2; o.position.set(0, .35, (z0 + z1) / 2); o.receiveShadow = true; S.add(o);
         const [sx, sz] = this.pond2, o2 = new T.Mesh(new T.CircleGeometry(1, 48), wm); o2.scale.set(4.9, 2.6, 1); o2.rotation.x = -Math.PI / 2; o2.position.set(sx, .18, sz); S.add(o2); }
@@ -66,5 +65,5 @@
     },
     tick(t, H) { KR.tick(this, t, H); }
   } });
-  KR.theme('gyeonghoe', W, { '낮': { sky: '#8cc4ec', fog: '#f1ecea', gnd: '#d0c8b4', ink: '#35523c', far: '#7fa0ae', hs: 0xd6e8f6, hg: 0x9a8f78, si: 1.55, hi: .55, dim: .42, dp: [-318, 172, -700] } });
+  KR.theme('gyeonghoe', W, { '낮': { sky: '#8cc4ec', fog: '#f1ecea', ink: '#2f4a32', far: '#7a9a84' } });
 })();

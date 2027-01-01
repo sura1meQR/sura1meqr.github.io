@@ -35,12 +35,11 @@
     props(X) {
       const P = KR.props(X, this), { T, S } = X;
       P.ground((g, N) => P.paving(g, N, 148));
-      P.mountains([[-640, 150, [0x3a4a56, 0x4a5a66, 0x5a6a78]]], 34);
       P.city([-420, -200], [-560, 560], 240, [14, 85], (x, z) => Math.abs(x) < 120 && z > -330);
       /* 남산: 둥근 산과 나무 */
       { const p = [], c = [], ix = [], q = new T.Color(), A = P.lin(0x3f6a34), B2 = P.lin(0x2f5228), Cc = P.lin(0x5a7a40), nu = 64, nv = 24, CX = 0, CZ = -150, R = 170, Hh = 34; this.peak = [CX, Hh, CZ];
         for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) { const a = i / nu * TAU, t = j / nv, r = R * t, n = 1 + .08 * Math.sin(a * 5) + .05 * Math.sin(a * 11 + t * 6); const y = Hh * Math.pow(Math.max(0, 1 - Math.pow(t, 1.6)), 1.4) * n - 1; p.push(CX + Math.cos(a) * r * 1.2, y, CZ + Math.sin(a) * r * .8); q.copy(B2).lerp(A, .5 + .5 * Math.sin(a * 17 + t * 13)).lerp(Cc, Math.max(0, Math.sin(a * 7 - t * 9)) * .4); c.push(q.r, q.g, q.b); if (i < nu && j < nv) { const o = j * (nu + 1) + i; ix.push(o, o + 1, o + nu + 2, o, o + nu + 2, o + nu + 1); } }
-        const mm = P.mesh(p, c, ix, 80, -10); mm.material.side = T.FrontSide;
+        const mm = P.mesh(p, c, ix, 20, -6); mm.material.side = T.FrontSide;
         const tg = new T.SphereGeometry(1, 8, 6), tm = new T.MeshStandardMaterial({ color: P.lin(0x3a6a30), roughness: 1 }), im = new T.InstancedMesh(tg, tm, 420), d = new T.Object3D(); let k = 0; for (let i = 0; i < 1200 && k < 420; i++) { const a = Math.random() * TAU, t = Math.sqrt(Math.random()) * .95, r = R * t; const x = CX + Math.cos(a) * r * 1.2, z = CZ + Math.sin(a) * r * .8; if (z > -40) continue; const y = Hh * Math.pow(Math.max(0, 1 - Math.pow(t, 1.6)), 1.4) - 1; d.position.set(x, y + 1.5, z); d.scale.set(3 + Math.random() * 3, 2.5 + Math.random() * 2, 3 + Math.random() * 3); d.updateMatrix(); im.setMatrixAt(k, d.matrix); im.setColorAt(k, new T.Color().setHSL(.28 + Math.random() * .05, .45, .22 + Math.random() * .12)); k++; } im.count = k; S.add(im); }
       /* N서울타워 */
       { const [x, y, z] = this.peak, G = new T.Group(); G.position.set(x, y - 2, z); S.add(G); const wm = new T.MeshStandardMaterial({ color: P.lin(0xe8e6e0), roughness: .6 }), gm = new T.MeshStandardMaterial({ color: P.lin(0x9aa6b4), roughness: .3, metalness: .4, emissive: 0xffe0a0, emissiveIntensity: 0 }), lm = new T.MeshStandardMaterial({ color: P.lin(0xf0f0f0), emissive: 0xffffff, emissiveIntensity: 0, roughness: .5 }); this.towerM = [gm, lm];
@@ -66,5 +65,5 @@
     },
     tick(t, H) { KR.tick(this, t, H, { fw: [0, .6, 1] }); }
   } });
-  KR.theme('namsan', W, { '낮': { sky: '#80b8e6', fog: '#eef0ee', gnd: '#c8c2b2', ink: '#35523c', far: '#8aa0b0', hs: 0xd6e8f6, hg: 0x9a8f78, si: 1.55, hi: .55, dim: .42, dp: [-318, 172, -700] }, '밤': { sky: '#070f28', fog: '#26324e', ink: '#0a1424', far: '#2c4264', si: .75, dp: [-318, 172, -700] } });
+  KR.theme('namsan', W, { '낮': { sky: '#80b8e6', fog: '#eef0ee', ink: '#2f4a34', far: '#7a9088' }, '밤': { sky: '#070f28', fog: '#26324e', si: .75 } });
 })();

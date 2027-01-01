@@ -51,7 +51,6 @@
     props(X) {
       const P = KR.props(X, this), { T, S } = X;
       P.ground((g, N) => P.paving(g, N, 150));
-      P.mountains([[-640, 170, [0x4a5a60, 0x5a6a72, 0x6a7a86]]], 30);
       P.city([-420, -230], [-520, 520], 190, [14, 80]);
       P.grove('round', 30);
       P.cloths([['족', '발', '집'], ['보', '쌈', '집']], { bg: ['#b5202a', '#b5202a'], fg: ['#fff3d0', '#fff3d0'], solid: 1, border: '#f0c868' });
@@ -63,5 +62,5 @@
     },
     tick(t, H) { KR.tick(this, t, H); }
   } });
-  KR.theme('sungnyemun', W, { '밤': { sky: '#0a1430', fog: '#2e3a58', ink: '#0a1424', far: '#2c4264', si: .8, dp: [-318, 172, -700] } });
+  KR.theme('sungnyemun', W, { '낮': { ink: '#2f4436', far: '#7a8e8a' } });
 })();

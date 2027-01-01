@@ -77,5 +77,5 @@
     },
     tick(t, H) { KR.tick(this, t, H); }
   } });
-  KR.theme('jeju', W, { '낮': { sky: '#78bce8', fog: '#e8f0f2', gnd: '#c8c2b0', ink: '#35523c', far: '#8ab0c0', hs: 0xd6e8f6, hg: 0x9a8f78, si: 1.6, hi: .55, dim: .42, dp: [-318, 172, -700] } });
+  KR.theme('jeju', W, { '낮': { sky: '#78bce8', fog: '#e8f0f2', ink: '#2f4a3a', far: '#7a9a98', si: 1.6 } });
 })();

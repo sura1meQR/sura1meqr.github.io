@@ -835,7 +835,7 @@ gl_FragColor.rgb = mix(gl_FragColor.rgb, ik, smoothstep(.3, 5., H));`);
       const X = x + (ns(x * .012 + 40, z * .012) - .5) * 70, Z = z + (ns(x * .012, z * .012 + 80) - .5) * 70;
       let r = 0, a = .56, f = .0062, w = 1; for (let k = 0; k < 7; k++) { let q = 1 - Math.abs(ns(X * f + 9 * k, Z * f + 5 * k) * 2 - 1); q *= q; r += q * a * w; w = Math.min(1, q * 1.5 + .15); a *= .46; f *= 2.05; }
       const pk = (u, t, h, s) => h * Math.pow(Math.max(0, 1 - Math.hypot(x - u, (z - t) * .8) / s), 1.25), north = sm(190, -220, z);
-      const env = JP ? 13 + 15 * north : 20 + 26 * north + pk(60, -470, 165, 210) + pk(-330, -430, 135, 220) + pk(330, -520, 80, 230) + pk(-150, -640, 95, 190);
+      const env = JP && !JP.fullTerrain ? 13 + 15 * north : 20 + 26 * north + pk(60, -470, 165, 210) + pk(-330, -430, 135, 220) + pk(330, -520, 80, 230) + pk(-150, -640, 95, 190);
       const gz = e * (Math.pow(r, 1.35) * env + 3) - .15; return JP && JP.terrain ? JP.terrain(x, z, gz) : gz;
     };
     if (JP) JP.solid({ T, S, main, door, at, v, quad, grid, box, cyl, band, roof, body, terrace, stairs, rnd, ns, col, KX, KR, KZ, into: (b, f) => { const o = B; B = b; f(); B = o; }, tri: (a, b, c) => B.i.push(a, b, c), big: (on, x) => { big = on; if (x !== undefined) bigX = x; }, curves: setCurves,
@@ -894,7 +894,7 @@ gl_FragColor.rgb = mix(gl_FragColor.rgb, ik, smoothstep(.3, 5., H));`);
     const brook = this.brook = this.stream(T);
     const near = [[], [], [], [], []], far = [], add = (x, z, k) => near[rnd() * 5 | 0].push([x, ground(x, z), z, rnd() * 6.28, k, shade(), .85 + rnd() * .4]);
     for (let i = 0, t = 0; i < (JP ? 120 : 300) && t < 9000; t++) {
-      const x = -210 + rnd() * 420, z = -200 + rnd() * 330; if (Math.abs(x) < (JP ? 62 : 50) && Math.abs(z) < 56 || JP && JP.keep(x, z) || Math.hypot(x + 56, z - 26) < 13 || (z > 40 && Math.abs(x) < 78) || ns(x * .024 + 7, z * .024) < .46 || brook.dist(x, z) < 6.5) continue; add(x, z, .75 + rnd() * .5); i++;
+      const x = -210 + rnd() * 420, z = -200 + rnd() * 330; if (Math.abs(x) < (JP && !JP.fullTerrain ? 62 : 56) && Math.abs(z) < 56 || JP && JP.keep(x, z) || Math.hypot(x + 56, z - 26) < 13 || (z > 40 && Math.abs(x) < 78) || ns(x * .024 + 7, z * .024) < .46 || brook.dist(x, z) < 6.5) continue; add(x, z, .75 + rnd() * .5); i++;
     }
     for (let t = 0; far.length < 2400 && t < 40000; t++) {
       const x = -620 + rnd() * 1240, z = -640 + rnd() * 900, h = ground(x, z); if (h < 5 || h > 88 || (Math.abs(x) < 205 && z > -195 && z < 135) || ns(x * .016, z * .016 + 30) < .42) continue;
@@ -1035,7 +1035,7 @@ gl_FragColor.rgb = mix(gl_FragColor.rgb, ik, smoothstep(.3, 5., H));`);
     if (!JP) sign('殿政勤', 0, 18, 6.48, 4.4, 1.82);
     this.neon(T, KX, 5.55, KZ + 5.95, { code: SG().code, name: SG().name, ribbon: SG().sign.ribbon, img: window.SIGN && window.SIGN.img }); this.neighbor(T, KR, 5.55, KZ + 5.95);
     if (SG().code === 'sura1me' && !JP) this.sacks(T); this.promo(T);
-    if (JP) JP.props({ T, S, W: this, geo, scatter, skin: (m, id, still, sn) => this.skin(m, id, still, sn), grid, box, cyl, band, ball, rnd, v, col, KX, KR, KZ, tri: (a, b, c) => B.i.push(a, b, c) });
+    if (JP) JP.props({ T, S, W: this, ground, geo, scatter, skin: (m, id, still, sn) => this.skin(m, id, still, sn), grid, box, cyl, band, ball, rnd, v, col, KX, KR, KZ, tri: (a, b, c) => B.i.push(a, b, c) });
     // 산자락 안개
     const mc = document.createElement('canvas'); mc.width = 256; mc.height = 128; const q = mc.getContext('2d'); q.scale(1, .5); const rg = q.createRadialGradient(128, 128, 0, 128, 128, 128); rg.addColorStop(0, 'rgba(255,255,255,.85)'); rg.addColorStop(.5, 'rgba(255,255,255,.38)'); rg.addColorStop(1, 'rgba(255,255,255,0)'); q.fillStyle = rg; q.fillRect(0, 0, 256, 256);
     const mt = new T.CanvasTexture(mc); this.mist = []; for (let i = 0; i < 22; i++) { const s = new T.Sprite(new T.SpriteMaterial({ map: mt, transparent: true, depthWrite: false, fog: false, toneMapped: false, opacity: .72 })), a = -2.5 + 5 * i / 21; s.position.set(Math.sin(a) * 330 - 10, 24 + rnd() * 26, -Math.cos(a) * 300 - 30); const w = 170 + rnd() * 130; s.scale.set(w, w * .24, 1); S.add(s); this.mist.push(s); }

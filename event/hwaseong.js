@@ -50,11 +50,10 @@
     props(X) {
       const P = KR.props(X, this), { T, S } = X;
       P.ground((g, N) => P.paving(g, N, 152, [8, 3, -8]));
-      P.mountains([[-330, 80, [0x9a6a3a, 0x7a7a4a, 0x6a7a4a]], [-460, 130, [0x6a7058, 0x6a7a70, 0x6f7e88]], [-620, 180, [0x5f6e78, 0x6a7a86, 0x7a8894]]], 26);
       /* 산등성이를 따라 굽이치는 성곽 */
-      { const p = [], c = [], ix = [], q = new T.Color(), A = P.lin(0x8a8478), B2 = P.lin(0x5f5a52); let base = 0; const ridge = (x) => 80 * (.42 + .3 * Math.sin(x * .006) + .16 * Math.sin(x * .017) + .08 * Math.sin(x * .041) + .04 * Math.sin(x * .11)) - 6;
+      { const p = [], c = [], ix = [], q = new T.Color(), A = P.lin(0x8a8478), B2 = P.lin(0x5f5a52); let base = 0; const GZ = (x) => -215 + Math.sin(x * .012) * 18, ridge = (x) => X.ground(x, GZ(x)) - .5;
         const seg = (x0, x1, y0, y1, z0, z1, h) => { const a = [[x0, y0, z0], [x1, y1, z1], [x1, y1 + h, z1], [x0, y0 + h, z0]]; a.forEach((v, i) => { p.push(...v); q.copy(i > 1 ? A : B2); c.push(q.r, q.g, q.b); }); ix.push(base, base + 1, base + 2, base, base + 2, base + 3); base += 4; };
-        for (let x = -420; x < 420; x += 4) { const y0 = ridge(x), y1 = ridge(x + 4), z0 = -326 + Math.sin(x * .01) * 30, z1 = -326 + Math.sin((x + 4) * .01) * 30; seg(x, x + 4, y0 - 1, y1 - 1, z0 + 2, z1 + 2, 3); if ((x / 4) % 2 === 0) seg(x, x + 2.2, y0 + 2, y0 + 2.1, z0 + 2, z0 + 2, 1.2); }
+        for (let x = -300; x < 300; x += 3) { const y0 = ridge(x), y1 = ridge(x + 3), z0 = GZ(x) - 2, z1 = GZ(x + 3) - 2; seg(x, x + 3, y0 - 1, y1 - 1, z0 + 2, z1 + 2, 3.4); if ((Math.round(x / 3)) % 2 === 0) seg(x, x + 1.7, y0 + 2.4, y0 + 2.5, z0 + 2, z0 + 2, 1.2); }
         P.mesh(p, c, ix, 40, 3); }
       P.grove('pine', 30);
       P.cloths([['통', '닭', '집'], ['치', '맥', '집']], { bg: ['#f0c040', '#f0c040'], fg: ['#5a1a0a', '#5a1a0a'], solid: 1, border: '#5a1a0a' });
@@ -68,5 +67,5 @@
     },
     tick(t, H) { KR.tick(this, t, H); }
   } });
-  KR.theme('hwaseong', W);
+  KR.theme('hwaseong', W, { '낮': { ink: '#5a2e1a', far: '#a0704a' } });
 })();

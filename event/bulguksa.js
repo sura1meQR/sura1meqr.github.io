@@ -67,7 +67,6 @@
     props(X) {
       const P = KR.props(X, this), { T, S } = X;
       P.ground((g, N) => P.paving(g, N, 156, [10, 5, -10]));
-      P.mountains([[-300, 100, [0xc8581e, 0xa0602a, 0x8a6a3a]], [-430, 150, [0x9a6a3a, 0x7a6a4a, 0x6a7058]], [-600, 200, [0x5f6e78, 0x6a7a86, 0x7a8894]]], 28);
       P.grove('pine', 30);
       for (const [x, z, rx, rz] of [[13.6, 46.4, 4.2, 2.1]]) { const o = new T.Mesh(new T.CircleGeometry(1, 48), new T.MeshStandardMaterial({ color: P.lin(0x2c4f4c), roughness: .05, metalness: .12, transparent: true, opacity: .9 })); o.scale.set(rx, rz, 1); o.rotation.x = -Math.PI / 2; o.position.set(x, .18, z); S.add(o); }
       P.cloths([['사', '찰', '밥'], ['연', '잎', '밥']], { bg: ['#efe6d0', '#efe6d0'], fg: ['#3a2a1a', '#2a4a2a'] });
@@ -83,5 +82,5 @@
     },
     tick(t, H) { KR.tick(this, t, H); }
   } });
-  KR.theme('bulguksa', W);
+  KR.theme('bulguksa', W, { '낮': { ink: '#5a2a14', far: '#a86a40' } });
 })();
