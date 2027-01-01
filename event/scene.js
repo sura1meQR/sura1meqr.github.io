@@ -836,9 +836,9 @@ gl_FragColor.rgb = mix(gl_FragColor.rgb, ik, smoothstep(.3, 5., H));`);
       let r = 0, a = .56, f = .0062, w = 1; for (let k = 0; k < 7; k++) { let q = 1 - Math.abs(ns(X * f + 9 * k, Z * f + 5 * k) * 2 - 1); q *= q; r += q * a * w; w = Math.min(1, q * 1.5 + .15); a *= .46; f *= 2.05; }
       const pk = (u, t, h, s) => h * Math.pow(Math.max(0, 1 - Math.hypot(x - u, (z - t) * .8) / s), 1.25), north = sm(190, -220, z);
       const env = JP ? 13 + 15 * north : 20 + 26 * north + pk(60, -470, 165, 210) + pk(-330, -430, 135, 220) + pk(330, -520, 80, 230) + pk(-150, -640, 95, 190);
-      return e * (Math.pow(r, 1.35) * env + 3) - .15;
+      const gz = e * (Math.pow(r, 1.35) * env + 3) - .15; return JP && JP.terrain ? JP.terrain(x, z, gz) : gz;
     };
-    if (JP) JP.solid({ T, S, main, door, at, v, quad, grid, box, cyl, band, roof, rnd, ns, col, KX, KR, KZ, into: (b, f) => { const o = B; B = b; f(); B = o; }, tri: (a, b, c) => B.i.push(a, b, c), big: (on, x) => { big = on; if (x !== undefined) bigX = x; }, curves: setCurves,
+    if (JP) JP.solid({ T, S, main, door, at, v, quad, grid, box, cyl, band, roof, body, terrace, stairs, rnd, ns, col, KX, KR, KZ, into: (b, f) => { const o = B; B = b; f(); B = o; }, tri: (a, b, c) => B.i.push(a, b, c), big: (on, x) => { big = on; if (x !== undefined) bigX = x; }, curves: setCurves,
       pal: (P) => { if (P.TILE != null) TILE = P.TILE; if (P.RIB != null) RIB = P.RIB; if (P.LIME != null) LIME = P.LIME; if (P.RED != null) RED = P.RED; if (P.GRN != null) GRN = P.GRN; if (P.DGRN != null) DGRN = P.DGRN; } });
     B = hill; at(0, 0, 0); const NN = 330, HS = 760, G = []; const HL = JP ? JP.hill : [0x3f5d55, 0x8d9a8c, 0xcfc6ae], c1 = col(HL[0]), c2 = col(HL[1]), c3 = col(HL[2]), tmp = new T.Color();
     for (let j = 0; j <= NN; j++) for (let i = 0; i <= NN; i++) G.push(ground(-HS + 2 * HS * i / NN, -HS + 2 * HS * j / NN - 60));
