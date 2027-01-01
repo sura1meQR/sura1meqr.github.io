@@ -50,7 +50,7 @@ class Component extends DCLogic {
     this.R.setPixelRatio(Math.min(this.moving ? [2, 1.25, 1, .8][this.low || 0] : [2, 2, 1.25][PHONE_TIER], window.devicePixelRatio || 1)); this.R.setSize(w, h, false);
     this.C.aspect = w / h; { const a = w / h; let f = a >= 1.2 ? 34 : Math.min(58, 34 + (1.2 - a) * 35); if (a >= .9 && a < 1.5) f = Math.max(f, 2 * Math.atan(.4586 / a) * 180 / Math.PI); this.C.fov = f; } // 폴드처럼 정사각형에 가까운 화면도 양옆 간판이 잘리지 않게 가로 시야를 지킨다 this.C.updateProjectionMatrix(); this.layout(); this.paint();
   }
-  // 낮, 노을, 밤이 20초마다 돌아간다. 바뀌기 직전 화면을 덮어 두고 서서히 걷어 낸다
+  // 낮, 노을, 밤이 7초마다 돌아간다. 바뀌기 직전 화면을 덮어 두고 서서히 걷어 낸다
   days() {
     if (window.THEME && window.THEME.hold) return;
     const order = Object.keys(this.TM); clearTimeout(this.dayTimer);
@@ -60,7 +60,7 @@ class Component extends DCLogic {
       this.light(order[(order.indexOf(this.state.time) + 1) % order.length]);
       requestAnimationFrame(() => requestAnimationFrame(() => { if (v) { v.style.transition = 'opacity 1.4s ease-in-out'; v.style.opacity = '0'; } }));
       this.days();
-    }, this.dayWait ? (this.dayWait = false, 1200) : 20000);
+    }, this.dayWait ? (this.dayWait = false, 1200) : 7000);
   }
   paint() {
     if (!this.R) return; this.stamp++; if (this.queued) return; this.queued = true;
