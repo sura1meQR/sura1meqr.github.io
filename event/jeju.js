@@ -342,7 +342,7 @@
       
       this.cloths.forEach(([o, b, k]) => { const a = o.geometry.attributes.position; for (let j = 0; j < a.count; j++) { const x = b[j * 3], y = b[j * 3 + 1], w = (.75 - y) / 1.5; a.array[j * 3 + 2] = Math.sin(x * 2.5 + t * 1.6 + k) * .04 * w; } a.needsUpdate = true; });
       this.flags.forEach(([o, b, k]) => { const a = o.geometry.attributes.position; for (let j = 0; j < a.count; j++) { const x = b[j * 3]; a.array[j * 3 + 2] = Math.sin(x * 1.8 - t * 5 + k) * .22 * (x / 3); a.array[j * 3 + 1] = b[j * 3 + 1] * (1 - x / 3 * .25) + Math.sin(x * 1.2 - t * 4 + k) * .06 * x; } a.needsUpdate = true; });
-      this.fountTick(t, i); if (this.plane) { const u = q.get('pl') ? +q.get('pl') : (t * .018) % 1; this.plane.position.set(260 - u * 560, 52 + Math.sin(u * 6) * 2, -140 - u * 30); this.plane.rotation.set(.04, Math.PI + .05, -.06); }
+      this.fountTick(t, i); if (this.plane) { const u = q.get('pl') ? +q.get('pl') : (t / 34) % 1; this.plane.position.set(175 - u * 350, 52 + Math.sin(u * 6) * 2, -140 - u * 20); this.plane.rotation.set(.04, Math.PI + .05, -.06); }
       
       this.smoke.forEach((o, j) => { const u = (t * .25 + j * .173) % 1, q = o.userData.q, k = q[3]; o.position.set(q[0] + Math.sin(t * .7 + j) * .15 * u * k * 2, q[1] + u * 2.4 * k, q[2]); o.scale.setScalar((.3 + u * 1.4) * k * 1.6); o.material.opacity = Math.sin(Math.min(1, u * 1.2) * Math.PI) * .4; });
       if (i) this.bulbH.forEach((o, j) => { o.material.opacity = (i === 2 ? .85 : .5) * (.85 + .15 * Math.sin(t * 3 + j * 1.7)); });
