@@ -163,7 +163,7 @@ class Component extends DCLogic {
     this.sun.color.set(m.sun).convertSRGBToLinear(); this.sun.intensity = m.si; this.sun.position.set(m.dir[0] * 1.8, m.dir[1] * 1.8, m.dir[2] * 1.8);
     this.hemi.color.set(m.hs).convertSRGBToLinear(); this.hemi.groundColor.set(m.hg).convertSRGBToLinear(); this.hemi.intensity = m.hi * .62;
     S.fog.color.set(m.fog); this.ink.paper.value.set(m.fog); this.ink.dark.value.set(m.ink); this.ink.far.value.set(m.far); this.ink.sunDir.value.set(...m.dir).normalize();
-    this.orb(name); let g; this.disc.position.set(...m.dp);
+    this.orb(name); let g; this.orbPos();
     g = this.bg.getContext('2d'); const q = g.createLinearGradient(0, 0, 0, 512); q.addColorStop(0, m.sky); q.addColorStop(.5, m.fog); g.fillStyle = q; g.fillRect(0, 0, 256, 512); this.bt.needsUpdate = true;
     this.mist.forEach((s) => { s.material.color.set(m.fog).convertSRGBToLinear(); });
     const hz = Math.hypot(m.dir[0], m.dir[2]); this.cast = [Math.atan2(m.dir[0], m.dir[2]), Math.min(3.6, 1.95 * hz / m.dir[1])]; this.weather(this.pbrU.uSnow.value); this.sky(m); if (this.act) this.act(this.clock || 0); this.lampK = [.35, .8, 1.5][['낮', '노을', '밤'].indexOf(name)]; this.lamps.forEach((o) => { o.intensity = this.lampK; }); const nk = [0, 1, 2][['낮', '노을', '밤'].indexOf(name)]; this.halos.forEach((o) => { o.userData.a = o.userData.op * [.55, .85, 1.15][nk]; }); this.bloomLight(); [this.signLamp, this.adLamp].forEach((o) => { if (o) o.intensity = [.25, .9, 1.7][nk]; }); this.promoLight(nk); this.R.shadowMap.needsUpdate = true;
@@ -505,8 +505,14 @@ void main(){ vec3 b = position * uBox, w = vec3(.9 + aR.x * .5, -(1.5 + aR.y * 1
     const sg = this.signG; if (sg) { sg.updateMatrixWorld(true); if (this.lit) this.neons.forEach(([o], i) => { this.lit[i].o.matrix.copy(o.matrixWorld); this.lit[i].o.visible = sg.visible; this.lit[i].o.matrixWorldNeedsUpdate = true; }); }
   }
   // 화면 모양에 맞춰 자리를 잡는다: 세로 화면은 앞 눈밭을 크게 쓴다
+  // 해·달 위치: 일식 테마는 화면이 좁을수록(폴드·폰) 가운데 쪽으로 당겨 잘리지 않게 한다
+  orbPos() {
+    const m = this.TM && this.TM[this.state.time]; if (!m || !this.disc) return; let x = m.dp[0], y = m.dp[1];
+    if (window.THEME && window.THEME.world) { const a = this.C.aspect; if (a < 1.75) { const k = Math.max(0, Math.min(1, (a - .5) / 1.25)); x = -120 + (x + 120) * k; if (a < .95) y = Math.max(y, 235); } }
+    this.disc.position.set(x, y, m.dp[2]);
+  }
   layout() {
-    if (!this.board) return; const tall = this.C.aspect < .9, camZ = 2 + 95 * Math.pow(Math.max(1, 1.35 / this.C.aspect * .3057 / Math.tan(this.C.fov * Math.PI / 360)), .8);
+    this.orbPos(); if (!this.board) return; const tall = this.C.aspect < .9, camZ = 2 + 95 * Math.pow(Math.max(1, 1.35 / this.C.aspect * .3057 / Math.tan(this.C.fov * Math.PI / 360)), .8);
     const at = (o, x, y, z, s) => { o.position.set(x, y, z); o.scale.setScalar(s); };
     const sg = this.signG; if (sg) { sg.position.set(-17.3, 8.9, 38.2); sg.scale.setScalar(tall ? 1.5 : 1.6); if (this.signLamp) this.signLamp.position.set(sg.position.x + 1.6, sg.position.y, sg.position.z + 1.6); }
     if (this.adSign) { this.adSign.position.set(17.3, 8.9, 38.2); this.adSign.scale.setScalar(tall ? 1.5 : 1.6); if (this.adLamp) this.adLamp.position.set(18.9, 8.9, 39.8); }
@@ -1059,8 +1065,8 @@ gl_FragColor.rgb = mix(gl_FragColor.rgb, ik, smoothstep(.3, 5., H));`);
 
 var DEF = { code: 'sura1me', name: '수라일미', sign: { line1: '수라일미 보리밥 · 솥밥', line2: '꽝 없는 행운 룰렛', line3: '2인 식사권에 도전!', button: '눌러서 룰렛 돌리기 ▶', flags: ['된장', '청국장', '묵은지청국장'], ribbon: '보리밥 전문점 수라일미' } };
 function SG() { var s = window.SIGN; return s && s.sign && s.sign.flags ? s : DEF; }
-(function () { var k = new Component({ guest: true }), $ = function (i) { return document.getElementById(i); };
+(function () { var k, $ = function (i) { return document.getElementById(i); };
   if (!window.THREE) { $('fail').hidden = false; return; }
-  function start() { k.veilRef($('veil')); try { k.canvasRef($('scene')); } catch (e) { console.error(e); $('fail').hidden = false; }
+  function start() { k = new Component({ guest: true }); k.veilRef($('veil')); try { k.canvasRef($('scene')); } catch (e) { console.error(e); $('fail').hidden = false; }
     requestAnimationFrame(function () { requestAnimationFrame(function () { $('wait').hidden = true; }); }); }
   requestAnimationFrame(function () { setTimeout(function () { (window.signReady || Promise.resolve()).then(start, start); }, 400); }); })();

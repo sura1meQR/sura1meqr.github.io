@@ -1,6 +1,6 @@
 /* 일식 테마: 천수각, 요리집 두 채, 도리이, 시시오도시, 벚나무, 대숲, 후지산. scene.js 의 도구를 받아 짓는다 */
 (function () {
-  var q = new URLSearchParams(location.search); if (q.get('theme') !== 'japan') return;
+  var q = new URLSearchParams(location.search); if (q.get('theme') !== 'japan' && window.THEME_ID !== 'japan') return;
   const PLA = 0xf3eee2, PLA2 = 0xe6dfd0, CED = 0x3a2a21, CED2 = 0x57402f, HIN = 0xc79a63, HIN2 = 0xb08050, VER = 0xcf3a1e, VER2 = 0xa82a16, INK = 0x1d1b1c, ST = 0x958f84, ST2 = 0x7f7a71, ST3 = 0xa8a195, ST4 = 0x6d6962, STD = 0x47433d, GOLD = 0xd8b25a, BAM = 0x86a046, BAM2 = 0x5f7f38, BAMY = 0xc2b060, MOSS = 0x5f7a3a, MOSS2 = 0x4c6832, SLATE = 0x596063, STRAW = 0xc9b071;
   const TAU = Math.PI * 2;
   const W = {
