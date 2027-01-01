@@ -43,8 +43,8 @@ function hand(code){if(!code||code==='sura1me')return Promise.resolve();return f
 function pics(){var j0=window.SIGN||{};return Promise.all([hand(j0.code||SHOP),hand(j0.ad&&j0.ad.code),pics0(),theme(j0.sign&&j0.sign.theme)]);}
 /* 3D 테마: 본사에서 고른 테마(주소에 ?theme= 이 있으면 그것)를 장면보다 먼저 읽는다 */
 var TQ=/[?&]theme=(\w+)/.exec(location.search);
-function theme(id){if(TQ)id=TQ[1];if(id!=='japan'||window.THEME_ID)return Promise.resolve();window.THEME_ID=id;$('stage').style.backgroundImage='none';return new Promise(function(ok){var sc=document.createElement('script');sc.src='japan.js?v=2';sc.onload=sc.onerror=function(){ok();};document.head.appendChild(sc);});}
-if(TQ&&TQ[1]==='japan')$('stage').style.backgroundImage='none';
+var TV={japan:3,china:1,western:1};function theme(id){if(TQ)id=TQ[1];if(!TV[id]||window.THEME_ID)return Promise.resolve();window.THEME_ID=id;$('stage').style.backgroundImage='none';return new Promise(function(ok){var sc=document.createElement('script');sc.src=id+'.js?v='+TV[id];sc.onload=sc.onerror=function(){ok();};document.head.appendChild(sc);});}
+if(TQ&&/^(japan|china|western)$/.test(TQ[1]))$('stage').style.backgroundImage='none';
 function pics0(){return rpc('dg_shop_signs',{p_shop:SHOP}).then(function(k){var j=window.SIGN;if(!k.ok||!j)return;return Promise.all([load(k.left),load(j.ad&&k.right)]).then(function(a){if(a[0])j.img=a[0];if(a[1])j.ad.img=a[1];});}).catch(function(){});}
 if(d){try{var dr=JSON.parse(decodeURIComponent(d[1]));set(dr);$('go').hidden=true;window.signReady=rpc('dg_shop_public',{p_shop:SHOP}).then(function(j){dr.ad=j.ad;return Promise.all([pics(),pen]);}).catch(function(){});return;}catch(e){}}
 /* 간판 손글씨 글꼴을 먼저 읽는다 */

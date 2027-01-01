@@ -508,7 +508,7 @@ void main(){ vec3 b = position * uBox, w = vec3(.9 + aR.x * .5, -(1.5 + aR.y * 1
   // 해·달 위치: 일식 테마는 화면이 좁을수록(폴드·폰) 가운데 쪽으로 당겨 잘리지 않게 한다
   orbPos() {
     const m = this.TM && this.TM[this.state.time]; if (!m || !this.disc) return; let x = m.dp[0], y = m.dp[1];
-    if (window.THEME && window.THEME.world) { const a = this.C.aspect; if (a < 1.75) { const k = Math.max(0, Math.min(1, (a - .5) / 1.25)); x = -120 + (x + 120) * k; if (a < .95) y = Math.max(y, 235); } }
+    if (window.THEME && window.THEME.world) { const a = this.C.aspect; if (a < 1.75) { const k = Math.max(0, Math.min(1, (a - .5) / 1.25)); x = -120 + (x + 120) * k; if (a < .95) y = Math.max(y, window.THEME.world.orbTall || 235); } }
     this.disc.position.set(x, y, m.dp[2]); if (this.moonGlow) this.moonGlow.position.copy(this.disc.position);
   }
   layout() {
@@ -926,7 +926,7 @@ gl_FragColor.rgb = mix(gl_FragColor.rgb, ik, smoothstep(.3, 5., H));`);
     const am = geo(() => { const h = (u) => .085 * Math.pow(u * 2 - 1, 2); grid((u, v) => [(u - .5) * .5, h(u) + .015 + .055 * v, (v - .5) * (TL + .05)], 4, 1, W0); grid((u, v) => [(u - .5) * .5, h(u) + .07 - .06 * v, (TL + .05) / 2], 4, 1, 0x8c8c8c); });
     const mak = geo(() => { const disc = (x, y, R, z, c, n) => { const k = col(c), o = v(x, y + .06, z, k); for (let i = 0; i <= n; i++) { const a = i / n * 6.2832; v(x + Math.cos(a) * R, y + .06 + Math.sin(a) * R, z, k); if (i) B.i.push(o, o + i, o + i + 1); } }; disc(0, 0, .185, 0, W0, 12); disc(0, 0, .142, .012, 0x858585, 12); for (let i = 0; i < 6; i++) { const a = i * 1.0472; disc(Math.cos(a) * .088, Math.sin(a) * .088, .036, .024, W0, 6); } disc(0, 0, .036, .024, W0, 6); });
     const many = (g, L, base) => { const n = L.length / 16, o = new T.InstancedMesh(g, clay, n); o.instanceMatrix.array.set(L); for (let i = 0; i < n; i++) { const k = .8 + rnd() * .42, q = rnd(); tint.set(base).convertSRGBToLinear().multiplyScalar(k); if (q > .94) { tint.r *= 1.35; tint.g *= 1.18; } else if (q < .05) { tint.g *= 1.22; } o.setColorAt(i, tint); } o.receiveShadow = true; o.frustumCulled = false; o.visible = false; S.add(o); return o; };
-    this.tiles = [many(su, tiles.su, 0x56636b), many(am, tiles.am, 0x3f4a50), many(mak, tiles.mak, 0x8b9596)];
+    const TC = (JP && JP.tileCol) || [0x56636b, 0x3f4a50, 0x8b9596]; this.tiles = [many(su, tiles.su, TC[0]), many(am, tiles.am, TC[1]), many(mak, tiles.mak, TC[2])];
     const tileCount = (tiles.su.length + tiles.am.length + tiles.mak.length) / 16;
     // 수라간 사람들과 살림: 몸을 나눠 만들고 매 순간 자세를 바꿔 움직인다
     const cloth = this.skin(new T.MeshStandardMaterial({ vertexColors: true, side: T.DoubleSide, roughness: .6 }), 0, false, 0), W = 0xffffff, SK = 0xdcb594, HAIR = 0x17150f;
