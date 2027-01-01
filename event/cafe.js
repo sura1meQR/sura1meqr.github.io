@@ -250,7 +250,7 @@
         this.bulbH = bulbs.map((p) => halo(p.x, p.y - .09, p.z, .9)); }
       this.pts = [KX, KR].flatMap((X) => [-6, 6].map((d) => { const l = new T.PointLight(0xffb060, 0, 14, 1.6); l.position.set(X + d, 4.2, KZ + 6.6); S.add(l); return l; }));
       /* 분수 물: 출렁이는 수면, 그릇 가장자리로 넘쳐 흐르는 물막, 솟는 물줄기, 물보라, 거품 */
-      { const [sx, sz] = this.fount, G = new T.Group(); G.position.set(sx, 0, sz); S.add(G); const U = this.fu = { uT: { value: 0 }, uN: { value: 0 }, uSky: { value: new T.Color(0xcfe4f2) } };
+      { const [sx, sz] = this.fount, G = this.fountG = new T.Group(); G.position.set(sx, 0, sz); S.add(G); const U = this.fu = { uT: { value: 0 }, uN: { value: 0 }, uSky: { value: new T.Color(0xcfe4f2) } };
         const NOISE = 'float hs(vec2 p){ vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); } float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(hs(i), hs(i + vec2(1, 0)), f.x), mix(hs(i + vec2(0, 1)), hs(i + vec2(1, 1)), f.x), f.y); }';
         /* 수면: 떨어지는 물이 만드는 동심원 물결 + 잔물결, 가장자리는 하늘을 비추고 가운데는 깊은 청록 */
         const surf = (R, y, ring) => { const m = new T.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: Object.assign({ uR: { value: ring }, uRad: { value: R } }, U), vertexShader: 'varying vec2 vP; varying vec3 vW; void main(){ vP = position.xy; vec4 w = modelMatrix * vec4(position, 1.); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }',
@@ -273,7 +273,7 @@
         /* 꼭대기 물줄기: 솟았다가 우산처럼 퍼져 떨어진다 */
         const jetM = sheetM.clone(); jetM.uniforms = U; const jg = new T.CylinderGeometry(.05, .09, 1.3, 12, 8, true); const jet = new T.Mesh(jg, jetM); jet.position.y = 5.55; G.add(jet); const um = []; for (let j = 0; j <= 12; j++) for (let i = 0; i <= 32; i++) { const a = i / 32 * TAU, v = j / 12; um.push(Math.cos(a) * (.05 + v * .95), 6.2 + .35 * Math.sin(v * Math.PI * .7) - v * v * 2.4, Math.sin(a) * (.05 + v * .95)); } { const ug = new T.BufferGeometry(), ix = [], uv = []; for (let j = 0; j <= 12; j++) for (let i = 0; i <= 32; i++) { uv.push(i / 32, j / 12); if (i < 32 && j < 12) { const o = j * 33 + i; ix.push(o, o + 1, o + 34, o, o + 34, o + 33); } } ug.setAttribute('position', new T.Float32BufferAttribute(um, 3)); ug.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); ug.setIndex(ix); const uo = new T.Mesh(ug, sheetM); uo.renderOrder = 3; G.add(uo); }
         /* 물방울과 물보라 */
-        const N = 900, p = new Float32Array(N * 3), dg = new T.BufferGeometry(); dg.setAttribute('position', new T.BufferAttribute(p, 3)); const dm = new T.PointsMaterial({ color: 0xf4fbff, size: .09, transparent: true, opacity: .8, depthWrite: false, sizeAttenuation: true }); this.drops = new T.Points(dg, dm); this.drops.frustumCulled = false; G.add(this.drops); this.dropSeed = Array.from({ length: N }, () => [Math.random(), Math.random(), Math.random()]);
+        const N = 900, p = new Float32Array(N * 3), dg = new T.BufferGeometry(); dg.setAttribute('position', new T.BufferAttribute(p, 3)); const dm = new T.PointsMaterial({ map: P0tex(), color: 0xf4fbff, size: .13, transparent: true, opacity: .8, depthWrite: false, sizeAttenuation: true }); this.drops = new T.Points(dg, dm); this.drops.frustumCulled = false; G.add(this.drops); this.dropSeed = Array.from({ length: N }, () => [Math.random(), Math.random(), Math.random()]);
         const mist = P0tex(); this.mist = []; for (let i = 0; i < 10; i++) { const o = new T.Sprite(new T.SpriteMaterial({ map: mist, transparent: true, depthWrite: false, opacity: 0 })); G.add(o); this.mist.push(o); }
         function P0tex() { const c = document.createElement('canvas'); c.width = c.height = 64; const k = c.getContext('2d'), g = k.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, 'rgba(255,255,255,.7)'); g.addColorStop(1, 'rgba(255,255,255,0)'); k.fillStyle = g; k.fillRect(0, 0, 64, 64); return new T.CanvasTexture(c); }
         this.rings = []; this.wt = { uniforms: { uT: { value: 0 } } };
@@ -293,6 +293,8 @@
       /* 김: 커피잔, 에스프레소 머신, 로스터 연기 */
       { const st = tex(128, 128, (k) => { const g = k.createRadialGradient(64, 64, 0, 64, 64, 64); g.addColorStop(0, 'rgba(240,240,240,.85)'); g.addColorStop(1, 'rgba(240,240,240,0)'); k.fillStyle = g; k.fillRect(0, 0, 128, 128); }); this.smoke = []; const src = [...(this.cups || []).map((c) => [...c, .35]), this.espAt && [...this.espAt, .5], this.roastAt && [...this.roastAt, .6], [KX + 4.6 * 1.2 - .72, .82 + (4.6 - .82) * 1.45, 31 - 1.8 * 1.2, 1.2]].filter(Boolean);
         for (let i = 0; i < 26; i++) { const q2 = src[i % src.length], o = new T.Sprite(new T.SpriteMaterial({ map: st, transparent: true, depthWrite: false, opacity: 0 })); o.userData.q = q2; S.add(o); this.smoke.push(o); } this.fire = []; this.fireL = { intensity: 0 }; }
+      /* 움직이는 것은 층 1로: 매 프레임 다시 그려야 끊기지 않는다 */
+      H.noCover = (H.noCover || []).concat(this.fountG, this.smoke, this.cloths.map((c) => c[0]), this.flags.map((c) => c[0]), this.bulbH || []).filter(Boolean);
     },
     tick(t, H) {
       const tall = H.C.aspect < .9; if (this.tall !== tall) { this.tall = tall; this.eiffel.position.set(tall ? 70 : 150, tall ? -6 : -2, -360); this.eiffel.scale.setScalar(tall ? .8 : .85); H.paint(); }
