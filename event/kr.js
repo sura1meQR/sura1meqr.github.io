@@ -9,7 +9,7 @@
     world(o) {
       const L = leaves[o.leaf || 'green'], F = o.far || [0x57443e, L[0], L[1], L[3]];
       return Object.assign({
-        hill: [0x5a6a40, 0x9a8a60, 0x8a8a4a], keep: () => false, orbTall: 260,
+        hill: [0x5a6a40, 0x9a8a60, 0x8a8a4a], keep: () => false, orbTall: 260, korean: true,
         blossom({ p, k, R, fine, ball, v, col, tri, len }) {
           const a = (1.25 + R() * .7) * k, h = a * .68; ball(p[0], p[1] + .1, p[2], a * .8, h * .74, fine ? 9 : 6, fine ? 6 : 4, L[3]);
           const n = fine ? 170 : 20, s0 = fine ? .21 : .6;
@@ -88,8 +88,11 @@
         for (let i = 0; i < 4; i++) { const a = i / 4 * TAU + .78; cyl(Math.cos(a) * 1.15 * s, 0, Math.sin(a) * 1.15 * s, .2 * s, .45 * s, C.STEEL2, .22 * s, 8); } self.grills = (self.grills || []).concat([[x, .95 * s, z]]); at(0, 0, 0); };
       /* 솥과 아궁이 */
       const stove = (x, z, s = 1) => { at(x, 0, z); box(0, 0, 0, 2.4 * s, 1.4 * s, 2.2 * s, C.MUD2); into(door, () => grid((u, t) => [Math.cos(Math.PI * u) * .45 * s * t, .05 + Math.sin(Math.PI * u) * .5 * s * t, 1.12 * s], 10, 1, 0xff9a40)); cyl(0, 1.4 * s, 0, .9 * s, .14 * s, 0x6a5a4a, .9 * s, 20); grid((u, t) => { const a = u * TAU, b = t * Math.PI / 2; return [Math.cos(a) * .85 * s * Math.cos(b), 1.4 * s - Math.sin(b) * .55 * s, -Math.sin(a) * .85 * s * Math.cos(b)]; }, 20, 4, C.IRON); cyl(0, 1.52 * s, 0, .95 * s, .05 * s, C.IRON, .95 * s, 20); self.fires = (self.fires || []).concat([[x, .35 * s, z + 1.2 * s, s]]); self.steamAt = (self.steamAt || []).concat([[x, 1.7 * s, z, .5]]); at(0, 0, 0); };
+      /* 마름돌 쌓기: 앞(+z)면에 돌을 한 장씩. arch=[반지름, 기둥높이] 이면 가운데 홍예를 남긴다 */
+      const masonry = (x0, x1, y0, y1, z, cs, rh = .8, arch, q0 = .06) => { let y = y0, r = 0; while (y < y1 - .05) { const h = Math.min(rh * (.85 + rnd() * .3), y1 - y); let x = x0 + (r % 2 ? -rh * .6 : 0); while (x < x1) { let w = rh * (1.3 + rnd() * 1.4); const a = Math.max(x, x0), b = Math.min(x + w, x1); x += w; if (b - a < .15) continue; const cx = (a + b) / 2, cy = y + h / 2; if (arch && Math.abs(cx) < arch[0] + .35 && cy < arch[1] + Math.sqrt(Math.max(0, (arch[0] + .35) ** 2 - cx * cx))) continue; const g = .035, q = q0 + rnd() * .06, c = col(pick(cs)), i1 = Math.min(.08, (b - a) * .2); quad([a + g + i1, y + g + .05, z + q], [b - g - i1, y + g + .05, z + q], [b - g - i1, y + h - g - .05, z + q], [a + g + i1, y + h - g - .05, z + q], c); quad([a + g, y + g, z], [b - g, y + g, z], [b - g - i1, y + g + .05, z + q], [a + g + i1, y + g + .05, z + q], c); quad([b - g, y + g, z], [b - g, y + h - g, z], [b - g - i1, y + h - g - .05, z + q], [b - g - i1, y + g + .05, z + q], c); quad([b - g, y + h - g, z], [a + g, y + h - g, z], [a + g + i1, y + h - g - .05, z + q], [b - g - i1, y + h - g - .05, z + q], c); quad([a + g, y + h - g, z], [a + g, y + g, z], [a + g + i1, y + g + .05, z + q], [a + g + i1, y + h - g - .05, z + q], c); } y += h; r++; }
+        if (arch) { const [R, S] = arch, n = Math.round(Math.PI * R / .7); for (let i = 0; i < n; i++) { const a0 = Math.PI * i / n, a1 = Math.PI * (i + 1) / n, P = (a, rr, zz) => [Math.cos(a) * rr, S + Math.sin(a) * rr, zz], c = col(pick(cs)), R2 = R + .9; quad(P(a0, R, z + .12), P(a1, R, z + .12), P(a1, R2, z + .12), P(a0, R2, z + .12), c); quad(P(a1, R, z), P(a0, R, z), P(a0, R, z + .12), P(a1, R, z + .12), c); } for (const e of [-1, 1]) for (let yy = y0; yy < S; yy += rh) { const c = col(pick(cs)); quad([e * R, yy + .03, z + .1], [e * (R + .8), yy + .03, z + .1], [e * (R + .8), Math.min(S, yy + rh) - .03, z + .1], [e * R, Math.min(S, yy + rh) - .03, z + .1], c); } } };
       self.tools = { rock, pipe, ball };
-      return { pick, ball, rock, pipe, disc, ring, jar, arch, lattice, thatch, shop, giwaWall, path, brook, post, stoneBridge, front, pocha, bbq, stove };
+      return { masonry, pick, ball, rock, pipe, disc, ring, jar, arch, lattice, thatch, shop, giwaWall, path, brook, post, stoneBridge, front, pocha, bbq, stove };
     },
 
     /* ───── 소품과 움직임 ───── */

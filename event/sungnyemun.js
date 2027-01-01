@@ -7,14 +7,14 @@
     solid(X) {
       const K = KR.tools(X, this), { at, box, cyl, band, grid, quad, roof, body, pal, col, door, into, rnd } = X, { pick, ball, rock, pipe, disc, arch, jar, pocha } = K;
       /* ───── 숭례문 ───── */
-      const TZ = -4; at(0, 0, TZ);
-      box(0, 0, 0, 30, 7.5, 11, GR2); for (let r = 0; r < 9; r++) { const y = r * .83; box(0, y, 5.52, 30, .05, .04, 0x8a8474); let x = -15 + (r % 2) * .8; while (x < 15) { const w = 1.3 + rnd() * .8; if (Math.abs(x) > 3.3 || y > 5.6) box(x, y + .05, 5.53, .05, .78, .04, 0x8a8474); x += w; } }
-      for (let i = 0; i < 60; i++) { const x = -14.5 + rnd() * 29, y = rnd() * 7; if (Math.abs(x) < 3.4 && y < 5.8) continue; box(x, y, 5.52, .9 + rnd() * .6, .7, .06, pick([GR, GR3, GR2])); }
-      into(door, () => { quad([-2.6, 0, 5.56], [2.6, 0, 5.56], [2.6, 3.1, 5.56], [-2.6, 3.1, 5.56], col(0x9a7048)); grid((u, t) => [Math.cos(Math.PI * u) * 2.6 * t, 3.1 + Math.sin(Math.PI * u) * 2.6 * t, 5.56], 14, 1, 0x9a7048); });
-      for (let i = 0; i <= 14; i++) { const a = Math.PI * i / 14; at(Math.cos(a) * 3.05, 0, TZ, 0); box(0, 3.1 + Math.sin(a) * 3.05 - .3, 5.6, .55, .6, .2, GR3); } at(0, 0, TZ); box(0, 7.5, 0, 30.4, .3, 11.4, GR3);
-      for (const e of [-1, 1]) { box(e * 21, 0, -1, 12.5, 6, 6, GR2); box(e * 21, 6, -1, 12.7, .25, 6.2, GR3); for (let i = 0; i < 11; i++) { box(e * (15.5 + i * 1.1), 6.25, 1.8, .7, .9, .5, GR); } box(e * 21, 6.25, 1.8, 12.5, .35, .5, GR); for (let r = 0; r < 7; r++) box(e * 21, r * .85, 2.02, 12.5, .04, .03, 0x8a8474); }
+      const TZ = -4; at(0, 0, TZ); const GS = [0xc9c1ae, 0xb9b19e, 0xd6cfbe, 0xaea694, 0xc2baa6];
+      /* 석축: 큰 화강암 마름돌을 켜켜이, 가운데 홍예 */
+      box(0, 0, 0, 30, 7.5, 11, GR2); into(door, () => { quad([-2.55, 0, 5.5], [2.55, 0, 5.5], [2.55, 3.1, 5.5], [-2.55, 3.1, 5.5], col(0x6a5040)); grid((u, t) => [Math.cos(Math.PI * u) * 2.55 * t, 3.1 + Math.sin(Math.PI * u) * 2.55 * t, 5.5], 14, 1, 0x6a5040); }); K.masonry(-15, 15, 0, 7.5, 5.5, GS, .82, [2.55, 3.1]);
+      grid((u, t) => { const a = Math.PI * u; return [-Math.cos(a) * 2.55, 3.1 + Math.sin(a) * 2.55, 5.5 - t * 11]; }, 16, 1, 0xb0a894); for (const e of [-1, 1]) grid((u, t) => [e * 2.55, t * 3.1, 5.5 - u * 11], 1, 1, 0xb0a894);
+      box(0, 7.5, 0, 30.4, .3, 11.4, GR3); for (const f of [-1, 1]) { const z = f * 5.2; for (let x = -14.6; x < 14.7; x += 1.9) { box(x + .85, 7.8, z, 1.55, 1.25, .62, 0x8a8478); box(x + .85, 9.05, z, 1.7, .16, .75, 0x6a6a64); box(x + .85, 8.3, z + f * .32, .2, .28, .04, 0x2a2a2a); } }
+      for (const e of [-1, 1]) { at(e * 21, 0, TZ - 1); box(0, 0, 0, 12.5, 6, 6, GR2); K.masonry(-6.25, 6.25, 0, 6, 3, GS, .78); box(0, 6, 0, 12.7, .25, 6.2, GR3); for (let x = -6; x < 6; x += 1.9) { box(x + .85, 6.25, 2.8, 1.55, 1.2, .6, 0x8a8478); box(x + .85, 7.45, 2.8, 1.7, .16, .72, 0x6a6a64); } at(e * 30, 0, TZ - 2); box(0, 0, 0, 6, 4.6, 5, GR2); K.masonry(-3, 3, 0, 4.6, 2.5, GS, .74); at(0, 0, TZ); }
       /* 문루 두 층 */
-      box(0, 7.8, 0, 24.5, .5, 9.6, GR3); for (let i = 0; i < 24; i++) { const x = -11.5 + i; box(x, 8.3, 4.55, .2, 1, .2, 0x8a3a2a); } band([[-11.8, 9.2, 4.55], [11.8, 9.2, 4.55]], .22, .12, 0x8a3a2a);
+      box(0, 7.8, 0, 24.5, .5, 9.6, GR3);
       body(10.6, 3.8, 8.3, 3.5, 5, 2, 1.1, 0);
       roof({ y: 13.2, A: 14.6, B: 7.6, A1: 9.3, B1: 2.3, H: 2.1, lift: 1.7, wall: [10.6, 3.8], wy: 13.2 });
       body(9, 2.4, 14.4, 2.8, 5, 1, 1, 0);

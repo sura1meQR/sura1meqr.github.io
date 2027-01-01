@@ -770,7 +770,7 @@ gl_FragColor.rgb = mix(gl_FragColor.rgb, ik, smoothstep(.3, 5., H));`);
         }
         if (g < 1) grid((u, t) => { const q = g + (1 - g) * t; return [(A1 - .5) * s, Y(q, 0) - .1, -(u * 2 - 1) * Z(q) * s]; }, 6, 4, 0x8a4a34);
       }
-      if (!sk) { const e = Y(1, 0); band([[-A1, e + .35, 0], [-A1 * .5, e, 0], [A1 * .5, e, 0], [A1, e + .35, 0]], .85, .95, LIME); if (det && !JP) for (const s of [1, -1]) { box(A1 * s, e + .5, 0, .9, 1.7, .8, 0x596063); box((A1 - .5) * s, e + 1.7, 0, .7, .6, .6, 0x596063); } }
+      if (!sk) { const e = Y(1, 0); band([[-A1, e + .35, 0], [-A1 * .5, e, 0], [A1 * .5, e, 0], [A1, e + .35, 0]], .85, .95, LIME); if (det && (!JP || JP.korean)) for (const s of [1, -1]) { box(A1 * s, e + .5, 0, .9, 1.7, .8, 0x596063); box((A1 - .5) * s, e + 1.7, 0, .7, .6, .6, 0x596063); } }
     };
     // 몸채: 기둥, 문, 단청
     const body = (hw, hd, y, h, nx, nz, br, open, det = 1) => {
