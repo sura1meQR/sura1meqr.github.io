@@ -48,7 +48,8 @@ class Component extends DCLogic {
   size() {
     const w = this.cv.clientWidth, h = this.cv.clientHeight; if (!w || !h) return;
     this.R.setPixelRatio(Math.min(this.moving ? [2, 1.25, 1, .8][this.low || 0] : [2, 2, 1.25][PHONE_TIER], window.devicePixelRatio || 1)); this.R.setSize(w, h, false);
-    this.C.aspect = w / h; { const a = w / h; let f = a >= 1.2 ? 34 : Math.min(58, 34 + (1.2 - a) * 35); if (a >= .9 && a < 1.5) f = Math.max(f, 2 * Math.atan(.4586 / a) * 180 / Math.PI); this.C.fov = f; } // 폴드처럼 정사각형에 가까운 화면도 양옆 간판이 잘리지 않게 가로 시야를 지킨다 this.C.updateProjectionMatrix(); this.layout(); this.paint();
+    this.C.aspect = w / h; { const a = w / h; let f = a >= 1.2 ? 34 : Math.min(58, 34 + (1.2 - a) * 35); if (a >= .9 && a < 1.5) f = Math.max(f, 2 * Math.atan(.4586 / a) * 180 / Math.PI); this.C.fov = f; } // 폴드처럼 정사각형에 가까운 화면도 양옆 간판이 잘리지 않게 가로 시야를 지킨다
+    this.C.updateProjectionMatrix(); this.layout(); this.paint();
   }
   // 낮, 노을, 밤이 7초마다 돌아간다. 바뀌기 직전 화면을 덮어 두고 서서히 걷어 낸다
   days() {
@@ -67,7 +68,7 @@ class Component extends DCLogic {
     this.raf = requestAnimationFrame(() => { this.queued = false; this.draw(); });
   }
   eye() { // 카메라 자리: 땅속으로 들어가지 않게 한다
-    const c = this.cam, bl = Math.max(0, Math.min(1, (c.r - 30) / 40)), r = c.r * (bl > 0 ? Math.pow(Math.max(1, 1.35 / this.C.aspect * .3057 / Math.tan(this.C.fov * Math.PI / 360)), .8 * bl) : 1);
+    const c = this.cam, bl = Math.max(0, Math.min(1, (c.r - 30) / 40)), r = c.r * (bl > 0 ? Math.pow(Math.max(1, 1.35 / this.C.aspect * (this.C.aspect < .9 ? .25 : .3057) / Math.tan(this.C.fov * Math.PI / 360)), .8 * bl) : 1);
     return [c.t[0] + r * Math.sin(c.p) * Math.sin(c.a), Math.max(.35, c.t[1] + r * Math.cos(c.p)), c.t[2] + r * Math.sin(c.p) * Math.cos(c.a)];
   }
   draw() {
@@ -512,16 +513,16 @@ void main(){ vec3 b = position * uBox, w = vec3(.9 + aR.x * .5, -(1.5 + aR.y * 1
     this.disc.position.set(x, y, m.dp[2]); if (this.moonGlow) this.moonGlow.position.copy(this.disc.position);
   }
   layout() {
-    this.orbPos(); if (!this.board) return; const tall = this.C.aspect < .9, camZ = 2 + 95 * Math.pow(Math.max(1, 1.35 / this.C.aspect * .3057 / Math.tan(this.C.fov * Math.PI / 360)), .8);
+    this.orbPos(); if (!this.board) return; const tall = this.C.aspect < .9, camZ = 2 + 95 * Math.pow(Math.max(1, 1.35 / this.C.aspect * (this.C.aspect < .9 ? .25 : .3057) / Math.tan(this.C.fov * Math.PI / 360)), .8);
     const at = (o, x, y, z, s) => { o.position.set(x, y, z); o.scale.setScalar(s); };
-    const sg = this.signG; if (sg) { sg.position.set(-17.3, 8.9, 38.2); sg.scale.setScalar(tall ? 1.5 : 1.6); if (this.signLamp) this.signLamp.position.set(sg.position.x + 1.6, sg.position.y, sg.position.z + 1.6); }
-    if (this.adSign) { this.adSign.position.set(17.3, 8.9, 38.2); this.adSign.scale.setScalar(tall ? 1.5 : 1.6); if (this.adLamp) this.adLamp.position.set(18.9, 8.9, 39.8); }
+    const sg = this.signG; if (sg) { sg.position.set(tall ? -12.9 : -17.3, 8.9, 38.2); sg.scale.setScalar(tall ? 1.3 : 1.6); if (this.signLamp) this.signLamp.position.set(sg.position.x + 1.6, sg.position.y, sg.position.z + 1.6); }
+    if (this.adSign) { this.adSign.position.set(tall ? 12.9 : 17.3, 8.9, 38.2); this.adSign.scale.setScalar(tall ? 1.3 : 1.6); if (this.adLamp) this.adLamp.position.set((tall ? 12.9 : 17.3) + 1.6, 8.9, 39.8); }
     this.flags.forEach((q, i) => at(q.g, [3.8, 6.9, 10][i], 0, 65, .66));
     // 세로 화면은 장면을 조금 내려 위아래 가운데에 놓는다
-    const vw = this.cv.clientWidth, vh = this.cv.clientHeight; if (tall && vw && vh) this.C.setViewOffset(vw, vh, 0, -.1 * vh, vw, vh); else this.C.clearViewOffset(); this.C.updateProjectionMatrix();
+    const vw = this.cv.clientWidth, vh = this.cv.clientHeight; if (tall && vw && vh) this.C.setViewOffset(vw, vh, 0, .07 * vh, vw, vh); else this.C.clearViewOffset(); this.C.updateProjectionMatrix();
     this.kiteHome = tall ? [-2, 45, 14, 1.2] : [17, 27, 12, .95]; this.kite.scale.setScalar(this.kiteHome[3]);
     { // 처음 화면에서 보이는 자리를 기준으로 산 위(z = -420)에 세워 둔다
-      const t = Math.tan(this.C.fov * Math.PI / 360), m = Math.pow(Math.max(1, 1.35 / this.C.aspect * .3057 / t), .8), D = 2 + 95 * m + 420, H = 2 * D * t, W = H * this.C.aspect;
+      const t = Math.tan(this.C.fov * Math.PI / 360), m = Math.pow(Math.max(1, 1.35 / this.C.aspect * (this.C.aspect < .9 ? .25 : .3057) / t), .8), D = 2 + 95 * m + 420, H = 2 * D * t, W = H * this.C.aspect;
       const sx = tall ? .44 : this.C.aspect < 1.25 ? .745 : .785, sy = tall ? .095 : .22, s = Math.min((tall ? .74 : .4) * W / 17.6, .42 * H / 12.6);
       this.board.quaternion.identity(); this.board.scale.setScalar(s); this.board.position.set((sx - .5) * W, 9 + (.5 - sy) * H - 2.8 * s, -420);
     }
