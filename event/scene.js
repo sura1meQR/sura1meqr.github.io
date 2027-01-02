@@ -899,7 +899,7 @@ gl_FragColor.rgb = mix(gl_FragColor.rgb, ik, smoothstep(.3, 5., H));`);
     for (let i = 0, t = 0; i < (JP ? 120 : 300) && t < 9000; t++) {
       const x = -210 + rnd() * 420, z = -200 + rnd() * 330; if (Math.abs(x) < (JP && !JP.fullTerrain ? 62 : 56) && Math.abs(z) < 56 || JP && JP.keep(x, z) || Math.hypot(x + 56, z - 26) < 13 || (z > 40 && Math.abs(x) < 78) || ns(x * .024 + 7, z * .024) < .46 || brook.dist(x, z) < 6.5) continue; add(x, z, .75 + rnd() * .5); i++;
     }
-    for (let t = 0; far.length < 2400 && t < 40000; t++) {
+    for (let t = 0; far.length < (JP && JP.noFar ? 0 : 2400) && t < 40000; t++) {
       const x = -620 + rnd() * 1240, z = -640 + rnd() * 900, h = ground(x, z); if (h < 5 || h > 88 || (Math.abs(x) < 205 && z > -195 && z < 135) || ns(x * .016, z * .016 + 30) < .42) continue;
       if (Math.hypot(ground(x + 3, z) - h, ground(x, z + 3) - h) > 4.6) continue; far.push([x, h - .4, z, rnd() * 6.28, .7 + rnd() * .55, shade(), .85 + rnd() * .4]);
     }
@@ -907,7 +907,7 @@ gl_FragColor.rgb = mix(gl_FragColor.rgb, ik, smoothstep(.3, 5., H));`);
     // 마당 옆 큰 소나무: 세대와 씨앗을 바꿔 다시 키운다
     this.sprout = () => {
       let info; const g = geo(() => { info = grow(this.state.seed, this.state.gen, true); });
-      if (this.hero) { this.hero.geometry.dispose(); this.hero.geometry = g; } else { this.hero = new T.Mesh(g, leaf); this.hero.position.set(...(JP ? [-39, 0, 25] : [-56, 0, 26])); this.hero.scale.setScalar(JP ? 1.3 : 1.25); this.hero.castShadow = this.hero.receiveShadow = true; S.add(this.hero); if (JP) { const h2 = new T.Mesh(g, leaf); h2.position.set(41, 0, 24); h2.rotation.y = 2.3; h2.scale.setScalar(1.3); h2.castShadow = h2.receiveShadow = true; S.add(h2); } }
+      if (this.hero) { this.hero.geometry.dispose(); this.hero.geometry = g; } else { this.hero = new T.Mesh(g, leaf); this.hero.position.set(...(JP ? [-39, 0, 25] : [-56, 0, 26])); this.hero.scale.setScalar(JP ? 1.3 : 1.25); this.hero.castShadow = this.hero.receiveShadow = true; S.add(this.hero); if (JP) { const h2 = new T.Mesh(g, leaf); h2.position.set(41, 0, 24); h2.rotation.y = 2.3; h2.scale.setScalar(1.3); h2.castShadow = h2.receiveShadow = true; S.add(h2); if (JP.noHero) this.hero.visible = h2.visible = false; } }
       this.setState({ grown: `가지 ${info.limbs}마디, 솔잎 ${info.pads}뭉치` });
     };
     this.sprout();
