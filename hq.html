@@ -149,7 +149,7 @@ function pictures(s){var c=el('div','','card');c.appendChild(el('h2','간판 사
 /* 간판 (본사 전용) */
 function board(s){var c=el('div','','card'),sg=s.sign||{},fl=sg.flags||['대표메뉴','인기메뉴','추천메뉴'];c.appendChild(el('h2','간판 3D 미리보기'));
  var nm={value:s.name},rb={value:sg.ribbon||''};
- var tl=el('label','','f'),th=el('select');tl.appendChild(document.createTextNode('3D 테마'));[['','근정전 (기본)'],['japan','일식 (일본 성·시시오도시)'],['china','중식 (천단·홍등·불꽃놀이)'],['western','양식 (유럽 성·분수·에펠탑)'],['jumak','한식 초가 주막 (물레방아·장승·단풍)'],['cafe','카페 (비엔나 카페 센트럴·대성당·분수)'],['rome','이탈리아 (콜로세움·사탑·파르테논)'],['jeju','제주 (성산일출봉·한라산·유채꽃)'],['cheongju','청주 (상당산성·무심천·직지·청주공항)']].forEach(function(o){var x=el('option',o[1]);x.value=o[0];th.appendChild(x);});th.value=sg.theme||'';tl.appendChild(th);c.appendChild(tl);
+ var tl=el('label','','f'),th=el('select');tl.appendChild(document.createTextNode('3D 테마'));[['','근정전 (기본)'],['japan','일식 (일본 성·시시오도시)'],['china','중식 (천단·홍등·불꽃놀이)'],['western','양식 (유럽 성·분수·에펠탑)'],['jumak','한식 초가 주막 (물레방아·장승·단풍)'],['cafe','카페 (비엔나 카페 센트럴·대성당·분수)'],['rome','이탈리아 (콜로세움·사탑·파르테논)'],['jeju','제주 (성산일출봉·한라산·유채꽃)'],['cheongju','청주 (상당산성·무심천·직지·청주공항)'],['busan','부산 횟집 (광안대교·해운대·활어 수조)']].forEach(function(o){var x=el('option',o[1]);x.value=o[0];th.appendChild(x);});th.value=sg.theme||'';tl.appendChild(th);c.appendChild(tl);
  th.onchange=function(){var v=th.value;hq('theme',s.code,{theme:v}).then(function(j){if(!j)return;if(j.ok){sg.theme=v;s.sign=sg;toast('테마를 저장했습니다. 손님 화면에 바로 적용됩니다.');if(!fr.hidden)preview();}else{th.value=sg.theme||'';toast(AERR[j.error]||'테마를 저장하지 못했습니다.');}});};
  
  function draft(){return{code:s.code,name:nm.value.trim(),sign:{line1:sg.line1,line2:sg.line2,line3:sg.line3,button:sg.button,ribbon:rb.value.trim(),flags:fl,theme:th.value}};}
