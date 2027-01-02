@@ -1,3 +1,5 @@
+/* 가로로 크게 보기: 장면 전체를 90도 돌려 그릴 때 손가락 위치를 장면 좌표로 돌려 읽는다 */
+const ROT = () => document.body.classList.contains('wide'), RP = (e) => ROT() ? [e.clientY, window.innerWidth - e.clientX] : [e.clientX, e.clientY];
 var PHONE_TIER = (function () { var n = navigator, ios = /iPhone|iPad|iPod/.test(n.userAgent);
   if (!matchMedia('(pointer: coarse)').matches) return 0;
   return (n.deviceMemory && n.deviceMemory <= 4) || (!ios && n.hardwareConcurrency && n.hardwareConcurrency <= 4) ? 2 : 1; })();
@@ -107,7 +109,7 @@ class Component extends DCLogic {
   // 누른 곳으로 다가간다
   tap(x, y) {
     const T = window.THREE, b = this.cv.getBoundingClientRect(), ray = new T.Raycaster(); this.draw();
-    ray.setFromCamera(new T.Vector2((x - b.left) / b.width * 2 - 1, 1 - (y - b.top) / b.height * 2), this.C); ray.far = 420; ray.layers.enable(1);
+    const bw = ROT() ? this.cv.clientWidth : b.width, bh = ROT() ? this.cv.clientHeight : b.height, bl = ROT() ? 0 : b.left, bt = ROT() ? 0 : b.top; ray.setFromCamera(new T.Vector2((x - bl) / bw * 2 - 1, 1 - (y - bt) / bh * 2), this.C); ray.far = 420; ray.layers.enable(1);
     const hit = ray.intersectObjects(this.S.children.filter((o) => o.isMesh && o.visible && o !== this.court[this.court.length - 1]), false)[0]; if (!hit) return;
     const h = hit.point; if (Math.abs(h.x) > 75 || Math.abs(h.z) > 90) return; this.setState({ view: '' }); this.flyTo({ t: [h.x, Math.max(.3, h.y), h.z], r: Math.max(3.2, Math.min(this.cam.r * .42, hit.distance * .42)), a: this.cam.a, p: Math.min(1.42, Math.max(this.cam.p, 1.12)) }, 900);
   }
@@ -126,13 +128,13 @@ class Component extends DCLogic {
     document.addEventListener('visibilitychange', drop); window.addEventListener('pageshow', drop); window.addEventListener('blur', () => { P.clear(); gap = 0; mid = null; this.held = false; });
     cv.addEventListener('lostpointercapture', (e) => { if (P.delete(e.pointerId)) { gap = 0; mid = null; if (!P.size) this.held = false; home(); } });
     cv.addEventListener('contextmenu', (e) => e.preventDefault());
-    cv.addEventListener('pointerdown', (e) => { clearTimeout(this.homeT); if (e.isPrimary) P.clear(); if (!P.size) { moved = 0; t0 = performance.now(); } else moved = 99; P.set(e.pointerId, [e.clientX, e.clientY]); try { cv.setPointerCapture(e.pointerId); } catch (x) {} gap = 0; mid = null; this.held = true; this.fly = (this.fly || 0) + 1; cv.style.cursor = 'grabbing'; });
+    cv.addEventListener('pointerdown', (e) => { clearTimeout(this.homeT); if (e.isPrimary) P.clear(); if (!P.size) { moved = 0; t0 = performance.now(); } else moved = 99; P.set(e.pointerId, RP(e)); try { cv.setPointerCapture(e.pointerId); } catch (x) {} gap = 0; mid = null; this.held = true; this.fly = (this.fly || 0) + 1; cv.style.cursor = 'grabbing'; });
     cv.addEventListener('pointermove', (e) => {
-      const o = P.get(e.pointerId); if (!o) return; const dx = e.clientX - o[0], dy = e.clientY - o[1]; moved += Math.abs(dx) + Math.abs(dy); P.set(e.pointerId, [e.clientX, e.clientY]);
+      const o = P.get(e.pointerId); if (!o) return; const q = RP(e), dx = q[0] - o[0], dy = q[1] - o[1]; moved += Math.abs(dx) + Math.abs(dy); P.set(e.pointerId, RP(e));
       if (P.size === 1) { if (e.buttons === 2 || e.shiftKey) this.slide(dx, dy); else if (!guest) { this.cam.a -= dx * .006; this.cam.p = Math.max(guest ? 1.25 : .12, Math.min(guest ? Math.PI / 2 : 1.56, this.cam.p - dy * .004)); this.paint(); } } // 손님 화면은 정면 고정: 확대·축소만
       else if (P.size === 2) { const [a, b] = [...P.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]), m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; if (gap && d > 20) { this.zoom(Math.max(.85, Math.min(1.18, gap / d))); this.slide(m[0] - mid[0], m[1] - mid[1]); } gap = d; mid = m; }
     });
-    const up = (e) => { const one = P.size === 1; P.delete(e.pointerId); gap = 0; mid = null; if (!P.size) this.held = false; cv.style.cursor = 'grab'; home(); if (!guest && one && e.type === 'pointerup' && e.button !== 2 && moved < 8 && performance.now() - t0 < 450) this.tap(e.clientX, e.clientY); };
+    const up = (e) => { const one = P.size === 1; P.delete(e.pointerId); gap = 0; mid = null; if (!P.size) this.held = false; cv.style.cursor = 'grab'; home(); if (!guest && one && e.type === 'pointerup' && e.button !== 2 && moved < 8 && performance.now() - t0 < 450) this.tap(...RP(e)); };
     cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
     cv.addEventListener('wheel', (e) => { e.preventDefault(); this.zoom(Math.exp(e.deltaY * .001)); home(); }, { passive: false });
   }
