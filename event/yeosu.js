@@ -9,7 +9,7 @@
     terrain: (x, z, g) => { const k = Math.max(0, Math.min(1, (-z - 45.5) / 6)); return g * (1 - k) - 3 * k; },
     tileCol: [0x56636b, 0x3f4a50, 0x8b9596],
     kinds: { [CAS]: 3, [CAS2]: 3, [CAS3]: 3, [CRM]: 3, [SLA]: 4, [SLA2]: 4, [ZN]: 8, [ZN2]: 8, [BRK]: 2, [BRK2]: 2, [BGRN]: 10, [BGRN2]: 10, [IRON]: 8, [GOLD]: 9, [WOOD]: 5, [WOOD2]: 5, [ST]: 2, [ST2]: 2, [ST3]: 2, [ST4]: 2, [TERRA]: 7 },
-    keep: (x, z) => z < -40, orbTall: 260,
+    keep: (x, z) => true, noFar: true, noHero: true, orbTall: 260,
     /* 초록 잎 뭉치 */
     blossom({ p, k, R, fine, ball, v, col, tri, len }) {
       const a = (1.25 + R() * .7) * k, h = a * .7, C = [0x4d7a32, 0x5f8f3a, 0x3f6a2a, 0x79a848, 0x93bd58, 0x6a9a40];
@@ -133,7 +133,7 @@
       at(0, 0, 0); this.cups = []; for (const [dx, dz] of [[-2, .2], [2, .2]]) { table(BX + dx, BZ + dz, 0); this.cups.push([BX + dx, .85, BZ + dz]); }
       at(25.4, 0, 43.6, -.2); box(0, 0, 0, 5.4, .1, 4, 0x6a6660); for (const e of [-1, 1]) for (const f of [-1, 1]) cyl(e * 2.6, .1, f * 1.9, .05, 2.6, 0xc8ccd0, .05, 6); grid((u, t) => [(u - .5) * 5.6, 2.75 + .45 * (1 - Math.pow(Math.abs(t - .5) * 2, 2)), (t - .5) * 4.2], 8, 6, 0xe8701a); for (const f of [-1, 1]) grid((u, t) => [(u - .5) * 5.6, 2.75 - t * .3, f * 2.1], 8, 1, 0xd85a10); at(0, 0, 0); table(25.4 - 1.2, 43.6 + .3, 0); table(25.4 + 1.3, 43.6 - .4, 0);
       /* ───── 오른쪽 앞: 하멜등대 — 방파제 끝 붉은 등대 (둥근 몸통, 흰 등롱, 난간) ───── */
-      { const HXl = 10.5, HZl = 76; at(HXl, 0, HZl); box(0, 0, 0, 5.2, .5, 5.2, 0x8a8478); cyl(0, .5, 0, 1.9, .5, 0xa8a49c, 2, 24); for (let k = 0; k < 10; k++) { const y = 1 + k * .75, r0 = 1.25 - k * .045; cyl(0, y, 0, r0, .76, k % 5 === 4 ? 0xc8202a : 0xd8262a, r0 - .045, 24); } cyl(0, 8.5, 0, 1.25, .18, 0xf4f4f0, 1.3, 24);
+      { const HXl = 7, HZl = -82; at(HXl, 0, HZl); box(0, -2, 0, 9, 2.5, 9, 0xa8a49c); box(-12, -2, 0, 16, 2.3, 4.5, 0xa8a49c); for (let k = 0; k < 10; k++) { const a = k / 10 * TAU; ball(Math.cos(a) * 5.4, -.4, Math.sin(a) * 5.4, 1, .8, 6, 4, 0x9a968e); } box(0, 0, 0, 5.2, .5, 5.2, 0x8a8478); cyl(0, .5, 0, 1.9, .5, 0xa8a49c, 2, 24); for (let k = 0; k < 10; k++) { const y = 1 + k * .75, r0 = 1.25 - k * .045; cyl(0, y, 0, r0, .76, k % 5 === 4 ? 0xc8202a : 0xd8262a, r0 - .045, 24); } cyl(0, 8.5, 0, 1.25, .18, 0xf4f4f0, 1.3, 24);
         for (let k = 0; k < 16; k++) { const a = k / 16 * TAU; cyl(Math.cos(a) * 1.22, 8.68, -Math.sin(a) * 1.22, .03, .6, 0xf4f4f0, .03, 4); } cyl(0, 9.28, 0, 1.24, .06, 0xf4f4f0, 1.24, 24); cyl(0, 8.68, 0, .72, .2, 0xd8262a, .72, 16);
         into(door, () => cyl(0, 8.88, 0, .62, 1.05, 0xfff2c0, .62, 16)); for (let k = 0; k < 8; k++) { const a = k / 8 * TAU; cyl(Math.cos(a) * .63, 8.88, -Math.sin(a) * .63, .03, 1.05, 0x2a2a2a, .03, 4); } cyl(0, 9.93, 0, .72, .12, 0xd8262a, .72, 16); grid((u, t) => [Math.cos(u * TAU) * .75 * (1 - t), 10.05 + t * .75, -Math.sin(u * TAU) * .75 * (1 - t)], 16, 1, 0xd8262a); ball(0, 10.9, 0, .1, .12, 8, 6, 0x2a2a2a);
         box(0, 2.2, 1.27, .5, .9, .05, 0x2a2a2a); }
@@ -269,7 +269,7 @@
             for (const [cx, cy, cz, R] of cl) { for (let i = 0; i < 260; i++) { const yy = Math.random() * 2 - 1, th = Math.random() * TAU, r = Math.sqrt(1 - yy * yy), k = .6 + .4 * Math.cbrt(Math.random()), o = [Math.cos(th) * r, yy * .8, Math.sin(th) * r], P2 = [cx + o[0] * R * k, cy + o[1] * R * k, cz + o[2] * R * k], dd = nrm([o[0] * .5 + (Math.random() - .5), .1 + Math.random() * .6, o[2] * .5 + (Math.random() - .5)]), top = o[1] > .2 && k > .85; LEAF(P2, dd, nrm(o), .2 + Math.random() * .08, .09, CC[top ? 2 + (Math.random() * 3 | 0) : Math.random() * 3 | 0]); }
               for (let i = 0; i < 22; i++) { const yy = Math.random() * 1.6 - .6, th = Math.random() * TAU, r = Math.sqrt(1 - Math.min(1, yy * yy)), o = [Math.cos(th) * r, yy * .8, Math.sin(th) * r], c = [cx + o[0] * R * 1.02, cy + o[1] * R * 1.02, cz + o[2] * R * 1.02]; for (let p2 = 0; p2 < 5; p2++) { const a = p2 / 5 * TAU; LEAF(c, nrm([o[0] + Math.cos(a) * .6, o[1] + .3, o[2] + Math.sin(a) * .6]), nrm(o), .11, .07, p2 % 2 ? 0xd8182a : 0xc01020); } LEAF(c, nrm(o), nrm([o[2], 0, -o[0]]), .05, .03, 0xf8d040); } } }), LC = [];
         for (let z = 64; z < 152; z += 4.2) for (const e of [-1, 1]) LC.push([e * 4.5, -.1, z + (Math.random() - .5) * .5, e < 0 ? 0 : Math.PI, .58 + Math.random() * .08, 'rgb(240,240,235)', 1]);
-        L2.length = 0; L1.length = 0; scatter(cam, solid(0, true, { roughness: .45 }), LC, true);
+        L2.length = 0; L1.length = 0; 
         scatter(cyp, solid(0, true, { roughness: .9 }), L1, true); scatter(round, solid(0, true, { roughness: .9 }), L2, true); }
       /* 줄무늬 차양 */
       const cloths = this.cloths = [];
